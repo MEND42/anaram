@@ -1,0 +1,95 @@
+# Anaram — Afghan Dari Media Outlets Configuration (2014–Present)
+# Each outlet includes historical + modern domains, optional :80 ports, and {year}
+# CDX prefix templates so Wayback mining captures year-accurate articles from 2014 to today.
+
+outlets:
+  etilaatroz:
+    name: "Etilaatroz (اطلاعات روز)"
+    language: "fa-AF"
+    start_year: 2014
+    cdx_prefixes:
+      - "etilaatroz.com/*"
+    include_regex:
+      - "^https?://(www\\.)?etilaatroz\\.com(:80)?/(\\d+/|%[0-9a-f]{2}[^?]+/)"
+    exclude_regex:
+      - "/(wp-content|wp-includes|wp-json|tag|category|author|page|feed|comments|search|en)/"
+      - "\\.(jpg|jpeg|png|gif|svg|css|js|pdf|xml|ico|woff2?)(\\?.*)?$"
+
+  hashte_subh:
+    name: "Hasht-e Subh / 8am (روزنامه ۸صبح)"
+    language: "fa-AF"
+    start_year: 2014
+    cdx_prefixes:
+      - "8am.af/*"
+      - "8am.media/fa/*"
+    include_regex:
+      - "^https?://(www\\.)?8am\\.(af|media)(:80)?/(?!en/|eng/|ps/|fa/category/|category/|tag/|author/|page/|wp-)[^?]+/$"
+    exclude_regex:
+      - "^https?://(www\\.)?8am\\.(af|media)(:80)?/(en|eng|ps)/"
+      - "/(wp-content|wp-includes|wp-json|tag|category|author|page|feed|comments|search|about|contact)/"
+      - "\\.(jpg|jpeg|png|gif|svg|css|js|pdf|xml|ico|woff2?)(\\?.*)?$"
+
+  tolonews_dari:
+    name: "TOLOnews Dari (طلوع‌نیوز)"
+    language: "fa-AF"
+    start_year: 2014
+    cdx_prefixes:
+      - "tolonews.com/fa/*"
+    include_regex:
+      - "^https?://(www\\.)?tolonews\\.com(:80)?/fa/[^/?]+/[^?]+"
+    exclude_regex:
+      - "/(sites/default/files|taxonomy|user|search|feed|video|videos|photos|tv-shows|live)/"
+      - "\\.(jpg|jpeg|png|gif|svg|css|js|pdf|xml|ico|woff2?)(\\?.*)?$"
+
+  pajhwok_dari:
+    name: "Pajhwok Afghan News Dari (پژواک)"
+    language: "fa-AF"
+    start_year: 2014
+    cdx_prefixes:
+      - "pajhwok.com/dr/{year}/*"
+      - "pajhwok.com/fa/{year}/*"
+    include_regex:
+      - "^https?://(www\\.)?pajhwok\\.com(:80)?/(dr|fa)/\\d{4}/\\d{2}/\\d{2}/[^?]+"
+    exclude_regex:
+      - "/(wp-content|wp-includes|wp-json|tag|category|author|page|feed|comments|search|embed)/"
+      - "\\.(jpg|jpeg|png|gif|svg|css|js|pdf|xml|ico|woff2?)(\\?.*)?$"
+
+  bbc_dari:
+    name: "BBC Persian / Afghanistan (بی‌بی‌سی فارسی - افغانستان)"
+    language: "fa-AF"
+    start_year: 2014
+    cdx_prefixes:
+      - "bbc.com/persian/afghanistan*"
+      - "bbc.co.uk/persian/afghanistan*"
+      - "bbc.com/persian/articles/*"
+    include_regex:
+      - "^https?://(www\\.)?bbc\\.(com|co\\.uk)(:80)?/persian/(afghanistan[-/][^?]+|articles/[a-z0-9]+)"
+    exclude_regex:
+      - "/(topics|institutional|meta|video|tv_and_radio|programmes)/"
+      - "\\.(jpg|jpeg|png|gif|svg|css|js|pdf|xml|ico|woff2?)(\\?.*)?$"
+
+  azadi_radio:
+    name: "Radio Azadi Dari (رادیو آزادی)"
+    language: "fa-AF"
+    start_year: 2014
+    cdx_prefixes:
+      - "da.azadiradio.com/a/*"
+      - "da.azadiradio.org/content/*"
+    include_regex:
+      - "^https?://da\\.azadiradio\\.(com/a/|org/content/)(:80)?[^?]+\\.html"
+    exclude_regex:
+      - "/(z/|video|audio|photo|podcast|programs|live)/"
+      - "\\.(jpg|jpeg|png|gif|svg|css|js|pdf|xml|ico|woff2?)(\\?.*)?$"
+
+  afghanistan_intl:
+    name: "Afghanistan International (افغانستان اینترنشنال)"
+    language: "fa-AF"
+    start_year: 2021
+    cdx_prefixes:
+      - "afintl.com/{year}*"
+    include_regex:
+      - "^https?://(www\\.)?afintl\\.com(:80)?/20\\d{6}\\d+"
+    exclude_regex:
+      - "^https?://(www\\.)?afintl\\.com(:80)?/(en|pa)/"
+      - "/(video|live|podcasts|topics|authors|search)/"
+      - "\\.(jpg|jpeg|png|gif|svg|css|js|pdf|xml|ico|woff2?)(\\?.*)?$"
