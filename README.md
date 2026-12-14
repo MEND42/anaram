@@ -53,13 +53,13 @@ anaram prep-finetune
 anaram -v sync-drive
 ```
 
-## Fine-Tuning Your Afghan Dari Model
-Open `notebooks/train_anaram_dari_qlora.ipynb` in Google Colab (T4/L4/A100 GPU) to fine-tune `Qwen2.5-7B-Instruct` with QLoRA directly from `MyDrive/Anaram/04_training_sets/anaram_dari_sft.jsonl`.
+## Fine-Tuning Your Afghan Dari Model (`Qwen4-35B-A3B`)
+Open `notebooks/train_anaram_dari_qlora.ipynb` in Google Colab (A100/L4 recommended; auto-falls back to GGUF-packed training on free T4) to fine-tune **`unsloth/Qwen4-35B-A3B`** with **Stage 1 SFT + Stage 2 DPO** directly from `MyDrive/Anaram/04_training_sets/` (`anaram_dari_sft.jsonl` + `anaram_dari_dpo.jsonl`).
 
 Once trained (or hosted locally via Ollama/vLLM), point `anaram ask` to your fine-tuned model:
 ```bash
 export ANARAM_BASE_URL="http://localhost:11434/v1"
-export ANARAM_MODEL="anaram-dari-7b"
+export ANARAM_MODEL="anaram-qwen4-35b-dari"
 anaram ask "گزارش رسانه‌ها درباره وضعیت اقتصادی کابل چه بوده است؟"
 ```
 
