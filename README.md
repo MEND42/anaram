@@ -1,6 +1,6 @@
-# Anaram (انارم) — Afghan Dari Media Archive, Hybrid RAG + LangGraph & Fine-Tuning Pipeline
+# Anaram (انارم) — Afghanistan Media Archive, Hybrid RAG + LangGraph & Fine-Tuning Pipeline
 
-**Anaram** is an end-to-end Applied AI & Data Engineering suite for **Afghan Dari (Persian of Afghanistan)** media. It mines historical snapshots from the **Wayback Machine** across major Afghan outlets, normalizes Dari script and Solar Hijri (*Shamsi*) dates into a Parquet/DuckDB lakehouse, indexes them with multilingual **Hybrid RAG (Dense + BM25 RRF)** inside a **LangGraph Corrective & Dialect-Aware Agent**, and exports clean JSONL datasets for **QLoRA fine-tuning** of Afghan Dari language models.
+**Anaram** is an end-to-end Applied AI & Data Engineering suite for **Persian of Afghanistan** media. It mines historical snapshots from the **Wayback Machine** across major Afghan outlets, normalizes Dari script and Solar Hijri (*Shamsi*) dates into a Parquet/DuckDB lakehouse, indexes them with multilingual **Hybrid RAG (Dense + BM25 RRF)** inside a **LangGraph Corrective & Dialect-Aware Agent**, and exports clean JSONL datasets for **QLoRA fine-tuning** of Afghan Dari language models.
 
 ## Covered Afghan Dari Outlets
 - **Etilaatroz** (`etilaatroz.com`)
@@ -53,7 +53,7 @@ anaram prep-finetune
 anaram -v sync-drive
 ```
 
-## Fine-Tuning Your Afghan Dari Model (`Qwen4-35B-A3B`)
+## Fine-Tuning Your Afghanistan Persian Model (`Qwen4-35B-A3B`)
 Open `notebooks/train_anaram_dari_qlora.ipynb` in Google Colab (A100/L4 recommended; auto-falls back to GGUF-packed training on free T4) to fine-tune **`unsloth/Qwen4-35B-A3B`** with **Stage 1 SFT + Stage 2 DPO** directly from `MyDrive/Anaram/04_training_sets/` (`anaram_dari_sft.jsonl` + `anaram_dari_dpo.jsonl`).
 
 Once trained (or hosted locally via Ollama/vLLM), point `anaram ask` to your fine-tuned model:
