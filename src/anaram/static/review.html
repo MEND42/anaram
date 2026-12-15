@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>آنارام · کارهای کوتاه</title>
+<link rel="icon" href="/static/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap">
+<style>
+:root{--canvas:#faf4e9;--paper:#fffdf8;--ink:#2d3a47;--muted:#526170;--line:#ddd3c2;--line-strong:#a59c8b;--sage:#465837;--sage-soft:#e6ecd9;--rose:#85464e;--rose-soft:#fae9e9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.9 Vazirmatn,Tahoma,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.bar{max-width:980px;margin:auto;padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.bar img{width:34px;height:34px}.bar h1{font-size:18px;margin:0}.bar .me{margin-inline-start:auto;color:var(--muted);font-size:14px}
+nav{max-width:980px;margin:auto;padding:0 20px;display:flex;gap:4px;overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer;color:var(--muted);white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--sage);font-weight:700}
+main{max-width:980px;margin:auto;padding:24px 20px 80px}
+section[hidden]{display:none}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:18px}
+label{display:block;font-weight:500;margin:12px 0 4px}
+textarea,input[type=text]{width:100%;border:1px solid var(--line-strong);border-radius:8px;background:#fff;padding:10px 12px}
+textarea{min-height:76px;resize:vertical}
+.btn{background:var(--sage);color:#fff;border:0;border-radius:8px;padding:9px 20px;cursor:pointer;font-weight:500}
+.btn.ghost{background:none;color:var(--sage);border:1px solid var(--line-strong)}
+.btn:disabled{opacity:.55;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line-strong);background:#fff;border-radius:8px;padding:6px 14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--sage-soft);border-color:var(--sage);font-weight:700}
+.chip.bad[aria-pressed=true]{background:var(--rose-soft);border-color:var(--rose)}
+.answer{white-space:pre-line;font-size:17px;line-height:2.1}
+.src{list-style:none;margin:14px 0 0;padding:0}.src li{border-top:1px solid var(--line);padding:9px 0;display:flex;gap:10px}
+.src .n{color:var(--muted);min-width:1.6em}.src a{color:var(--ink)}.src small,.hint{color:var(--muted);font-size:14px}
+.msg{min-height:1.9em;color:var(--sage)}.msg.err{color:var(--rose)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:720px){.two{grid-template-columns:1fr}}
+.card h3{margin:0 0 4px;font-size:17px}.card p{margin:6px 0 0;white-space:pre-line}
+blockquote{margin:10px 0;padding:8px 14px;background:var(--sage-soft);border-radius:8px}
+.found{border:1px solid var(--line);border-radius:8px;margin-top:8px;max-height:240px;overflow:auto;background:#fff}.found button{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 12px;cursor:pointer}.found button:hover{background:var(--sage-soft)}
+.intro{max-width:62ch;margin:0 0 22px}.intro h1{font-size:26px;line-height:1.5;margin:0 0 6px}.intro p{margin:0;color:var(--muted)}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:720px){.kinds{grid-template-columns:1fr}}
+.kind{font:inherit;color:inherit;text-align:start;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;cursor:pointer}.kind:hover{border-color:var(--sage)}
+.kind strong{display:block;font-size:17px}.kind span{color:var(--muted);font-size:15px}
+.how{background:var(--sage-soft);border-radius:10px;padding:14px 18px;margin-bottom:16px}.how p{margin:0}.how p+p{margin-top:6px}
+.claim{font-size:18px;font-weight:700;margin:2px 0 0}.lbl{color:var(--muted);font-size:14px;margin:0}
+.big{min-height:46px;padding:9px 20px;font-size:16px}
+.back{background:none;border:0;color:var(--sage);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:0;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header><div class="bar"><img src="/static/anaram-favicon-64.png" alt=""><a href="/" style="font-weight:700;font-size:18px;color:var(--ink);text-decoration:none">آنارام</a><a href="/" style="color:var(--sage)">بازگشت به صفحه اصلی</a><span class="me" id="me"></span></div></header>
+<main id="main"></main>
+<script>
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const OUT={etilaatroz:'اطلاعات روز',hashte_subh:'۸صبح',pajhwok_dari:'پژواک',azadi_radio:'رادیو آزادی',bbc_dari:'بی‌بی‌سی',tolonews_dari:'طلوع‌نیوز',afghanistan_intl:'افغانستان اینترنشنال'};
+async function api(url,body){
+  const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+  let d={};try{d=await r.json()}catch{}
+  if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'خطا رخ داد. لطفاً دوباره تلاش کنید.');
+  return d;
+}
+const main=document.getElementById('main');
+const SHORT={support:'یک جمله از پاسخ آنارام و یک خبر می‌بینید. می‌گویید جمله با خبر می‌خواند یا نه.',relevant:'یک پرسش و یک خبر می‌بینید. می‌گویید این خبر پاسخ پرسش را دارد یا نه.',event_pair:'دو خبر می‌بینید. می‌گویید هر دو درباره یک رویداد است یا دو رویداد جدا.',quote_speaker:'یک سخن و یک نام می‌بینید. می‌گویید گوینده این سخن واقعاً همین شخص است یا نه.'};
+let me;
+async function refresh(){me=await api('/api/capture/me');document.getElementById('me').textContent=`${me.name} · ${fa(me.labels)} کار کوتاه انجام‌شده`}
+function home(){
+  const i=el('div',null,'intro');i.append(el('h1','کارهای کوتاه'),el('p','هر کار کوتاه کمتر از یک دقیقه وقت می‌گیرد و با یک کلیک ثبت می‌شود. هر وقت خواستید می‌توانید بس کنید. همه داوری‌های شما به نام شما ثبت می‌شود.'));
+  const g=el('div',null,'kinds');
+  for(const[k,title]of Object.entries(me.kinds)){const b=el('button',null,'kind');b.append(el('strong',title),el('span',SHORT[k]));b.onclick=()=>task(k,true);g.append(b)}
+  const f=el('form',null,'panel');f.style.marginTop='22px';
+  const q=el('textarea');q.id='bq';q.required=true;q.minLength=4;q.dir='auto';const a=el('textarea');a.id='ba';a.dir='auto';
+  const l1=el('label','پرسش');l1.htmlFor='bq';const l2=el('label','پاسخ درست و نام رسانه یا تاریخ خبر (اگر می‌دانید، اختیاری)');l2.htmlFor='ba';
+  const s=el('button','ثبت پرسش','btn'),m=el('span','','msg');m.setAttribute('role','status');const r=el('div',null,'row');r.append(s,m);
+  f.append(el('strong','پیشنهاد یک پرسش دشوار برای آزمون آنارام'),el('p','پرسشی بنویسید که پاسخ درست آن را می‌دانید و فکر می‌کنید آنارام در آن اشتباه می‌کند. این پرسش‌ها به نام شما ثبت می‌شود تا نسخه بعدی با آن‌ها آزمایش شود. نمونه: «نخستین والی زن در افغانستان که بود و در کدام سال تعیین شد؟»','hint'),l1,q,l2,a,r);
+  f.onsubmit=async e=>{e.preventDefault();try{await api('/api/question-bank',{question:q.value,expected_answer:a.value});q.value=a.value='';m.textContent='پرسش شما ثبت شد. سپاس!';m.className='msg'}catch(x){m.textContent=x.message;m.className='msg err'}};
+  main.replaceChildren(i,g,f);scrollTo(0,0);
+}
+const meta=a=>{const s=el('small',null,'hint');s.append(OUT[a.outlet]||a.outlet,' · ',el('bdi',a.date));return s};
+const card=(a,lbl)=>{const d=el('div',null,'panel card');if(lbl)d.append(el('p',lbl,'lbl'));d.append(el('h3',a.title),meta(a));let x=a.text||'';if(x.startsWith(a.title))x=x.slice(a.title.length);if(x)d.append(el('p',x.trim()+(/[.!؟»]$/.test(x.trim())?'':'…')));return d};
+async function task(kind,first){
+  try{
+    const d=await api('/api/label-tasks?limit=1&kind='+kind),t=d.tasks[0];
+    const back=el('button','بازگشت به همه کارهای کوتاه','back');back.onclick=home;
+    if(!t){main.replaceChildren(back,el('p','همه نمونه‌های این بخش تمام شد. سپاس! می‌توانید کار کوتاه دیگری را انتخاب کنید.'));return}
+    const how=el('details',null,'how');how.open=first||d.done<2;const sum=el('summary','راهنمای داوری (چه کنم؟)');sum.style.cssText='cursor:pointer;font-weight:700';
+    how.append(sum,el('p',d.how),el('p','نمونه: '+d.example),el('p','چرا این داوری مهم است: '+d.why));
+    const top=el('div',null,'panel');
+    if(kind==='support'){top.append(el('p','جمله آنارام:','lbl'),el('p',t.claim,'claim'))}
+    if(kind==='relevant'){top.append(el('p','پرسش:','lbl'),el('p',t.question,'claim'))}
+    if(kind==='quote_speaker'){top.append(el('p','سخن نقل‌شده:','lbl'),el('blockquote','«'+t.quote+'»'),el('p','گوینده پیشنهادی آنارام:','lbl'),el('p',t.speaker,'claim'))}
+    const bodyEl=el('div');
+    if(kind==='event_pair'){bodyEl.className='two';bodyEl.append(card(t.a,'خبر نخست'),card(t.b,'خبر دوم'))}else bodyEl.append(card(t,'متن خبر:'));
+    const ans=el('div',null,'panel');ans.append(el('strong',d.title));const row=el('div',null,'row');
+    const send=async b=>{for(const x of row.children)x.disabled=true;try{await api('/api/label-tasks/'+t.id,b);await refresh();await task(kind,false);scrollTo(0,0)}catch(x){ans.append(el('p',x.message,'msg err'));for(const y of row.children)y.disabled=false}};
+    d.options.forEach(o=>{const b=el('button',o.label,'btn ghost big');b.onclick=()=>send({label:o.value});row.append(b)});
+    const sk=el('button','نمی‌دانم، کار بعدی','back');sk.style.margin='0';sk.onclick=()=>send({skip:true});row.append(sk);ans.append(row);
+    main.replaceChildren(...[back,how,kind==='event_pair'?null:top,bodyEl,ans].filter(Boolean));
+  }catch(x){main.replaceChildren(el('p',x.message,'msg err'))}
+}
+refresh().then(home).catch(e=>main.replaceChildren(el('p',e.message)));
+</script>
+</body>
+</html>

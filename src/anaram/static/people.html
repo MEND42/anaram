@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>آنارام · دعوت‌ها</title>
+<link rel="icon" href="/static/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap">
+<style>
+:root{--canvas:#faf4e9;--paper:#fffdf8;--ink:#2d3a47;--muted:#526170;--line:#ddd3c2;--line-strong:#a59c8b;--sage:#465837;--sage-soft:#e6ecd9;--rose:#85464e;--rose-soft:#fae9e9}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.8 Vazirmatn,Tahoma,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.bar{max-width:900px;margin:auto;padding:12px 20px;display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap}
+.bar img{width:34px;height:34px}.bar a{color:var(--sage)}.bar .brand{font-weight:700;font-size:18px;color:var(--ink);text-decoration:none}.bar #lang{margin-inline-start:auto}
+main{max-width:900px;margin:auto;padding:28px 20px 80px}
+h1{font-size:26px;line-height:1.5;margin:0}h2{font-size:19px;margin:34px 0 10px}
+.lead{color:var(--muted);margin:2px 0 0;max-width:62ch}
+.state{margin:10px 0 20px}.state b{font-weight:700}.state.on b{color:var(--sage)}.state.off b{color:var(--rose)}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px}
+form.panel{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:14px;align-items:end}
+label{display:block;font-weight:500;margin:0 0 4px}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line-strong);border-radius:8px;background:#fff;padding:8px 12px}
+textarea{min-height:330px;resize:vertical;line-height:1.9}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;background:var(--sage);color:#fff;border:1px solid var(--sage);border-radius:8px;padding:8px 20px;cursor:pointer;font-weight:500;text-decoration:none;white-space:nowrap}
+.btn.ghost{background:none;color:var(--sage);border-color:var(--line-strong)}.btn.ghost:hover{border-color:var(--sage)}
+.btn.no{background:none;color:var(--rose);border-color:var(--line-strong)}.btn.no:hover{border-color:var(--rose)}.btn.danger{background:var(--rose);border-color:var(--rose)}
+.btn.small{min-height:44px;padding:6px 14px}.btn:disabled{opacity:.55;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.msg{margin:8px 0 0;color:var(--sage)}.msg.err{color:var(--rose)}
+#ready{background:var(--sage-soft);border-color:var(--sage);margin-top:16px}#ready h2{margin:0}#ready p{margin:2px 0 12px}
+.people{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+.people li{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;padding:14px 18px}.people li+li{border-top:1px solid var(--line)}
+.who{flex:1 1 300px;min-width:0}.who strong{font-size:17px;overflow-wrap:anywhere}.who p{margin:0;color:var(--muted);font-size:15px}
+.tag{font-size:14px;color:var(--sage);margin-inline-start:8px}
+.people .row{margin:0}
+summary{cursor:pointer;font-weight:700;margin:30px 0 10px}
+dialog{border:0;border-radius:12px;padding:24px;max-width:440px;width:calc(100% - 32px);background:var(--paper);color:var(--ink)}dialog::backdrop{background:rgba(45,58,71,.45)}dialog h2{margin:0 0 6px}dialog p{margin:0}
+@media(max-width:760px){form.panel{grid-template-columns:1fr 1fr}form.panel .wide,form.panel .btn{grid-column:1/-1}.people .row,.people .row .btn{flex:1}.people .row{flex-basis:100%}}
+</style>
+</head>
+<body>
+<header><div class="bar"><img src="/static/anaram-favicon-64.png" alt=""><a class="brand" href="/" data-t="brand"></a><a href="/" data-t="back"></a><button id="lang" type="button" class="btn ghost small"></button></div></header>
+<main>
+  <h1 data-t="title"></h1><p class="lead" data-t="lead"></p><p class="state" id="state"></p>
+  <form class="panel" id="form">
+    <div class="wide"><label for="name" data-t="name"></label><input id="name" maxlength="80" required autocomplete="off" dir="auto"></div>
+    <div><label for="mlang" data-t="mlang"></label><select id="mlang"><option value="fa">فارسی</option><option value="en">English</option></select></div>
+    <div id="rolebox" hidden><label for="role" data-t="role"></label><select id="role"><option value="expert" data-t="expert"></option><option value="admin" data-t="admin"></option></select></div>
+    <button class="btn" data-t="make"></button>
+  </form>
+  <p class="msg" id="msg" role="status"></p>
+  <section class="panel" id="ready" hidden tabindex="-1" aria-labelledby="rh"><h2 id="rh"></h2><p data-t="once"></p>
+    <label for="text" data-t="text"></label><textarea id="text" dir="auto"></textarea>
+    <div class="row"><button class="btn" type="button" id="copy" data-t="copy"></button><button class="btn ghost" type="button" id="copylink" data-t="copylink"></button><a class="btn ghost" id="wa" target="_blank" rel="noopener noreferrer">WhatsApp</a><a class="btn ghost" id="mail" data-t="mail"></a><button class="btn ghost" type="button" id="done" data-t="done"></button></div>
+    <p class="msg" id="copied" role="status"></p></section>
+  <h2 data-t="people"></h2><ul class="people" id="list"></ul>
+  <details id="oldbox" hidden><summary id="oldsum"></summary><ul class="people" id="old"></ul></details>
+</main>
+<dialog id="ask" aria-labelledby="askh"><h2 id="askh"></h2><p id="askp"></p><div class="row"><button class="btn" type="button" id="yes"></button><button class="btn ghost" type="button" id="no" data-t="keep"></button></div><p class="msg err" id="askerr" role="alert"></p></dialog>
+<script>
+const T={
+fa:{brand:'آنارام',back:'بازگشت به صفحه اصلی',other:'English',title:'دعوت‌ها',lead:'نام هر شخص را بنویسید تا لینک شخصی دعوت ساخته شود. تنها کسانی که لینک دعوت دارند می‌توانند آنارام را باز کنند.',
+on:'آنارام اکنون آنلاین است',off:'آنارام اکنون آفلاین است.',offhelp:'تا زمانی که آنارام دوباره آنلاین نشود، لینک‌های دعوت باز نمی‌شوند.',name:'نام کامل شخص',mlang:'زبان پیام دعوت',role:'سطح دسترسی',expert:'داور و آزمایش‌کننده',admin:'مدیر (دسترسی کامل به دعوت‌ها و داوری‌ها)',make:'ساختن لینک دعوت',
+ready:n=>`لینک دعوت برای ${n} آماده است`,once:'این لینک تنها همین یک‌بار نمایش داده می‌شود. آن را همین حالا کاپی کنید یا بفرستید. اگر گم شد، هر وقت بخواهید می‌توانید لینک تازه بسازید.',text:'متن پیام دعوت (پیش از فرستادن می‌توانید آن را ویرایش کنید)',copy:'کاپی پیام کامل',copylink:'کاپی تنها لینک',mail:'فرستادن با ایمیل',done:'بستن این بخش',copied:'کاپی شد.',nocopy:'کاپی خودکار انجام نشد. لطفاً متن را دستی انتخاب و کاپی کنید.',
+people:'افراد دارای دسترسی',empty:'هنوز کسی دعوت نشده است. نام نخستین شخص را در بالا بنویسید و دکمه «ساختن لینک دعوت» را بزنید.',you:'شما',mac:'این کمپیوتر',wait:'لینک هنوز باز نشده است',seen:d=>`آخرین بازدید: ${d}`,count:p=>`${num(p.asked)} پرسش، ${num(p.reviews)} داوری، ${num(p.labels)} کار کوتاه`,
+renew:'ساختن لینک تازه',cancel:'لغو دسترسی',again:'دعوت دوباره',old:n=>`دسترسی‌های لغوشده (${num(n)})`,cancelQ:n=>`آیا دسترسی ${n} لغو شود؟`,cancelP:'لینک او فوراً از کار می‌افتد. پرسش‌ها و داوری‌های ثبت‌شده‌اش باقی می‌ماند و بعداً می‌توانید دوباره او را دعوت کنید.',renewQ:n=>`آیا برای ${n} لینک تازه ساخته شود؟`,renewP:'لینک پیشین او فوراً از کار می‌افتد. پس از ساختن، باید لینک تازه را برایش بفرستید.',keep:'انصراف، دسترسی بماند',gone:n=>`دسترسی ${n} لغو شد.`,fail:'خطا رخ داد. لطفاً دوباره تلاش کنید.',subject:'دعوت به آزمایش آنارام'},
+en:{brand:'Anaram',back:'Back to the main page',other:'فارسی',title:'Invitations',lead:'Type a person’s name and send them their personal link. Only people with a link can open Anaram.',
+on:'Anaram is online',off:'Anaram is offline.',offhelp:'Links will not open until you put it online again.',name:'Person’s name',mlang:'Message language',role:'Access',expert:'Tester',admin:'Admin (sees everything)',make:'Create link',
+ready:n=>`The link for ${n} is ready`,once:'Copy or send it now. It is not shown again, but you can always make a new one.',text:'Ready message (you can edit it)',copy:'Copy message',copylink:'Copy link only',mail:'Email',done:'Close',copied:'Copied.',nocopy:'Could not copy. Select the text and copy it.',
+people:'People with access',empty:'Nobody is invited yet. Type the first person’s name above.',you:'You',mac:'This computer',wait:'Link not opened yet',seen:d=>`Last visit: ${d}`,count:p=>[[p.asked,'question'],[p.reviews,'review'],[p.labels,'short task']].map(([n,w])=>`${n} ${w}${n===1?'':'s'}`).join(', '),
+renew:'New link',cancel:'Cancel access',again:'Invite again',old:n=>`Cancelled access (${n})`,cancelQ:n=>`Cancel access for ${n}?`,cancelP:'Their link stops working immediately. Their questions and reviews are kept, and you can invite them again later.',renewQ:n=>`Make a new link for ${n}?`,renewP:'Their current link stops working immediately, so you need to send them the new one.',keep:'No, keep it',gone:n=>`Access for ${n} is cancelled.`,fail:'Something went wrong. Please try again.',subject:'Invitation to test Anaram'}};
+const MESSAGE={
+fa:(n,l)=>`سلام ${n} گرامی،\n\nشما را به آزمایش «آنارام» دعوت می‌کنم. آنارام به پرسش‌ها از روی بیش از ۱۰۰ هزار خبر آرشیف اطلاعات روز و ۸صبح (۲۰۱۴ تا امروز) پاسخ می‌دهد و لینک خبر منبع را نشان می‌دهد.\n\nلینک شخصی دعوت شما:\n${l}\n\nلطفاً یک پرسش واقعی خبری بپرسید و زیر پاسخ با یک کلیک داوری کنید که درست، ناقص یا غلط بوده است. پرسش‌ها و داوری‌های شما به نام شما نزد تیم آنارام ثبت می‌شود تا خطاها را برطرف کنیم.\n\nاین لینک تنها برای شما ساخته شده است؛ لطفاً آن را با دیگران شریک نسازید.`,
+en:(n,l)=>`Hello ${n},\n\nI would like to invite you to test Anaram. It answers questions from more than 100,000 news articles by Etilaatroz and Hasht-e Subh.\n\nYour personal link:\n${l}\n\nAsk a question, then say below the answer whether it was right, incomplete or wrong. Your questions and reviews are saved under your name so we can improve Anaram.\n\nThis link is only for you. Please do not share it.`};
+const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+let L=localStorage.getItem('anaram_lang')==='en'?'en':'fa',data=null,current=null;const t=()=>T[L];
+const num=n=>Number(n).toLocaleString(L==='fa'?'fa-AF':'en');
+const when=s=>new Date(s).toLocaleString(L==='fa'?'fa-AF-u-ca-persian':'en-GB',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+async function api(u,b){let r;try{r=await fetch(u,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{})}catch{throw new Error(t().fail)}let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.detail?.[L]||(typeof d.detail==='string'?d.detail:t().fail));return d}
+const say=(x,bad)=>{$('msg').textContent=x;$('msg').className='msg'+(bad?' err':'')};
+function paint(){
+  document.documentElement.lang=L;document.documentElement.dir=L==='fa'?'rtl':'ltr';document.title=`${t().brand} · ${t().title}`;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t()[e.dataset.t]);$('lang').textContent=t().other;$('lang').lang=L==='fa'?'en':'fa';
+  if(current)$('rh').textContent=t().ready(current.name);if(!data)return;
+  const s=$('state');s.className='state '+(data.online?'on':'off');s.replaceChildren(el('b',data.online?t().on:t().off),' ');
+  if(data.online){const a=el('bdi',data.url.replace('https://',''));s.append(a)}else s.append(t().offhelp);
+  $('rolebox').hidden=!data.can_manage_admins;
+  const live=data.people.filter(p=>!p.revoked),old=data.people.filter(p=>p.revoked);
+  $('list').replaceChildren(...live.map(item));if(!live.some(p=>!p.this_computer&&!p.you))$('list').append(el('li',t().empty));
+  $('oldbox').hidden=!old.length;$('oldsum').textContent=t().old(old.length);$('old').replaceChildren(...old.map(item));
+}
+function item(p){
+  const li=el('li'),w=el('div',null,'who'),n=el('strong');n.append(el('bdi',p.this_computer?t().mac:p.name));w.append(n);
+  const tags=[p.you&&t().you,p.role==='admin'&&!p.this_computer&&t().admin.split(' (')[0]].filter(Boolean);if(tags.length)w.append(el('span',tags.join(L==='fa'?'، ':', '),'tag'));
+  if(!p.this_computer)w.append(el('p',p.last_seen?t().seen(when(p.last_seen)):p.revoked?'':t().wait));w.append(el('p',t().count(p)));li.append(w);
+  if(p.can_change){const r=el('div',null,'row'),b=(x,c,f)=>{const e=el('button',x,'btn small '+c);e.type='button';e.onclick=f;e.setAttribute('aria-label',`${x}: ${p.name}`);r.append(e)};
+    if(p.revoked)b(t().again,'ghost',()=>renew(p).catch(e=>say(e.message,true)));
+    else{b(t().renew,'ghost',()=>p.last_seen?confirm2(t().renewQ(p.name),t().renewP,t().renew,false,()=>renew(p)):renew(p).catch(e=>say(e.message,true)));b(t().cancel,'no',()=>confirm2(t().cancelQ(p.name),t().cancelP,t().cancel,true,async()=>{await api(`/api/people/${p.id}/cancel`,{});if(current?.id===p.id)hide();await load();say(t().gone(p.name))}))}
+    li.append(r)}
+  return li;
+}
+function confirm2(h,p,y,bad,f){$('askh').textContent=h;$('askp').textContent=p;$('yes').textContent=y;$('yes').className='btn'+(bad?' danger':'');$('askerr').textContent='';$('yes').onclick=async()=>{$('yes').disabled=true;try{await f();$('ask').close()}catch(e){$('askerr').textContent=e.message}$('yes').disabled=false};$('ask').showModal();$('no').focus()}
+$('no').onclick=()=>$('ask').close();
+async function renew(p){const d=await api(`/api/people/${p.id}/renew`,{});$('ask').close();show(d);await load()}
+function share(){const x=$('text').value;$('wa').href='https://wa.me/?text='+encodeURIComponent(x);$('mail').href='mailto:?subject='+encodeURIComponent(T[$('mlang').value].subject)+'&body='+encodeURIComponent(x.replace(/\n/g,'\r\n'))}
+function show(d){current=d;say('');$('copied').textContent='';$('rh').textContent=t().ready(d.name);$('text').value=MESSAGE[$('mlang').value](d.name,d.link);share();$('ready').hidden=false;$('ready').scrollIntoView({block:'nearest'});$('ready').focus({preventScroll:true})}
+function hide(){current=null;$('ready').hidden=true;$('text').value='';$('wa').removeAttribute('href');$('mail').removeAttribute('href')}
+$('done').onclick=()=>{hide();$('name').focus()};$('text').oninput=share;$('mlang').onchange=()=>{if(current){$('text').value=MESSAGE[$('mlang').value](current.name,current.link);share()}};
+const copy=async x=>{try{await navigator.clipboard.writeText(x);$('copied').textContent=t().copied;$('copied').className='msg'}catch{$('text').select();$('copied').textContent=t().nocopy;$('copied').className='msg err'}};
+$('copy').onclick=()=>copy($('text').value);$('copylink').onclick=()=>copy(current.link);
+$('form').onsubmit=async e=>{e.preventDefault();const b=e.submitter||$('form').querySelector('button');b.disabled=true;try{const d=await api('/api/people',{name:$('name').value,role:data?.can_manage_admins?$('role').value:'expert'});$('name').value='';$('role').value='expert';show(d);await load()}catch(x){say(x.message,true)}b.disabled=false};
+$('lang').onclick=()=>{L=L==='fa'?'en':'fa';localStorage.setItem('anaram_lang',L);paint()};
+async function load(){data=await api('/api/people');paint()}
+$('mlang').value='fa';paint();load().catch(e=>say(e.message,true));
+</script>
+</body>
+</html>
