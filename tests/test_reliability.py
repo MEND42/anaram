@@ -219,3 +219,90 @@ def test_the_number_in_a_newspaper_name_is_not_a_fact():
     assert line_problem(fa, "• [Hasht-e Subh | 2022-12-16] Earthquake in Kabul") is None
     assert line_problem(fa, "• [Hasht-e Subh | 2022-12-16] An 8.0 earthquake in Kabul")
     assert line_problem("مقایسه «Hasht-e Subh (8am)» (168 مقاله)", "Comparison of Hasht-e Subh (168 articles)") is None
+
+
+def test_an_english_question_is_also_searched_in_full_persian(monkeypatch):
+    from anaram import graph
+    said = []
+    monkeypatch.setattr(graph, "_call_openai_compatible_llm", lambda s, u, **k: said.append(u) or "چه کسی در حکومت وحدت ملی در سال ۲۰۱۴ رییس اجرایی تعیین شد؟")
+    assert "رییس اجرایی" in graph.persian_question("Who was appointed CEO under the NUG in 2014?")
+    assert graph.persian_question("Who was appointed CEO under the NUG in 2015?") == ""  # a changed year is not accepted
+    assert graph.persian_question("چه کسی رییس اجرایی شد؟") == "" and len(said) == 2
+
+
+def test_a_year_in_a_name_is_not_a_news_period():
+    from anaram.query_parser import extract_temporal_filter as f
+    assert f("What is the status of the 2004 Afghan constitution under the Taliban?")["start_date"] is None
+    assert f("وضعیت قانون اساسی ۲۰۰۴ افغانستان زیر حاکمیت طالبان چیست؟")["start_date"] is None
+    assert f("What happened in Kabul in 2004?")["start_date"] == "2004-01-01"
+    assert f("Who won the 2014 presidential election?")["year"] == 2014
+
+
+def test_correct_english_is_not_thrown_away():
+    ok = [("ناتوانی در ارائه خدمات", "Inability to provide services"),
+          ("عضو دور پانزدهم مجلس نماینده‌گان", "A member of the 15th term of the House of Representatives"),
+          ("باید تا اول می خروج نیروها تکمیل می‌شد", "The withdrawal had to be completed by May 1"),
+          ("ملا هبت‌الله آخوندزاده، رهبر طالبان", "Mullah Hibatullah Akhundzada, the leader of the Taliban"),
+          ("زلمی خلیل‌زاد گفته است", "Zalmay Khalilzad has said")]
+    for fa, en in ok:
+        assert line_problem(fa, en) is None, (en, line_problem(fa, en))
+    assert line_problem("ناتو سربازان خود را فرستاد", "The army sent its soldiers")
+    assert line_problem("او به کابل رفت", "Hibatullah Akhundzada went to Kabul")
+
+
+def test_a_withdrawal_timeline_is_not_a_news_chart():
+    from anaram.agent_tools import plan_agent_tools
+    assert "timeline" not in str(plan_agent_tools("What was the withdrawal timeline specified in the Doha Agreement?"))
+    assert "timeline" in str(plan_agent_tools("Timeline of earthquake coverage"))
+
+
+def test_status_questions_ask_about_today():
+    from anaram.graph import _STATUS_NOW as s
+    for q in ("What is the status of India’s embassy in Kabul?", "وضعیت سفارت هند در کابل چیست؟", "What is China’s diplomatic posture toward the Taliban?"):
+        assert s.search(q), q
+    for q in ("How many people died in the Herat earthquake?", "در زلزله هرات چند نفر جان باختند؟"):
+        assert not s.search(q), q
+
+
+def _src(text, day="2024-05-12"):
+    return {"article_id": text[:9], "outlet": "etilaatroz", "title_norm": "", "chunk_text": text, "published_date_gregorian": day, "published_date_shamsi": ""}
+
+
+def test_a_list_of_events_is_checked_part_by_part():
+    from anaram.answering import check_answer
+    docs = [_src("یک مرد ۴۵ ساله در روستای نیقل راباط خودکشی کرده است."), _src("یک زن ۲۵ ساله در روستای پشت میرامور خودکشی کرده است.")]
+    both = "یک مرد ۴۵ ساله در روستای نیقل راباط خودکشی کرده است [1]، و یک زن ۲۵ ساله در روستای پشت میرامور خودکشی کرده است [2]."
+    assert check_answer(both, docs, "خودکشی در میرامور")[0]
+    assert not check_answer(both.replace("۲۵", "۲۷"), docs, "خودکشی در میرامور")[0]
+    assert not check_answer(both.replace("[1]", "[3]"), docs, "خودکشی در میرامور")[0]
+
+
+def test_the_publication_day_is_not_an_unknown_number():
+    from anaram.answering import check_answer
+    docs = [_src("تنها ۲۶ درصد از بودجه طرح پاسخ بشردوستانه افغانستان تامین شده است.", "2026-08-05")]
+    good = "تا ۵ اگست ۲۰۲۶ تنها ۲۶ درصد از بودجه طرح پاسخ بشردوستانه افغانستان تامین شده است [1]."
+    assert check_answer(good, docs, "بودجه طرح")[0]
+    assert not check_answer(good.replace("۵ اگست", "۹ اگست"), docs, "بودجه طرح")[0]
+
+
+def test_no_information_is_a_refusal():
+    from anaram.answering import check_answer
+    docs = [_src("طالبان پسران را در صفوف نیروهای خود جذب می‌کنند.")]
+    assert not check_answer("در اسناد ارائه‌شده، اطلاعاتی در مورد تعداد پسران جذب‌شده توسط نیروهای طالبان در سال ۲۰۲۴ وجود ندارد [1].", docs, "چند پسر؟")[0]
+
+
+def test_more_correct_english_passes():
+    for fa, en in [("معادل 700 مرکز از مجموع هزار و 900 مرکز", "700 of a total of 1,900 centers"), ("به صفر درصد رسیده است", "has reached 0 percent"),
+                   ("تا اواخر ماه می به 65 درصد رسید", "It reached 65 percent by late May"), ("مشروط به تن دادن طالبان به صلح بود", "was conditional on the Taliban accepting peace"),
+                   ("معادل ۵ میلیون و ۱۱۵ هزار و ۸۷۵ دالر", "equivalent to 5,115,875 dollars"), ("در ماه جوزای سال ۲۰۱۸ گماشته شد", "He was appointed in June 2018"),
+                   ("۴۹ تن ناپدید شده‌اند", "49 people have disappeared")]:
+        assert line_problem(fa, en) is None, (en, line_problem(fa, en))
+    assert line_problem("۲۵ تن دارو", "25 people")
+    assert line_problem("در ماه جوزای سال ۲۰۱۸ گماشته شد", "He was appointed in March 2018")
+    assert line_problem("معادل ۵ میلیون و ۱۱۵ هزار و ۸۷۵ دالر", "equivalent to 5,115,000 dollars")
+
+
+def test_the_publication_day_in_the_solar_calendar():
+    from anaram.answering import _without_issue_date as f
+    assert "26" not in f("در ۲۶ اسد ۱۴۰۰ (17-08-2021) رسید", "2021-08-17", "1400-05-26")
+    assert "27" in f("در ۲۷ اسد ۱۴۰۰ رسید", "2021-08-17", "1400-05-26")

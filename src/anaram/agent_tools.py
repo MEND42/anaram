@@ -1517,7 +1517,7 @@ def plan_agent_tools(
         return [("timeline", {"term": subject, "outlet": outlet, "province": prov, "start_year": sy, "end_year": ey, "afghan_only": afghan_only})]
 
     # trend
-    if _cue(both, r"\btimeline\b", r"\btrends?\b", r"\bover time\b", r"\bover the years\b", r"how (has|have|did) (the )?coverage", r"\b(chart|graph|plot)\b", r"\bby year\b", r"روند (پوشش|خبر|گزارش|سهم)", r"نمودار", r"در طول سال", r"سال به سال", r"آمار پوشش", r"تغییر(ات)?( سالانه)? پوشش", r"در طول زمان"):
+    if _cue(both, r"\btimeline\b(?! (?:was |were )?(?:specified|set|agreed|laid|planned|in the|under the|for the withdrawal))", r"\btrends?\b", r"\bover time\b", r"\bover the years\b", r"how (has|have|did) (the )?coverage", r"\b(chart|graph|plot)\b", r"\bby year\b", r"روند (پوشش|خبر|گزارش|سهم)", r"نمودار", r"در طول سال", r"سال به سال", r"آمار پوشش", r"تغییر(ات)?( سالانه)? پوشش", r"در طول زمان"):
         term = subject or (entities[0] if entities else None) or (find_provinces(q)[0][1] if provs else None)
         if term:
             return [("timeline", {"term": term, "outlet": outlet, "province": prov if subject else None, "start_year": sy, "end_year": ey, "afghan_only": afghan_only})]

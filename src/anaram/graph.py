@@ -317,6 +317,9 @@ def grade_retrieved_chunks(query: str, chunks: List[Dict[str, Any]]) -> List[Dic
     return relevant
 
 
+WEAK_MATCH = 0.0  # below this the best article is only loosely about the question
+
+
 def detect_query_intent(question: str) -> str:
     """Route analytical corpus-wide questions to DuckDB+Charts and specific queries to Hybrid RAG."""
     q = normalize_dari(question)
@@ -411,6 +414,33 @@ def _call_openai_compatible_llm(
     except Exception as exc:
         logger.warning("LLM call failed (%s); falling back to grounded extractive synthesis.", exc)
         return None
+
+
+_TO_PERSIAN = (
+    "Translate this question into the Persian that newspapers in Afghanistan use. It is used to search their articles. "
+    "Write abbreviations and offices out: NUG = حکومت وحدت ملی، CEO = رییس اجرایی، IEC = کمیسیون مستقل انتخابات، ISKP = داعش شاخه خراسان، TTP = تحریک طالبان پاکستان، NRF = جبهه مقاومت ملی، "
+    "Presidential Palace = ارگ، returnees = عودت‌کنندگان. Keep every name, number and date, and add nothing. Return only the question."
+)
+
+
+def persian_question(question: str) -> str:
+    """The question in Persian, written by the language model; empty when it is not needed or not reliable."""
+    if not re.search(r"[A-Za-z]{2,}", question) or re.search(r"[ء-ی]{3,}", question):
+        return ""
+    out = _call_openai_compatible_llm(_TO_PERSIAN, question, max_tokens=120) or ""
+    digits = lambda s: sorted(set(re.findall(r"\d+", normalize_digits(s))))  # noqa: E731
+    if not re.search(r"[ء-ی]{3,}", out) or "\n" in out.strip() or len(out) > 400 or set(digits(question)) - set(digits(out)):
+        return ""
+    return normalize_dari(out.strip())
+
+
+_TALIBAN_RULE = re.compile(r"under (?:the )?taliban|taliban(?:'s|’s)? (?:rule|government|administration|regime)|since the taliban (?:takeover|return)"
+                           r"|(?:زیر|تحت) (?:حاکمیت|اداره|سلطه|حکومت|کنترل) ?ی? ?طالبان|(?:حاکمیت|حکومت|اداره) ?ی? ?طالبان", re.I)
+
+
+# "What is the status of India's embassy?" asks about today, and an article of 2022 must not answer it alone
+_STATUS_NOW = re.compile(r"^\W*what(?:'s|’s| is) (?:the |\S+ )(?:\S+ ){0,3}(?:status|state|position|posture|situation|stance|relationship)\b|^\W*which countries (?:have|recogni)|^\W*(?:does|do|has|have|is|are) .{3,60}(?:recogni[sz]|still)"
+                         r"|(?:وضعیت|موضع|موقف|جایگاه) .{2,80}(?:چیست|چگونه است|چطور است|چه است)|به رسمیت می[ \u200c]?شناس|کدام کشورها .{0,80}(?:دارند|اند)", re.I)
 
 
 def _synthesize_analytics_answer(intent: str, analytics: Dict[str, Any]) -> str:
@@ -955,6 +985,10 @@ def build_anaram_graph(data_dir: Path = DEFAULT_DATA_DIR, retriever: Optional[Hy
         eff_outlet = state.get("outlet_filter") or extract_outlet_filter(state["question"])
         prov_match = extract_province_filter(state.get("province_filter") or state["question"])
         eff_prov_fa = prov_match[1] if prov_match else None
+        today = dt.date.today()
+        if not broad and not state.get("year_filter") and (temporal.get("year") or 0) > today.year:
+            # a forecast for 2027 is in the articles of today, not in articles of 2027
+            temporal = {"start_date": (today - dt.timedelta(days=548)).isoformat(), "end_date": None}
         eff_year = state.get("year_filter") or temporal.get("year")
         date_prefix = temporal.get("date_prefix") if temporal.get("month") else None
         start_date = temporal.get("start_date") if not date_prefix else None
@@ -1047,7 +1081,30 @@ def build_anaram_graph(data_dir: Path = DEFAULT_DATA_DIR, retriever: Optional[Hy
             elif e_d and not state.get("analytics_result"):
                 margin = 21 if (temporal.get("month") or temporal.get("narrow")) else 183
                 e_d = (dt.date.fromisoformat(e_d if not e_d.endswith("02-29") else e_d[:-2] + "28") + dt.timedelta(days=margin)).isoformat()
+            elif not (s_d or e_d) and _TALIBAN_RULE.search(state["question"]) and not re.search(r"1996|199\d|first|نخست|اول", state["question"], re.I):
+                s_d = "2021-08-15"  # "under the Taliban" is about today's rule, not about an article of 2018
             results = _retriever.search(query=query, top_k=state.get("top_k", 5), outlet=eff_outlet, province_fa=eff_prov_fa, start_date=s_d, end_date=e_d, rerank_query=state["question"])
+            if not temporal.get("start_date") and not state.get("year_filter") and _STATUS_NOW.search(state["question"]):
+                recent = _retriever.search(query=query, top_k=3, outlet=eff_outlet, province_fa=eff_prov_fa, start_date=(today - dt.timedelta(days=730)).isoformat(), rerank_query=state["question"])
+                recent = [c for c in recent if c.rerank_score is not None and c.rerank_score >= -1.0][:2]
+                if recent:
+                    results = recent + [c for c in results if c.article_id not in {x.article_id for x in recent}][:3]
+                    state = {**state, "trace": list(state.get("trace", [])) + [f"recent_first({len(recent)})"]}
+            # The word list does not know every English expression ("NUG", "CEO"): when the result is weak, search with a full translation as well
+            best = max((c.rerank_score for c in results if c.rerank_score is not None), default=None)
+            if not results or (best is not None and best < WEAK_MATCH):
+                fa_q = persian_question(state["question"])
+                if fa_q:
+                    again = _retriever.search(query=fa_q, top_k=state.get("top_k", 5), outlet=eff_outlet, province_fa=eff_prov_fa, start_date=s_d, end_date=e_d, rerank_query=fa_q)
+                    if again and again[0].rerank_score is not None and (best is None or again[0].rerank_score > best):
+                        # in turn, so that the best article of either search stays among the first
+                        both = [c for pair in zip(again, results) for c in pair] + again[len(results):] + results[len(again):]
+                        kept: Dict[str, Any] = {}
+                        for c in both:
+                            if c.article_id not in kept or (c.rerank_score or -99) > (kept[c.article_id].rerank_score or -99):
+                                kept[c.article_id] = c  # keeps the place of the first, with the better score
+                        results = list(kept.values())[:max(5, state.get("top_k", 5))]
+                        state = {**state, "trace": list(state.get("trace", [])) + ["searched_again_in_persian"]}
         trace = list(state.get("trace", []))
         top_rr = results[0].rerank_score if results else None
         scope_tag = f"date={date_prefix or start_date or eff_year or 'all'},prov={eff_prov_fa or 'all'},broad={broad},rr={top_rr}"

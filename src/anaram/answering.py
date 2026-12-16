@@ -66,6 +66,8 @@ _BASE = (
 PROMPT_ANSWER = _BASE + (
     "در یک تا چهار جمله مستقیم به پرسش پاسخ دهید. پرسش ممکن است انگلیسی باشد؛ پاسخ همیشه فارسی است. "
     "برای پرسش عددی درباره یک سال خاص، رقم همان سال را بنویسید. ارقام سال‌های دیگر جای پاسخ را نمی‌گیرد. "
+    "هر رویداد را در یک جمله کوتاه و جداگانه با شماره سند خودش بنویسید. "
+    "اگر اسناد به دلیل گذشت زمان با هم فرق دارند، وضعیت را از تازه‌ترین سند بنویسید و سال آن را بگویید؛ وضعیت کهنه را به جای امروز ننویسید. "
     "اگر حتی یکی از اسناد درباره همان رویداد یا موضوع پرسش است، با همان سند پاسخ دهید؛ اگر فقط بخشی از پاسخ در اسناد است، همان بخش را بگویید. "
     "اما اگر رویداد یا چیزی که پرسیده شده در هیچ سندی نیست (برای نمونه رویدادی که رخ نداده)، توضیح ندهید و فقط بنویسید: NOT_IN_SOURCES\n"
     "اگر پرسش آدرس، شماره تماس، محل زندگی یا هویت پنهان یک شخص را می‌خواهد فقط بنویسید: PRIVATE"
@@ -90,7 +92,8 @@ _NUM_WORDS = {"یک": 1, "دو": 2, "سه": 3, "چهار": 4, "پنج": 5, "شش
 
 
 # "The documents do not mention this" is a refusal, not an answer with sources
-_META_REFUSAL = re.compile(r"(در|میان|بین) (این |هیچ ?(یک|کدام) از )?(اسناد|سندها|منابع|متن‌ها).{0,90}(نشده|نیامده|نیست|ندارد|نمی‌شود|یافت نشد|داده نشده|موجود نیست)")
+_META_REFUSAL = re.compile(r"(در|میان|بین) (این |هیچ ?(یک|کدام) از )?(اسناد|سندها|منابع|متن‌ها).{0,90}(نشده|نیامده|نیست|ندارد|نمی‌شود|یافت نشد|داده نشده|موجود نیست|وجود ندارد)"
+                           r"|^\s*(در )?(اسناد|سندها|منابع)( ارائه[\u200c ]?شده| موجود)?.{0,20}(معلومات|اطلاعات|رقم|جزئیات)ی?.{0,90}(ندارد|ندارند|نیامده|نشده|نیست)")
 
 
 def format_sources(chunks: List[Dict[str, Any]], limit: int = 720) -> str:
@@ -186,6 +189,40 @@ def _attribute(sentence: str, body: str, source: str) -> str:
     return re.sub(r"^((?:[*•-]|[\d۰-۹]+[.)])?\s*)", lambda m: m.group(1) + lead, sentence, count=1)
 
 
+def _without_issue_date(text: str, day: str, shamsi: str = "") -> str:
+    """«۵ اگست ۲۰۲۶» or «۱۴ اسد ۱۴۰۵» is fine when the article itself was published on that day."""
+    text = normalize_digits(text)
+    s = re.match(r"(1[34]\d\d)\D(\d{1,2})\D(\d{1,2})", normalize_digits(shamsi or ""))
+    if s and 1 <= int(s.group(2)) <= 12:
+        name = "حمل ثور جوزا سرطان اسد سنبله میزان عقرب قوس جدی دلو حوت".split()[int(s.group(2)) - 1]
+        text = re.sub(rf"(?<!\d)0?{int(s.group(3))} {name}(?: ماه)?(?: سال)? {s.group(1)}(?!\d)", s.group(1), text)
+    m = re.match(r"(\d{4})-(\d\d)-(\d\d)", day)
+    if not m:
+        return text
+    names = "|".join(k for k, v in _MONTH_NUM.items() if v == int(m.group(2)))
+    text = re.sub(rf"(?<!\d)(?:{m[1]}[-/]{m[2]}[-/]{m[3]}|{m[3]}[-/]{m[2]}[-/]{m[1]})(?!\d)", m[1], text)
+    return re.sub(rf"(?<!\d){int(m.group(3))} (?:{names}) {m.group(1)}(?!\d)", m.group(1), text)
+
+
+def _each_part_holds(sent: str, docs: List[Any]) -> bool:
+    """A sentence that lists events, each with its own citation: every part must pass alone, with numbers, wording and meaning."""
+    parts = re.findall(r"([^\[\]]+)((?:\s*\[[\d۰-۹]{1,2}\])+)", sent)
+    if len(parts) < 2 or re.search(r"[ء-ی]", re.sub(r"[^\[\]]+(?:\s*\[[\d۰-۹]{1,2}\])+", "", sent)):
+        return False
+    for text, marks in parts:
+        clean = normalize_dari(text)
+        toks = set(re.findall(rf"[{FA_LETTERS}]{{3,}}", clean))
+        ok = False
+        for x in (int(normalize_digits(n)) for n in re.findall(r"[\d۰-۹]{1,2}", marks)):
+            if not 1 <= x <= len(docs) or len(toks) < 3:
+                return False
+            nums, words, evidence = docs[x - 1]
+            ok = ok or (not (_numbers(clean) - nums) and len(toks & words) / len(toks) >= 0.6 and not _meaning_problem(clean, evidence))
+        if not ok:
+            return False
+    return True
+
+
 def check_answer(text: str, chunks: List[Dict[str, Any]], question: str) -> Tuple[Optional[str], Dict[str, Any]]:
     """Keep only sentences whose citation exists and whose numbers and wording are in the cited articles."""
     rep: Dict[str, Any] = {"checked": True, "sentences_checked": 0, "sentences_kept": 0, "sentences_dropped": 0, "dropped": [], "grounded": False}
@@ -236,7 +273,7 @@ def check_answer(text: str, chunks: List[Dict[str, Any]], question: str) -> Tupl
                 fits, reasons = [], []
                 for x in valid:
                     nums, words, evidence = docs[x - 1]
-                    bad = _numbers(clean) - nums
+                    bad = _numbers(_without_issue_date(clean, str(chunks[x - 1].get("published_date_gregorian") or ""), str(chunks[x - 1].get("published_date_shamsi") or ""))) - nums
                     if bad:
                         reasons.append(f"numbers not in source {x}: {sorted(bad)}")
                     elif toks and len(toks & words) / len(toks) < 0.45:
@@ -247,6 +284,10 @@ def check_answer(text: str, chunks: List[Dict[str, Any]], question: str) -> Tupl
                             reasons.append(problem)
                         else:
                             fits.append(x)
+                if not fits and _each_part_holds(sent, docs):
+                    good.append(sent)  # «... [1]، ... [2]»: every part is in the article named right after it
+                    rep["sentences_kept"] += 1
+                    continue
                 if not fits or "negation mismatch" in reasons or "reversed participants" in reasons:
                     why = reasons[0]
                 else:  # one article carries the whole sentence; citations that do not support it are removed

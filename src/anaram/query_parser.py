@@ -571,6 +571,9 @@ def extract_temporal_filter(question: str) -> Dict[str, Any]:
     # 5. Single year (including out-of-range years like 2001 or 2005!)
     if len(years_found) == 1:
         y = years_found[0]
+        # "the 2004 constitution" names a thing; the question is not about news of 2004, which the archive does not have
+        if y < 2014 and re.search(rf"\bthe {y} (?:\w+ ){{0,2}}(?:constitution|agreement|accords?|treaty|law|convention|conference)|(?:قانون|توافق|توافق‌نامه|موافقت‌نامه|پیمان|معاهده|کنفرانس|کنوانسیون)\S*(?: \S+){{0,2}} (?:سال )?{y}", q, re.I):
+            return {"year": None, "month": None, "date_prefix": None, "start_date": None, "end_date": None, "start_year": None, "end_year": None}
         if any(k in q_low or k in q for k in ("before and after", "پیش و پس از", "قبل و بعد")):
             return {"year": None, "month": None, "date_prefix": None, "start_date": None, "end_date": None, "start_year": 2014, "end_year": 2026}
         if any(k in q_low or k in q for k in (f"since {y}", f"after {y}", f"از {y}", f"پس از {y}", f"بعد از {y}")):

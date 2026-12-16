@@ -36,8 +36,8 @@ _SHAMSI = ("حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله",
 _FA_MONTHS = {"جنوری": 1, "فبروری": 2, "مارچ": 3, "اپریل": 4, "می": 5, "جون": 6, "جولای": 7, "اگست": 8, "سپتمبر": 9, "اکتوبر": 10, "نومبر": 11, "دسمبر": 12,
               "ژانویه": 1, "فوریه": 2, "مارس": 3, "آوریل": 4, "ژوئن": 6, "ژوئیه": 7, "اوت": 8, "آگست": 8, "سپتامبر": 9, "اکتبر": 10, "نوامبر": 11, "دسامبر": 12}
 _EN_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
-_FA_NUM = {"سه": 3, "چهار": 4, "پنج": 5, "شش": 6, "هفت": 7, "هشت": 8, "نه": 9, "ده": 10, "یازده": 11, "دوازده": 12, "سیزده": 13, "چهارده": 14, "پانزده": 15, "شانزده": 16, "هفده": 17, "هجده": 18,
-           "نوزده": 19, "بیست": 20, "سی": 30, "چهل": 40, "پنجاه": 50, "شصت": 60, "هفتاد": 70, "هشتاد": 80, "نود": 90, "صد": 100, "سوم": 3, "چهارم": 4, "پنجم": 5, "ششم": 6, "هفتم": 7, "هشتم": 8, "نهم": 9, "دهم": 10, "یازدهم": 11, "دوازدهم": 12}
+_FA_NUM = {"صفر": 0, "سه": 3, "چهار": 4, "پنج": 5, "شش": 6, "هفت": 7, "هشت": 8, "نه": 9, "ده": 10, "یازده": 11, "دوازده": 12, "سیزده": 13, "چهارده": 14, "پانزده": 15, "شانزده": 16, "هفده": 17, "هجده": 18,
+           "نوزده": 19, "بیست": 20, "سی": 30, "چهل": 40, "پنجاه": 50, "شصت": 60, "هفتاد": 70, "هشتاد": 80, "نود": 90, "صد": 100, "سوم": 3, "چهارم": 4, "پنجم": 5, "ششم": 6, "هفتم": 7, "هشتم": 8, "نهم": 9, "دهم": 10, "یازدهم": 11, "دوازدهم": 12, "سیزدهم": 13, "چهاردهم": 14, "پانزدهم": 15, "شانزدهم": 16, "هفدهم": 17, "هجدهم": 18, "نوزدهم": 19, "بیستم": 20}
 _EN_NUM = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split())}
 _EN_NUM.update(dict(twenty=20, thirty=30, forty=40, fifty=50, sixty=60, seventy=70, eighty=80, ninety=90, hundred=100, third=3, fourth=4, fifth=5, sixth=6, seventh=7, eighth=8, ninth=9, tenth=10, eleventh=11, twelfth=12))
 _SCALE = {"هزار": 1e3, "میلیون": 1e6, "میلیارد": 1e9, "تریلیون": 1e12, "thousand": 1e3, "million": 1e6, "billion": 1e9, "trillion": 1e12}
@@ -82,16 +82,21 @@ def _facts(text: str, english: bool) -> Tuple[Set[float], Set[float], Set[int]]:
 
     t = re.sub(r"(?<!\d)((?:19|20)\d\d)-(0[1-9]|1[0-2])-(\d\d)(?!\d)", iso, t)
     t = re.sub(r"(?<=\d)[,،](?=\d{3}(?!\d))", "", t)
+    # «5 میلیون و 115 هزار و 875» and "5 million 115 thousand 875" are one number: 5115875
+    mil, tho, link = ("million", "thousand", r"(?:\s*,)?\s*(?:and\s+)?") if english else ("میلیون", "هزار", r"\s*و\s*")
+    t = re.sub(rf"(?<![\d.])(\d{{1,3}})\s*{mil}{link}(\d{{1,3}})\s*{tho}(?:{link}(\d{{1,3}})(?![\d.]))?", lambda m: str(int(m[1]) * 10**6 + int(m[2]) * 1000 + int(m[3] or 0)), t, flags=re.I)
+    if not english:  # «هزار و 900» without a number before it is 1900
+        t = re.sub(r"(?<![\dء-ی\u200c])(?<!\d )(?:یک[\s\u200c]*)?هزار و (\d{1,3})(?![\d.])", lambda m: str(1000 + int(m.group(1))), t)
     if english:
         for i, n in enumerate(_EN_MONTHS, 1):
-            if re.search(rf"\b{n}\b" if n != "May" else r"\d\s+May\b|\bMay\s+\d", t):
+            if re.search(rf"\b{n}\b" if n != "May" else r"\d\s+May\b|\bMay\s+(?:\d|of\b)|\b(?:in|of|by|late|early|mid|until|since|from|this|last|to)[\s-]+May\b", t):
                 months.add(i)
         words = {v for w, v in _EN_NUM.items() if re.search(rf"\b{w}\b", t, re.I)}
         tens = {_EN_NUM[a.lower()] + _EN_NUM[b.lower()] for a, b in re.findall(r"\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[- ](one|two|three|four|five|six|seven|eight|nine)\b", t, re.I)}
         scale = r"(thousand|million|billion|trillion)"
     else:
         for n, i in _FA_MONTHS.items():
-            if re.search(rf"(?<![{FA_LETTERS}]){n}(?![{FA_LETTERS}‌])" if n != "می" else r"\d\s+می(?![ء-ی‌])|(?<![ء-ی])می\s+\d", t):
+            if re.search(rf"(?<![{FA_LETTERS}]){n}(?![{FA_LETTERS}‌])" if n != "می" else r"\d\s+می(?![ء-ی‌])|(?<![ء-ی])می\s+\d|(?:اول|یکم|دوم|سوم|چهارم|پنجم|ماه)\s+می(?![ء-ی‌])", t):
                 months.add(i)
         word = lambda w: re.search(rf"(?<![{FA_LETTERS}‌]){w}(?![{FA_LETTERS}])", t)  # noqa: E731
         words = {v for w, v in _FA_NUM.items() if word(w)} | ({1, 2} if re.search(r"یک|دو|اول|دوم|نخست", t) else set())
@@ -141,8 +146,8 @@ _NAMES: List[Tuple[str, str, str]] = [
     (r"بانک جهانی", "World Bank", r"World Bank"),
     (r"صندوق بین\u200c?المللی پول", "International Monetary Fund", r"Monetary Fund|\bIMF\b"),
     (r"اتحادیه اروپا", "European Union", r"European Union|\bEU\b"),
-    (r"ناتو|اتلانتیک شمالی", "NATO", r"NATO"),
-    (r"سیگار|بازرس (ویژه|خاص)|سرمفتش", "SIGAR", r"SIGAR"),
+    (r"(?<![ء-ی\u200c])ناتو(?![ء-ی])|اتلانتیک شمالی", "NATO", r"NATO"),
+    (r"سیگا?ر|بازرس (ویژه|خاص)|سرمفتش", "SIGAR", r"SIGAR"),
     (r"سنتکام|فرماندهی مرکزی", "CENTCOM", r"CENTCOM|Central Command"),
     (r"القاعده", "al-Qaeda", r"al[- ]Qa"),
     (r"داعش|دولت اسلامی", "ISIS", r"ISIS|ISIL|Islamic State|Daesh|\bIS\b"),
@@ -192,14 +197,16 @@ def name_problem(fa: str, en: str) -> Optional[str]:
     """A known name that appears in only one of the two texts."""
     from anaram.nlp_ner import CANONICAL_PERSONS
 
+    def joined(s: str) -> str:  # «خلیل‌زاد» = «خلیل زاد», «آخوندزاده» = «آخندزاده»
+        return re.sub(r"[\s\u200c]+", "", s).replace("آ", "ا").replace("اخوند", "اخند")
     norm = normalize_dari(fa)
-    surnames = {en_name.split(" (")[0]: "تر[ا]?مپ" if "Trump" in en_name else re.escape(fa_name.split()[-1]) for fa_name, en_name, _ in CANONICAL_PERSONS}
+    surnames = {en_name.split(" (")[0]: "تر[ا]?مپ" if "Trump" in en_name else re.escape(joined(fa_name.split()[-1])) for fa_name, en_name, _ in CANONICAL_PERSONS}
     for pat, name, en_pat in _all_names():
         here, there = re.search(pat, norm), re.search(en_pat, en)
         if here and not there:
             return f"write «{here.group(0)}» as {name}"
         if name in surnames:  # «غنی» alone may become "Ashraf Ghani", and "Abdul Ghani Baradar" is somebody else
-            here, there = re.search(surnames[name], norm), re.search(rf"(?<!Abdul )\b{re.escape(name)}", en)
+            here, there = re.search(surnames[name], joined(norm)), re.search(rf"(?<!Abdul )\b{re.escape(name)}", en)
         if there and not here and not re.search(en_pat, fa):
             return f"{name} is not in the Persian text; translate the name that is there"
     return None
@@ -210,12 +217,14 @@ def _tan_units(text: str) -> List[str]:
     units = []
     for m in re.finditer(r"(?<![ء-ی])ت(ُ?)ن(?![ء-ی])", text):
         tail = normalize_dari(text[m.end():]).strip()
+        if re.match(r"(?:به \S+ )?(?:نداد|ندهد|داد|دهد|دهند|بدهد|بدهند|می[ \u200c]?ده)", tail):
+            continue  # «تن دادن» means to accept
         tail = re.sub(r"^(?:نیز|هم)\s+", "", tail)
         if m[1] or re.match(r"(?:متریک|(?:دارو|دوا|ادویه|گندم|آرد|برنج|مواد|نفت|زغال|غذا|میوه|تیل|سمنت|آهن|پنبه|کالا|سنگ|تجهیزات)(?:ی|ها)?)(?![ء-ی])", tail):
             units.append("tonnes")
         elif not tail or re.match(r"[^\w]|(?:و|که|اعلام|گزارش|بود|بودند|است|هستند|شد|شدند|تلفات)(?![ء-ی])", tail):
             units.append("people")
-        elif re.match(r"(?:به|از|را|در|با|جان|کشته|زخمی|بازداشت|مجروح|نیاز|دیگر|شامل|توسط|بر اثر)(?![ء-ی])", tail):
+        elif re.match(r"(?:به|از|را|در|با|جان|کشته|زخمی|بازداشت|مجروح|نیاز|دیگر|شامل|توسط|بر اثر|ناپدید|مفقود|مصدوم|هلاک|اعدام|آواره|بیجا|مبتلا|گروگان|دستگیر|زندانی|شهید|قربانی|مرد|زن|کودک|اسیر|محکوم)(?![ء-ی])", tail):
             units.append("people")
         else:
             units.append("uncertain")
@@ -243,7 +252,9 @@ def line_problem(fa: str, en: str) -> Optional[str]:
         return f"these numbers are not in the Persian text: {sorted(ed - fa_all)}"
     if fd - en_all:
         return f"these numbers are missing: {sorted(fd - en_all)}"
-    if fm - em or em - fm:
+    # «جوزای 2018» may be written as June 2018: a solar month covers parts of two others
+    solar = {x for i, m in enumerate(_SHAMSI, 1) if re.search(rf"(?<![{FA_LETTERS}]){m}(?:ی|ماه)?(?![{FA_LETTERS}])", fa) for x in ((i + 1) % 12 + 1, (i + 2) % 12 + 1)}
+    if fm - em or em - fm - solar:
         return "the months are not the same"
     words = len(re.findall(r"\w+", _CITE.sub("", fa)))
     if len(re.findall(r"\w+", _CITE.sub("", en))) < words * 0.4:
