@@ -423,7 +423,7 @@ def cmd_stats(args: argparse.Namespace) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="anaram",
-        description="Anaram: Afghan Persian Wayback media miner, Hybrid RAG + LangGraph, and fine-tuning pipeline.",
+        description="Anaram: Wayback miner for Persian-language media in Afghanistan, Hybrid RAG + LangGraph, and fine-tuning pipeline.",
     )
     parser.add_argument("--data-dir", default=str(DEFAULT_DATA_DIR), help="Local data cache directory")
     parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose logging")
@@ -438,7 +438,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_cdx.add_argument("--overwrite", action="store_true")
     p_cdx.set_defaults(func=cmd_cdx)
 
-    p_ext = sub.add_parser("extract", help="Fetch Wayback HTML snapshots and extract clean Afghan Persian articles")
+    p_ext = sub.add_parser("extract", help="Fetch Wayback HTML snapshots and extract clean Persian-language articles from Afghanistan")
     p_ext.add_argument("--outlets", default="all")
     p_ext.add_argument("--start-year", type=int, default=None)
     p_ext.add_argument("--end-year", type=int, default=None)
@@ -451,26 +451,26 @@ def build_parser() -> argparse.ArgumentParser:
     p_wp.add_argument("--outlets", default="all", help="Comma-separated WP outlets ('etilaatroz,hashte_subh' or 'all')")
     p_wp.add_argument("--start-year", type=int, default=2014)
     p_wp.add_argument("--end-year", type=int, default=dt.date.today().year)
-    p_wp.add_argument("--per-year", type=int, default=850, help="Target Afghan Persian articles per outlet per year")
+    p_wp.add_argument("--per-year", type=int, default=850, help="Target Persian-language articles from Afghanistan per outlet per year")
     p_wp.add_argument("--min-words", type=int, default=40)
     p_wp.add_argument("--delay", type=float, default=0.25)
     p_wp.set_defaults(func=cmd_wp_mine)
 
-    p_emb = sub.add_parser("embed", help="Chunk and embed Afghan Persian articles for Hybrid RAG")
+    p_emb = sub.add_parser("embed", help="Chunk and embed Persian-language articles from Afghanistan for Hybrid RAG")
     p_emb.add_argument("--model", default=DEFAULT_EMBEDDING_MODEL)
     p_emb.add_argument("--max-words", type=int, default=180)
     p_emb.add_argument("--overlap-words", type=int, default=35)
     p_emb.set_defaults(func=cmd_embed)
 
     p_ask = sub.add_parser("ask", help="Query the Anaram LangGraph Corrective RAG agent")
-    p_ask.add_argument("question", help="Question or claim in Afghan Persian or English")
+    p_ask.add_argument("question", help="Question or claim in Persian (Afghanistan) or English")
     p_ask.add_argument("--mode", choices=["research", "verify", "brief"], default="research")
     p_ask.add_argument("--outlet", default=None)
     p_ask.add_argument("--year", type=int, default=None)
     p_ask.add_argument("--top-k", type=int, default=5)
     p_ask.set_defaults(func=cmd_ask)
 
-    p_ft = sub.add_parser("prep-finetune", help="Export CPT & SFT JSONL datasets for Afghan Persian fine-tuning")
+    p_ft = sub.add_parser("prep-finetune", help="Export CPT & SFT JSONL datasets for fine-tuning on Persian from Afghanistan")
     p_ft.add_argument("--min-words", type=int, default=80)
     p_ft.set_defaults(func=cmd_prep_finetune)
 
@@ -478,10 +478,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_sync.add_argument("--root-name", default="Anaram")
     p_sync.set_defaults(func=cmd_sync_drive)
 
-    p_stats = sub.add_parser("stats", help="Show DuckDB summary statistics of mined Afghan Persian articles")
+    p_stats = sub.add_parser("stats", help="Show DuckDB summary statistics of mined Persian-language articles from Afghanistan")
     p_stats.set_defaults(func=cmd_stats)
 
-    p_topics = sub.add_parser("topics", help="Compute top Afghan Persian media topics across all articles")
+    p_topics = sub.add_parser("topics", help="Find the top topics in Persian-language reporting from Afghanistan")
     p_topics.add_argument("--top-n", type=int, default=5)
     p_topics.add_argument("--start-year", type=int, default=2014)
     p_topics.add_argument("--end-year", type=int, default=2026)

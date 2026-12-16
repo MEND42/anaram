@@ -277,7 +277,7 @@ def build_diachronic_embeddings(
         n_articles=cov["n_articles"],
         date_range=cov["date_range"],
         outlets_covered=cov["outlets_covered"],
-        sampling_caveat="Semantic drift measures shifts in co-occurrence neighborhoods within the archived Afghan Persian news corpus; frequency changes across eras can inflate drift for rarer terms.",
+        sampling_caveat="Semantic drift measures shifts in co-occurrence neighborhoods within the archived Persian-language news corpus from Afghanistan; frequency changes across eras can inflate drift for rarer terms.",
         validation_status="none",
         limits_note="Uses type-level SPPMI-SVD embeddings (not contextual token embeddings), so polysemous words reflect their dominant journalistic sense per era; inspect nearest neighbors alongside cosine drift before claiming meaning change.",
         artifacts=["word_drift.parquet", "era_neighbors.json", "summary.json", "meta.json"],

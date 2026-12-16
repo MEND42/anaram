@@ -49,6 +49,7 @@ from anaram.auth import (
     get_shared_analysis,
     init_accounts_db,
     is_demo_upgrade_allowed,
+    invited_member,
     is_plan_enforcement_enabled,
     list_api_keys,
     list_shared_analyses,
@@ -61,6 +62,7 @@ from anaram.auth import (
 )
 from anaram.capture import TESTER_DAILY_CAP, answers_today, capture_router, install_private_mode, identify, log_answer
 from anaram.config import DEFAULT_DATA_DIR
+from anaram.english import question_language
 from anaram.eval_suite import load_latest_eval_report
 from anaram.expert_reviews import (
     export_expert_reviews_jsonl,
@@ -103,6 +105,7 @@ class AskRequest(BaseModel):
     year: Optional[int] = Field(None, ge=1900, le=2100)
     province: Optional[str] = Field(None, max_length=40)
     top_k: int = Field(5, ge=1, le=10)
+    answer_lang: Optional[str] = Field(None, pattern="^(fa|en)$")  # only for suggested questions; otherwise the language of the question
 
 
 class AuthRegisterRequest(BaseModel):
@@ -177,7 +180,7 @@ class ShareAnalysisRequest(BaseModel):
 def create_app(data_dir: Path = DEFAULT_DATA_DIR) -> FastAPI:
     init_accounts_db(data_dir)
     app = FastAPI(
-        title="آنارام (Anaram) — Afghan Persian Media Intelligence & Archival Platform",
+        title="آنارام (Anaram) — Media Intelligence and News Archive for Afghanistan",
         version="3.1.0",
     )
 
@@ -202,6 +205,8 @@ def create_app(data_dir: Path = DEFAULT_DATA_DIR) -> FastAPI:
                 state["graph"] = build_anaram_graph(data_dir=data_dir, retriever=retriever)
         return state["graph"]
 
+    members: Dict[int, int] = {}
+
     def get_principal(
         request: Request,
         authorization: Optional[str] = Header(default=None),
@@ -217,10 +222,16 @@ def create_app(data_dir: Path = DEFAULT_DATA_DIR) -> FastAPI:
         tester = identify(request, data_dir)
         if tester is not None:  # invited experts are not limited by the free plan
             principal = dataclasses.replace(principal, plan="pro", subject_key=f"tester:{tester['id']}")
+            if principal.user_id is None:  # their own lists and alerts, without an account or a password
+                if tester["id"] not in members:
+                    members[tester["id"]] = invited_member(tester["id"], tester["name"], data_dir=data_dir)
+                principal = dataclasses.replace(principal, user_id=members[tester["id"]], display_name=tester["name"], auth_method="invite")
+        elif not is_plan_enforcement_enabled():  # no plans: everyone has every tool
+            principal = dataclasses.replace(principal, plan="pro")
         return principal
 
     def require_authenticated(principal: Principal = Depends(get_principal)) -> Principal:
-        if principal.user_id is None:
+        if principal.user_id is None or principal.auth_method == "invite":
             raise HTTPException(
                 status_code=401,
                 detail="Please sign in or pass a valid X-API-Key header to use this endpoint.",
@@ -642,7 +653,7 @@ def create_app(data_dir: Path = DEFAULT_DATA_DIR) -> FastAPI:
         start_year: int = Query(2014, ge=2000, le=2026),
         end_year: int = Query(2026, ge=2000, le=2026),
         outlet: Optional[str] = None,
-        _: Principal = Depends(require_pro("Afghan Persian Lexicon Observatory")),
+        _: Principal = Depends(require_pro("Persian Lexicon Observatory for Afghanistan")),
     ) -> Dict[str, Any]:
         if start_year == 2014 and end_year == 2026 and not outlet:
             cache_file = nlp_dir(data_dir) / "lexicon_summary.json"
@@ -959,6 +970,7 @@ def create_app(data_dir: Path = DEFAULT_DATA_DIR) -> FastAPI:
         result = graph.invoke(
             {
                 "question": prompt_q,
+                "lang": req.answer_lang or question_language(req.question),
                 "mode": req.mode,
                 "intent": "",
                 "trace": [],
@@ -1023,6 +1035,7 @@ def create_app(data_dir: Path = DEFAULT_DATA_DIR) -> FastAPI:
             "dialect_warnings": result["dialect_warnings"],
             "verification_report": result.get("verification_report"),
             "answer": result["answer"],
+            "answer_lang": result.get("lang", "fa"),
             "llm_used": bool(result.get("llm_used", False)),
             "llm_model": result.get("llm_model", "offline-extractive"),
             "abstained": bool(result.get("abstained", False)),

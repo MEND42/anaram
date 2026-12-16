@@ -17,7 +17,7 @@ start(){
   launch llm 8084 health "$LLAMA" -m models/gemma4/gemma-4-26B_q4_0-it.gguf --alias gemma-4-26b --host 127.0.0.1 --port 8084 -ngl 99 -c $((SLOTS*6144)) -np "$SLOTS" -ub 2048 -b 4096 -fa on --jinja --reasoning-budget 0
   launch rerank 8082 health "$LLAMA" -m models/bge/bge-reranker-v2-m3-Q8_0.gguf --reranking --host 127.0.0.1 --port 8082 -ngl 99 -c 16384 -b 8192 -ub 8192 -np 4
   launch embed 8083 health "$LLAMA" -m models/bge/bge-m3-Q8_0.gguf --embedding --pooling cls --host 127.0.0.1 --port 8083 -ngl 99 -c 8192 -b 8192 -ub 8192 -np 4
-  export ANARAM_BASE_URL=http://127.0.0.1:8084/v1 ANARAM_MODEL=gemma-4-26b ANARAM_PRIVATE="${ANARAM_PRIVATE:-true}" PYTHONPATH="$ROOT/src" PYTHONDONTWRITEBYTECODE=1
+  export ANARAM_BASE_URL=http://127.0.0.1:8084/v1 ANARAM_MODEL=gemma-4-26b ANARAM_PRIVATE="${ANARAM_PRIVATE:-true}" ANARAM_ENFORCE_PLANS="${ANARAM_ENFORCE_PLANS:-false}" PYTHONPATH="$ROOT/src" PYTHONDONTWRITEBYTECODE=1
   # caffeinate keeps the Mac awake while the app runs
   launch web "$PORT" healthz /usr/bin/caffeinate -s /usr/bin/sandbox-exec -D ROOT="$ROOT" -f deploy/mac-studio/app.sb "$ROOT/.venv/bin/python" -m anaram.cli --data-dir "$ROOT/data" serve --host 127.0.0.1 --port "$PORT" --llm-base-url "$ANARAM_BASE_URL" --llm-model "$ANARAM_MODEL"
 }

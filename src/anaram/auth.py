@@ -62,7 +62,7 @@ class Principal:
         daily_cap = lim["daily_ask_limit"]
         remaining = None if daily_cap is None else max(0, int(daily_cap) - asks_used_today)
         return {
-            "authenticated": self.user_id is not None,
+            "authenticated": self.user_id is not None and self.auth_method != "invite",
             "user_id": self.user_id,
             "email": self.email,
             "display_name": self.display_name,
@@ -230,7 +230,7 @@ def register_user(
 ) -> Dict[str, Any]:
     init_accounts_db(data_dir)
     clean_email = email.strip().lower()
-    if "@" not in clean_email or len(clean_email) < 5:
+    if "@" not in clean_email or len(clean_email) < 5 or clean_email.endswith("@anaram.invalid"):
         raise ValueError("Please provide a valid email address.")
     if len(password) < 6:
         raise ValueError("Password must be at least 6 characters.")
@@ -258,6 +258,20 @@ def register_user(
         "plan": clean_plan,
         "token": token,
     }
+
+
+def invited_member(invite_id: int, name: str, data_dir: Path = DEFAULT_DATA_DIR) -> int:
+    """The private place where an invited person's word lists, searches and alerts are kept. Nobody can sign in to it."""
+    init_accounts_db(data_dir)
+    email = f"invite-{int(invite_id)}@anaram.invalid"
+    con = _connect(data_dir)
+    try:
+        con.execute("INSERT OR IGNORE INTO users(email, display_name, password_hash, plan, created_at) VALUES (?, ?, ?, 'pro', ?)",
+                    (email, name or "", _hash_password(secrets.token_urlsafe(32)), _utc_now()))
+        con.commit()
+        return int(con.execute("SELECT id FROM users WHERE email=?", (email,)).fetchone()["id"])
+    finally:
+        con.close()
 
 
 def login_user(

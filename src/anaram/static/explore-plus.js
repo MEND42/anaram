@@ -16,7 +16,7 @@
       tie: 'روی هر ردیف کلیک کنید تا خبرهای مشترک را ببینید.', rot: 'چرخش', stop: 'ایستادن', reset: 'نمای نخست', zin: 'نزدیک‌تر', zout: 'دورتر', all: 'همه نام‌ها', read: 'خواندن خبرها', noties: 'در این دوره پیوندی دیده نشد.', canvas: 'شبکه سه‌بعدی نام‌ها. برای جست‌وجوی نام از خانه کنار آن استفاده کنید.',
     },
     en: {
-      ch: 'The archive in charts', chp: 'See how Afghan news has changed from 2014 to today. Click any name, line or cell to read the articles behind it.',
+      ch: 'The archive in charts', chp: 'See how news coverage in Afghanistan has changed from 2014 to today. Click any name, line or cell to read the articles behind it.',
       before: 'Before August 2021', after: 'After August 2021', aug: 'August 2021', of100: 'in every 100 articles',
       race: 'Which names were in the news most each year?', racep: 'Articles that mention each name, in every 100 articles of that year.', play: 'Play', pause: 'Pause', year: 'Year',
       cmp: 'Compare names and words', cmpp: 'Choose up to four names or words and see how many of every 100 articles mention them each year.', add: 'Type a name or a Persian word', addb: 'Add', full: 'There is room for four lines. Remove one first.', none: 'This word was not found in the archive.', remove: 'Remove', table: 'See the numbers in a table',

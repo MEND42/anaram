@@ -245,6 +245,23 @@ def _normalize_search_term(raw: Optional[str]) -> Optional[str]:
     return clean or None
 
 
+def _count_in_english(term_en: str, term: str, forms: List[str], period: str, mentions: int, headlines: int, total: int, share: float, by_outlet: List[Any], rows: List[Any]) -> str:
+    """Exact counts in English. Written here, not by a model."""
+    name = f"“{term_en}” ({term})" if term_en else f"“{term}”"
+    stories = lambda n: f"{n:,} {'story' if n == 1 else 'stories'}"  # noqa: E731
+    if not mentions:
+        return f"No story in the archive from {period} mentions {name}. The archive has {stories(total)} from this period."
+    out = [f"{stories(mentions)} in the archive from {period} mention{'s' if mentions == 1 else ''} {name}. That is {share}% of the {stories(total)} from this period.", "",
+           f"• In the headline: {stories(headlines)}"]
+    if by_outlet:
+        out.append("• Headlines by outlet: " + ", ".join(f"{OUTLET_LABELS.get(o, (o, o))[0]} {c:,}" for o, c in by_outlet[:5]))
+    out.append(f"• Persian forms counted: {', '.join(forms[:6])}")
+    out.append("• This counts stories, not events. Several stories can be about one event.")
+    if rows:
+        out += ["", "The stories below are examples, with their original Persian headlines."]
+    return "\n".join(out)
+
+
 def _run_period_count_tool(args: Dict[str, Any], data_dir: Path) -> Dict[str, Any]:
     """Exact DuckDB count & breakdown for a specific month (YYYY-MM) or year (YYYY) with Afghan scope & synonyms."""
     term = _normalize_search_term(args.get("term"))
@@ -302,7 +319,7 @@ def _run_period_count_tool(args: Dict[str, Any], data_dir: Path) -> Dict[str, An
             "direct_citations": [],
             "follow_ups": [
                 {"label": f"Timeline of «{term}» (2014–2026)", "query": f"Timeline of {term} from 2014 to 2026"},
-                {"label": "Check archive coverage", "query": "What are the top topics covered across Afghan Persian media from 2014 to 2026?"},
+                {"label": "Check archive coverage", "query": "What are the top topics covered across Afghanistan’s Persian-language media from 2014 to 2026?"},
             ],
             "explore_filters": {"q": term, "outlet": outlet, "province": province},
             "search_hint": term,
@@ -524,6 +541,7 @@ def _run_period_count_tool(args: Dict[str, Any], data_dir: Path) -> Dict[str, An
             if mention_count
             else f"در {period_fa}، هیچ مقاله‌ای در آرشیف آنارام به «{term}» اشاره نکرده است (از {total_period_articles:,} مقاله این بازه)."
         ),
+        "answer_en": _count_in_english(args.get("term_en") or "", term, synonyms, period_en, mention_count, headline_count, total_period_articles, mention_share, by_outlet, sample_rows),
         "charts": charts,
         "direct_citations": direct_citations,
         "follow_ups": [
@@ -1209,11 +1227,11 @@ def _run_lexicon_tool(args: Dict[str, Any], data_dir: Path) -> Dict[str, Any]:
             f"• {o['label_fa']}: {o['afghan_authenticity_pct']}٪ فارسی افغانستان | {o['pashto_per_10k_words']} وام‌واژه پشتو در هر ۱۰هزار واژه"
         )
     ch = dict(lex["chart_outlet_authenticity"])
-    ch["unit"] = "% Afghan Persian lexical share"
+    ch["unit"] = "% Persian (Afghanistan) lexical share"
     ch["normalized"] = True
     ch["methodology"] = make_chart_methodology(
         tool="lexicon",
-        formula="100 × (Afghan Persian lexical hits) / (Afghan Persian + Iranian Persian variant hits)",
+        formula="100 × (Persian (Afghanistan) lexical hits) / (Persian (Afghanistan) + Iranian Persian variant hits)",
         scope=f"90 lexical pairs across {lex['articles_analyzed']:,} archived articles",
         total_sample=lex["articles_analyzed"],
     )
@@ -1383,7 +1401,7 @@ def _llm_constrained_tool_plan(question: str) -> Optional[List[Tuple[str, Dict[s
 
 
 # Words that describe the request, not its subject
-_FA_COMMAND = set("تغییر تغییرات تغییری افزایش کاهش جهش اوج رشد علت دلیل سهم درصد پرخبرترین پرتکرارترین پربحث‌ترین برتر موضوع موضوعات واژه واژه‌ها واژگان کلمه شخصیت‌ها افراد چهره‌ها پیش‌ازاگست اگست مقاله‌ها بار مورد تحلیل ارائه".split())
+_FA_COMMAND = set("تغییر تغییرات تغییری افزایش کاهش جهش اوج رشد علت دلیل سهم درصد پرخبرترین پرتکرارترین پربحث‌ترین برتر موضوع موضوعات واژه واژه‌ها واژگان کلمه شخصیت‌ها افراد چهره‌ها پیش‌ازاگست اگست مقاله‌ها بار مورد تحلیل ارائه اشاره ذکر نام یاد نوشته نشر".split())
 _EN_COMMAND = set("trend timeline chart graph plot spike spiked peak surge topic topics theme themes word words vocabulary usage sentiment tone framing proper".split())
 
 
@@ -1405,6 +1423,17 @@ def _extract_subject_term(q: str) -> Optional[str]:
         if re.search(rf"{re.escape(x)}[\s\u200c]+{re.escape(y)}", norm):
             return f"{x} {y}"
     return fa[0]
+
+
+def _subject_in_english(q: str, subject: str) -> str:
+    """The word the person used for the counted subject, for English answers."""
+    for en, fa in find_provinces(q):
+        if fa == subject:
+            return en
+    for en, forms in content_terms(q)["translated"]:
+        if en not in _EN_COMMAND and (subject in forms or EN_TO_AFGHAN_PERSIAN.get(en) == subject):
+            return en
+    return next((en.split(" (")[0] for fa, en, _ in CANONICAL_PERSONS + CANONICAL_ORGS if fa == subject), "")
 
 
 def _cue(q: str, *patterns: str) -> bool:
@@ -1491,10 +1520,13 @@ def plan_agent_tools(
     # counts: "how many articles/reports ..." or a countable kind of event in a named period
     counts_articles = _cue(both, r"how many (\w+ ){0,2}(articles?|reports?|stories|news|times)\b", r"\bnumber of (articles?|reports?|stories)\b", r"چند (مقاله|گزارش|خبر|بار)\b", r"تعداد (مقاله|گزارش|خبر)")
     counts_events = _cue(both, rf"how many (\w+ ){{0,1}}{_COUNTABLE_EVENTS}", r"چند (حمله|انفجار|زلزله|سیلاب|تظاهرات)")
+    if counts_articles and not subject and (provs or entities):  # "How many articles mention Herat?": the place or person is what is counted
+        subject = find_provinces(q)[0][1] if provs else entities[0]
+        prov = None
     if (counts_articles or counts_events) and subject and "نمودار" not in q and "chart" not in low:
         if has_period:
             return [("count_period", {
-                "term": subject,
+                "term": subject, "term_en": _subject_in_english(q, subject),
                 "date_prefix": temporal.get("date_prefix") or (str(year_filter) if year_filter else None),
                 "start_date": temporal.get("start_date"), "end_date": temporal.get("end_date"),
                 "period_label_en": temporal.get("period_label_en") or str(year_filter or ""),

@@ -13,7 +13,7 @@ import duckdb
 
 from anaram.config import DEFAULT_DATA_DIR
 from anaram.normalize import fa_word_regex, normalize_dari, sql_term_match
-from anaram.query_parser import term_forms
+from anaram.query_parser import english_search_terms, term_forms
 
 logger = logging.getLogger(__name__)
 
@@ -231,7 +231,7 @@ def corpus_short(data_dir: Path = DEFAULT_DATA_DIR, lang: str = "en") -> str:
     names = _main_names(prof, lang)
     span = f"{prof['year_start']}–{prof['year_end']}"
     if lang == "en":
-        return f"{prof['total_articles']:,} archived domestic Afghan articles (mainly {names}, {span})"
+        return f"{prof['total_articles']:,} archived articles on domestic news in Afghanistan (mainly {names}, {span})"
     return f"{prof['total_articles']:,} مقاله آرشیف‌شده (عمدتاً از {names}، {span})"
 
 
@@ -353,7 +353,7 @@ def _build_where_clause(
     if keyword:
         norm_kw = normalize_dari(keyword).strip()
         if norm_kw:
-            parts.append(sql_term_match(term_forms(norm_kw), "title_norm", "body_norm"))
+            parts += [sql_term_match(forms, "title_norm", "body_norm") for forms in keyword_groups(norm_kw)]
     return " AND ".join(parts)
 
 
@@ -420,7 +420,7 @@ def compute_corpus_overview(data_dir: Path = DEFAULT_DATA_DIR) -> Dict[str, Any]
         ],
         "yearly_chart": {
             "type": "bar",
-            "title": "Archived Afghan Persian Articles by Year (2014–2026)",
+            "title": "Archived Persian-language Articles from Afghanistan by Year (2014–2026)",
             "title_fa": "تعداد مقالات فارسی افغانستان به تفکیک سال (۲۰۱۴ تا ۲۰۲۶)",
             "labels": [str(r[0]) for r in by_year],
             "datasets": [
@@ -523,7 +523,7 @@ def compute_province_dossier(
     """Build a deep investigative dossier for a single selected Afghan province."""
     entry = PROVINCE_LOOKUP.get(province.strip().lower()) or PROVINCE_LOOKUP.get(province.strip())
     if not entry:
-        raise ValueError(f"Unknown Afghan province: {province}")
+        raise ValueError(f"Unknown province in Afghanistan: {province}")
     prov_en, prov_fa, _ = entry
 
     con = duckdb.connect()
@@ -738,7 +738,7 @@ def _build_filtered_query_parts(
     if keyword:
         norm_kw = normalize_dari(keyword).strip()
         if norm_kw:
-            parts.append(sql_term_match(term_forms(norm_kw), "d.title_norm", "d.body_norm"))
+            parts += [sql_term_match(forms, "d.title_norm", "d.body_norm") for forms in keyword_groups(norm_kw)]
     if learned_topic_id is not None and topics_pq.exists():
         parts.append(f"nt.topic_id = {int(learned_topic_id)}")
     if framing and framing_pq.exists():
@@ -756,6 +756,11 @@ def _build_filtered_query_parts(
 
     from_sql = f"dedup d {' '.join(joins)}"
     return from_sql, " AND ".join(parts), ", ".join(extra_cols)
+
+
+def keyword_groups(keyword: str) -> List[List[str]]:
+    """One group of word forms per idea; an article must match every group. English words are searched by their Persian forms."""
+    return [forms for _, forms in english_search_terms(keyword)] or [term_forms(keyword)]
 
 
 def search_archive_articles(
@@ -850,6 +855,7 @@ def search_archive_articles(
         "era_rate_shift_pct": shift_pct,
         "active_filters": {
             "q": query,
+            "searched_as": [{"word": en, "forms": forms[:4]} for en, forms in english_search_terms(query or "")],
             "province": province,
             "outlet": outlet,
             "learned_topic_id": learned_topic_id,
@@ -1258,7 +1264,7 @@ def compute_top_topics(
         "all_topics": topic_rows,
         "chart": {
             "type": "bar",
-            "title": f"Top {top_n} Media Topics Across {total_articles:,} Afghan Persian Articles ({start_year}–{end_year})",
+            "title": f"Top {top_n} Media Topics Across {total_articles:,} Persian-language Articles from Afghanistan ({start_year}–{end_year})",
             "title_fa": f"{top_n} موضوع برتر در {total_articles:,} مقاله فارسی افغانستان ({start_year}–{end_year})",
             "labels": [f"{t['topic_en']} — {t['topic_fa']}" for t in top_topics],
             "datasets": [
@@ -1300,7 +1306,7 @@ def compute_top_provinces(
         "top_provinces": top_items,
         "chart": {
             "type": "bar",
-            "title": f"Top {top_n} Most-Covered Afghan Provinces ({start_year}–{end_year})",
+            "title": f"Top {top_n} Most-Covered Provinces in Afghanistan ({start_year}–{end_year})",
             "title_fa": f"{top_n} ولایت پرخبر افغانستان ({start_year}–{end_year})",
             "labels": [f"{p['province_en']} ({p['province_fa']})" for p in top_items],
             "datasets": [

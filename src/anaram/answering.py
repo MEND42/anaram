@@ -60,6 +60,7 @@ _BASE = (
     "شما آنارام هستید، دستیار پژوهشی آرشیف رسانه‌های فارسی افغانستان. به فارسی معیاری و روان افغانستان بنویسید "
     "(ولایت، ولسوالی، والی، شفاخانه، موتر؛ ماه‌های میلادی: جنوری، فبروری، مارچ، اپریل، می، جون، جولای، اگست، سپتمبر، اکتوبر، نومبر، دسمبر). "
     "فقط از اسناد داده‌شده استفاده کنید؛ هیچ نام، عدد، تاریخ یا علت دیگری نیفزایید. پس از هر جمله شماره سند را بیاورید، مانند [1]. "
+    "تاریخ کنار هر سند زمان نشر آن است و سند وضعیت همان زمان را نشان می‌دهد، نه امروز را. عبارت‌هایی مانند «سال گذشته»، «اکنون» یا «چهارده سال گذشته» در سند به تاریخ همان سند برمی‌گردد؛ به جای آن‌ها سال را بنویسید. "
 )
 PROMPT_ANSWER = _BASE + (
     "در یک تا چهار جمله مستقیم به پرسش پاسخ دهید. پرسش ممکن است انگلیسی باشد؛ پاسخ همیشه فارسی است. "
@@ -70,6 +71,12 @@ PROMPT_ANSWER = _BASE + (
 PROMPT_DIGEST = _BASE + (
     "پرسش کلی است و درباره یک جا یا یک دوره می‌پرسد. چهار تا شش رویداد مهم‌تر از اسناد را انتخاب کنید؛ رویدادهای سیاسی، امنیتی، انسانی و اقتصادی بر یادداشت و مقاله تحلیلی اولویت دارند. "
     "هر رویداد را در یک سطر جداگانه، در یک جمله کوتاه و کامل با شماره سند بنویسید. سطر مقدمه و نتیجه ننویسید."
+)
+PROMPT_CHANGE = _BASE + (
+    "پرسش می‌خواهد بداند یک وضعیت در گذر زمان چگونه تغییر کرده است. اسناد به ترتیب زمان‌اند. "
+    "سطر نخست: در یک جمله بگویید اسناد در مجموع چه تغییری را نشان می‌دهند، با شماره دو یا چند سند. "
+    "پس از آن برای هر سال یا دوره که سند مرتبط دارد، یک جمله در یک سطر جداگانه بنویسید که با سال آغاز شود (مانند «در ۲۰۲۲، ...»)، از کهنه به تازه. "
+    "سال آغاز جمله سال نشر همان سند است؛ اگر رویداد سال‌ها ادامه داشته، آن را بگویید (مانند «در ۲۰۲۶ گزارش شد که از ۲۰۲۱ تا آن زمان ...»). تنها درباره موضوع پرسش بنویسید و سندهای نامرتبط را کنار بگذارید. اگر هیچ سندی درباره موضوع نیست فقط بنویسید: NOT_IN_SOURCES"
 )
 PROMPT_NEUTRAL = _BASE + (
     "پرسش نظر یا داوری می‌خواهد. نظر ندهید و نتیجه نگیرید. در دو تا چهار جمله بگویید در اسناد چه کسی چه موضعی داشته است و هر موضع را به گوینده‌اش نسبت دهید. اگر اسناد مرتبط نیستند فقط بنویسید: NOT_IN_SOURCES"
@@ -97,6 +104,22 @@ def _numbers(text: str) -> set:
     t = re.sub(r"(\d+)\s*هزار(?:\s*و\s*(\d{1,3}))?(?!\d)", lambda m: m.group(0) + " " + str(int(m.group(1)) * 1000 + int(m.group(2) or 0)), t)
     nums = {n.rstrip(".") for n in re.findall(r"\d+(?:\.\d+)?", t)}
     return {str(int(n)) if n.isdigit() else n for n in nums}
+
+
+_RELATIVE_TIME = re.compile(r"(سال|سال[\u200c ]?های|ماه|ماه[\u200c ]?های|دهه|هفته)\s+(گذشته|اخیر|پسین|پیش)|اکنون|امسال|در حال حاضر|این روزها|تا امروز|(?<![\u0621-\u06cc])امروزه?(?![\u0621-\u06cc])|به تازگی|اخیرا")
+
+
+def anchor_time(sentence: str, dates: List[str]) -> str:
+    """"The past fourteen years" from a 2015 article must not read as if it were about today."""
+    import datetime as dt
+
+    days = sorted(d[:10] for d in dates if re.match(r"\d{4}-\d\d-\d\d", d or ""))
+    if not days or days[0][:4] != days[-1][:4] or not _RELATIVE_TIME.search(normalize_dari(sentence)) or (dt.date.today() - dt.date.fromisoformat(days[-1])).days < 300:
+        return sentence
+    year = days[-1][:4]
+    if year in normalize_digits(sentence):
+        return sentence
+    return f"به گزارش سال {year.translate(str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹'))}، {sentence}"
 
 
 def check_answer(text: str, chunks: List[Dict[str, Any]], question: str) -> Tuple[Optional[str], Dict[str, Any]]:
@@ -151,7 +174,7 @@ def check_answer(text: str, chunks: List[Dict[str, Any]], question: str) -> Tupl
                 rep["sentences_dropped"] += 1
                 rep["dropped"].append({"sentence": sent[:200], "why": why})
             else:
-                good.append(sent)
+                good.append(anchor_time(sent, [str(chunks[x - 1].get("published_date_gregorian") or "") for x in valid]))
                 rep["sentences_kept"] += 1
         if good:
             kept.append(" ".join(good))

@@ -226,7 +226,7 @@ def summarize_period(
     )
     fallback_en = (
         f"Period summary ({start_year}–{end_year}, {outlet or corpus_outlets_scope(data_dir)}): "
-        f"{search_res['total']:,} Afghan Persian articles analyzed."
+        f"{search_res['total']:,} Persian-language articles from Afghanistan analyzed."
     )
 
     prompt = (

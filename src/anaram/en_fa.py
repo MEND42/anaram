@@ -174,6 +174,17 @@ foreign=خارجی/خارجه
 foreign minister,foreign ministry=وزیر خارجه/وزارت خارجه
 former=پیشین/سابق
 freedom=آزادی
+relation,relations,relationship,ties=روابط
+cultivation=کشت
+production,output=تولید
+poppy cultivation,opium cultivation=کشت کوکنار/کشت تریاک
+freedom of expression,freedom of speech,free speech,free expression=آزادی بیان
+freedom of the press,media freedom,freedom of the media,freedom of media=آزادی رسانه‌ها/آزادی مطبوعات
+access to information,right to information,freedom of information=دسترسی به اطلاعات/حق دسترسی به اطلاعات
+information=اطلاعات/معلومات
+expression=بیان
+censorship,censor,censored=سانسور
+situation,condition,conditions=وضعیت
 fruit,fruits=میوه
 fuel,petrol,oil=تیل/نفت
 fund,funding,funds=صندوق/بودجه
@@ -450,7 +461,8 @@ province provinces city cities town area region local national international glo
 become became begin began start started end ended stop stopped continue left leave attend attended handed handing hand send sent put set go went come came arrive arrived
 would-be per via vs versus compare compared difference differences between change changed changes changing rise rose fell fall high low large long short
 treated treatment treat want wanted need needs needed help helped force forced forcing allow allowed oppose opposed opposing depend depends choose chosen chose
-replace replaced register registered document documented document's agency same different own both few several policy brief overview profile""".split())
+replace replaced register registered document documented document's agency same different own both few several policy brief overview profile past decade decades century one two three four five six seven eight nine ten twelve twenty few nowadays present presently develop developed
+developing evolve evolved improve improved improving worsen worsened progress progressed greatest least uphold upheld over under far better worse regions""".split())
 
 
 def _build_lexicon() -> Dict[str, List[str]]:
@@ -590,6 +602,9 @@ def translate(question: str, names: Optional[NameIndex], skip: Optional[Set[str]
     q = question.replace("’", "'")
     low = q.lower()
     used = [False] * len(low)
+    # In a sentence with capital letters, a name has one too: "expression" must not become the nearest-sounding Persian word
+    words = re.findall(r"[A-Za-z][A-Za-z'-]*", q)
+    capitals = any(w[0].isupper() for w in words[1:])
     found: List[Tuple[int, str, List[str]]] = []
     for ph in _PHRASES:
         for m in re.finditer(rf"\b{re.escape(ph)}\b", low):
@@ -616,7 +631,7 @@ def translate(question: str, names: Optional[NameIndex], skip: Optional[Set[str]
             found.append((m.start(), w, LEXICON[stem]))
             continue
         hits: List[str] = []
-        if names:
+        if names and (raw[0].isupper() or not capitals):
             for part in (w.split("-") if "-" in w else [w]):
                 if len(part) >= 3 and part not in _IGNORE:
                     hits += names.lookup(part)

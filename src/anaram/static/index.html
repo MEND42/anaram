@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title data-i18n="page_title">Anaram · Afghan Persian media research</title>
+  <title data-i18n="page_title">Anaram · Research on Afghanistan’s Persian-language media</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="icon" type="image/png" sizes="64x64" href="/static/anaram-favicon-64.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="/static/anaram-icon-192.png" />
@@ -1053,7 +1053,7 @@
   <link rel="stylesheet" href="/static/anaram-generated-icons.css" />
   <link rel="stylesheet" href="/static/tester.css" />
   <link rel="stylesheet" href="/static/explore-plus.css" />
-  <link rel="stylesheet" href="/static/home.css" />
+  <link rel="stylesheet" href="/static/home.css?v=desk1" />
 </head>
 <body>
   <div id="anaram-toast" class="anaram-toast" role="status" aria-live="polite"></div>
@@ -1067,12 +1067,13 @@
         <button class="nav-btn active" data-ws="home" aria-current="page"><span data-i18n="nav_home">Home</span></button>
         <button class="nav-btn" data-ws="studio"><span data-i18n="nav_ask">Ask</span></button>
         <button class="nav-btn" data-ws="explore"><span data-i18n="nav_explore">Explore</span></button>
-        <button class="nav-btn" data-ws="prolab"><span data-i18n="nav_workspace">Workspace</span></button>
+        <!-- Workspace is not ready yet: to bring it back, remove the two styles, WORKSPACE_READY and add 'workspace' in home.js -->
+        <button class="nav-btn" data-ws="prolab" style="display:none!important"><span data-i18n="nav_workspace">Workspace</span></button>
         <button class="nav-btn" data-ws="model"><span data-i18n="nav_about">Methods</span></button>
       </nav>
 
       <div class="nav-actions">
-        <button id="account-btn" class="account-pill" onclick="openAccountModal()"><span class="ico product-icon" data-icon="product-account" aria-hidden="true"></span><span data-i18n="nav_account">Account</span></button>
+        <button id="account-btn" class="account-pill" style="display:none!important" onclick="openAccountModal()"><span class="ico product-icon" data-icon="product-account" aria-hidden="true"></span><span data-i18n="nav_account">Account</span></button>
         <button id="lang-btn" class="lang-toggle"><span class="ico product-icon" data-icon="product-language" aria-hidden="true"></span><span id="lang-btn-label">فارسی افغانستان</span></button>
       </div>
     </div>
@@ -1083,12 +1084,12 @@
       <div class="landing-hero">
         <div class="landing-copy">
           <img class="landing-logo" src="/static/anaram-logo-home.webp" width="400" height="379" alt="" />
-          <p class="landing-eyebrow" data-i18n="landing_eyebrow">AI FOR AFGHAN MEDIA RESEARCH</p>
+          <p class="landing-eyebrow" data-i18n="landing_eyebrow">AI FOR MEDIA RESEARCH IN AFGHANISTAN</p>
           <h1 id="landing-title">
             <span data-i18n="landing_title">Ask the archive.</span>
             <em data-i18n="landing_title_em">Follow the evidence.</em>
           </h1>
-          <p class="landing-lede" data-i18n="landing_lede">More than 110,000 Afghan Persian news stories, from 2014 to today. Ask a question in Persian or English, then check the answer against the original report.</p>
+          <p class="landing-lede" data-i18n="landing_lede">Explore more than 110,000 Persian-language news stories published in Afghanistan since 2014. Ask a question in Persian or English, then check the answer against the original report.</p>
           <form id="landing-question-form" class="landing-question">
             <label for="landing-question-input" data-i18n="hero_question_label">Start with a research question</label>
             <div class="landing-question-control">
@@ -1166,32 +1167,50 @@
 
       <section class="landing-paths" aria-labelledby="landing-path-title">
         <div class="section-heading">
-          <h2 id="landing-path-title" data-i18n="path_title">A research desk for Afghan media</h2>
+          <h2 id="landing-path-title" data-i18n="path_title">A research desk for Afghanistan’s media</h2>
           <p data-i18n="path_intro">Start with a place, a name or a headline. Each tool shows you the same news from a different side.</p>
         </div>
         <div class="tour" id="tour">
           <button type="button" class="tour-card tour-atlas" onclick="openExploreSub('atlas')">
-            <svg viewBox="0 0 162 100" aria-hidden="true"><path class="land" d="M14 62 34 34l26-8 22-14 30 6 26-6 10 14-22 12-8 22-26 10-16 20-30 2-20-14z"/><circle class="pin" cx="52" cy="46" r="4"/><circle class="pin" cx="84" cy="34" r="4"/><circle class="pin" cx="112" cy="28" r="4"/><circle class="pin" cx="74" cy="64" r="4"/></svg>
+            <span class="desk-art" aria-hidden="true">
+              <img src="/static/desk-atlas.webp" width="1050" height="700" alt="" decoding="async" loading="lazy" />
+              <svg viewBox="0 0 1536 1024" fill="none" stroke-linecap="round"><circle class="pulse" cx="465" cy="604" r="23" stroke="#984b56" stroke-width="6" style="--delay:0.45s"/><circle class="pulse" cx="777" cy="252" r="23" stroke="#984b56" stroke-width="6" style="--delay:1.03s"/><circle class="pulse" cx="867" cy="427" r="23" stroke="#984b56" stroke-width="6" style="--delay:1.61s"/></svg>
+            </span>
             <span class="tour-text"><strong data-i18n="landing_atlas">Province map</strong><span data-i18n="path_atlas_copy">See what has been written about each of the 34 provinces, year by year.</span></span>
           </button>
           <button type="button" class="tour-card tour-charts" onclick="openExploreSub('charts')">
-            <svg viewBox="0 0 162 100" aria-hidden="true"><path class="axis" d="M12 88H150"/><rect class="barx" x="20" y="54" width="14" height="34"/><rect class="barx" x="42" y="40" width="14" height="48"/><rect class="barx" x="64" y="60" width="14" height="28"/><rect class="barx" x="86" y="28" width="14" height="60"/><rect class="barx" x="108" y="18" width="14" height="70"/><rect class="barx" x="130" y="36" width="14" height="52"/></svg>
+            <span class="desk-art" aria-hidden="true">
+              <img src="/static/desk-charts.webp" width="1050" height="700" alt="" decoding="async" loading="lazy" />
+              <svg viewBox="0 0 1536 1024" fill="none" stroke-linecap="round"><path class="ink" d="M360 669 576 525 802 317 1038 451 1265 556" pathLength="1" stroke="#fff7e6" stroke-width="7" style="--delay:0.45s"/><circle class="pulse" cx="360" cy="669" r="23" stroke="#984b56" stroke-width="6" style="--delay:0.45s"/><circle class="pulse" cx="576" cy="525" r="23" stroke="#984b56" stroke-width="6" style="--delay:1.03s"/><circle class="pulse" cx="802" cy="317" r="23" stroke="#984b56" stroke-width="6" style="--delay:1.61s"/><circle class="pulse" cx="1038" cy="451" r="23" stroke="#984b56" stroke-width="6" style="--delay:2.19s"/><circle class="pulse" cx="1265" cy="556" r="23" stroke="#984b56" stroke-width="6" style="--delay:2.77s"/></svg>
+            </span>
             <span class="tour-text"><strong data-i18n="path_charts">The news in charts</strong><span data-i18n="path_charts_copy">Watch names and topics rise and fall from 2014 to today.</span></span>
           </button>
           <button type="button" class="tour-card tour-network" onclick="openExploreSub('network')">
-            <svg viewBox="0 0 162 100" aria-hidden="true"><g class="spin"><path class="tie" d="M80 50 40 26M80 50l44-22M80 50 34 72M80 50l38 28M80 50V12M40 26 80 12M124 28l-6 50"/><circle class="n1" cx="80" cy="50" r="10"/><circle class="n2" cx="40" cy="26" r="6"/><circle class="n3" cx="124" cy="28" r="7"/><circle class="n2" cx="34" cy="72" r="5"/><circle class="n3" cx="118" cy="78" r="6"/><circle class="n1" cx="80" cy="12" r="4"/></g></svg>
-            <span class="tour-text"><strong data-i18n="path_network">Who appears with whom</strong><span data-i18n="path_network_copy">Turn a 3D network of the people, groups, countries and provinces in the news.</span></span>
+            <span class="desk-art" aria-hidden="true">
+              <img src="/static/desk-network.webp" width="1050" height="700" alt="" decoding="async" loading="lazy" />
+              <svg viewBox="0 0 1536 1024" fill="none" stroke-linecap="round"><path class="ink" d="M764 339 764 471 467 359 M789 474 1064 354" pathLength="1" stroke="#fff7e6" stroke-width="6" style="--delay:0.4s"/><path class="ink" d="M747 480 Q470 644 435 643 M786 480 1099 637" pathLength="1" stroke="#fff7e6" stroke-width="6" style="--delay:1.25s"/><circle class="pulse" cx="766" cy="472" r="23" stroke="#984b56" stroke-width="6" style="--delay:0.45s"/><circle class="pulse" cx="419" cy="642" r="23" stroke="#984b56" stroke-width="6" style="--delay:1.03s"/><circle class="pulse" cx="1114" cy="644" r="23" stroke="#984b56" stroke-width="6" style="--delay:1.61s"/></svg>
+            </span>
+            <span class="tour-text"><strong data-i18n="path_network">3D network: who appears with whom</strong><span data-i18n="path_network_copy">Turn a 3D network of the people, groups, countries and provinces in the news.</span></span>
           </button>
           <button type="button" class="tour-card tour-archive" onclick="openExploreSub('archive')">
-            <svg viewBox="0 0 162 100" aria-hidden="true"><rect class="page" x="20" y="8" width="104" height="84" rx="6"/><path class="line" d="M32 26H112M32 42H112M32 58H112M32 74H88"/><path class="mark" d="M32 42H112"/><g class="lens"><circle cx="66" cy="44" r="17"/><path d="m79 57 14 14"/></g></svg>
+            <span class="desk-art" aria-hidden="true">
+              <img src="/static/desk-archive.webp" width="1050" height="700" alt="" decoding="async" loading="lazy" />
+              <svg viewBox="0 0 1536 1024" fill="none" stroke-linecap="round"><defs><clipPath id="desk-glass"><circle cx="1018" cy="546" r="189"/></clipPath></defs><g clip-path="url(#desk-glass)"><path class="glint" stroke="white" stroke-width="68" d="M900 298 702 788"/><path class="glint" stroke="white" stroke-width="19" d="M965 298 767 788"/></g></svg>
+            </span>
             <span class="tour-text"><strong data-i18n="path_search">Search the archive</strong><span data-i18n="path_search_copy">Find a story by word, date, province or outlet, then open its source.</span></span>
           </button>
           <button type="button" class="tour-card tour-events" onclick="openExploreSub('events')">
-            <svg viewBox="0 0 162 100" aria-hidden="true"><g class="left"><rect class="page" x="12" y="14" width="62" height="72" rx="6"/><path class="line" d="M22 30H64M22 44H64M22 58H48"/></g><g class="right"><rect class="page" x="88" y="14" width="62" height="72" rx="6"/><path class="line" d="M98 30h42M98 44h42M98 58h26"/></g><circle class="pin" cx="81" cy="50" r="5"/></svg>
+            <span class="desk-art" aria-hidden="true">
+              <img src="/static/desk-events.webp" width="1050" height="700" alt="" decoding="async" loading="lazy" />
+              <svg viewBox="0 0 1536 1024" fill="none" stroke-linecap="round"><path class="ink" d="M220 324 659 252" pathLength="1" stroke="#f7c8d3" stroke-width="33" style="--delay:0.45s"/><path class="ink" d="M860 252 1304 334" pathLength="1" stroke="#cedeb5" stroke-width="33" style="--delay:1.65s"/></svg>
+            </span>
             <span class="tour-text"><strong data-i18n="path_events">One event, several newsrooms</strong><span data-i18n="path_events_copy">Put the headlines about one event side by side.</span></span>
           </button>
-          <button type="button" class="tour-card tour-workspace" onclick="switchWorkspace('prolab')">
-            <svg viewBox="0 0 162 100" aria-hidden="true"><path class="axis" d="M12 88H150"/><path class="trend" d="M12 76 36 70 58 74 80 62l20 4 18-46 14 34 18-6"/><circle class="pin" cx="118" cy="20" r="5"/></svg>
+          <button type="button" class="tour-card tour-workspace" style="display:none!important" onclick="switchWorkspace('prolab')">
+            <span class="desk-art" aria-hidden="true">
+              <img src="/static/desk-workspace.webp" width="1050" height="700" alt="" decoding="async" loading="lazy" />
+              <svg viewBox="0 0 1536 1024" fill="none" stroke-linecap="round"><path class="ink" d="M329 772 497 743" pathLength="1" stroke="#809660" stroke-width="17" style="--delay:0.45s"/><path class="ink" d="M551 736 719 713" pathLength="1" stroke="#b46a72" stroke-width="17" style="--delay:1.1s"/><path class="ink" d="M832 507 865 485 929 428 975 440 1033 471 1089 428 1140 461 1188 436 1225 404" pathLength="1" stroke="#97434f" stroke-width="7" style="--delay:1.6s"/></svg>
+            </span>
             <span class="tour-text"><strong data-i18n="path_workspace">Your own workspace</strong><span data-i18n="path_workspace_copy">Follow your own keywords and compare two periods or two outlets.</span></span>
           </button>
         </div>
@@ -1230,7 +1249,7 @@
         <div>
           <h2 id="about-title" data-i18n="about_title">About us</h2>
           <p class="about-lead" data-i18n="about_lead">Anaram is made by Gandom AI. We work in digitalization, artificial intelligence and communication.</p>
-          <p data-i18n="about_p">With Anaram, we want Afghan Persian journalism to stay easy to find, easy to question and easy to check. Do you have an idea, or would you like to work with us? Please write to us.</p>
+          <p data-i18n="about_p">With Anaram, we want Afghanistan’s media to stay easy to find, easy to question and easy to check. Do you have an idea, or would you like to work with us? Please write to us.</p>
           <p class="about-links"><a href="mailto:info@gandomai.com" dir="ltr">info@gandomai.com</a><button type="button" id="privacy-open" data-i18n="privacy_link">Your data and privacy</button></p>
         </div>
       </section>
@@ -1245,6 +1264,17 @@
       <button class="subtab-btn" data-exp="events" onclick="openExploreSub('events')"><span data-i18n="events_tab">One event, many outlets</span></button>
       <button class="subtab-btn" data-exp="nlp" onclick="openExploreSub('nlp')"><span data-i18n="nlp_tab">Topics, names and words</span></button>
     </nav>
+
+    <!-- For English-speaking visitors, until the results themselves are translated -->
+    <aside id="translate-note" class="section-guide" hidden style="align-items:flex-start; gap:10px; margin-block:12px;">
+      <span class="ico ico-sm" data-icon="info" aria-hidden="true"></span>
+      <div style="flex:1;">
+        <strong data-i18n="translate_title">The stories here are in Persian</strong>
+        <p style="margin:4px 0;" data-i18n="translate_text">Anaram works with Persian-language news, so headlines and story texts in Explore appear in Persian. For now, we recommend the translation tool in your own browser. In Chrome or Edge, right-click the page and choose “Translate to English”. On a phone, open the browser menu and choose “Translate”. If nothing changes, set the page’s language to Persian.</p>
+        <p style="margin:0;"><span data-i18n="translate_ask">You can search in English, and in Ask you get answers in English.</span> <button type="button" onclick="switchWorkspace('studio')" data-i18n="support_ask_btn" style="background:none; border:0; padding:0; font:inherit; font-weight:600; color:var(--sage-action); text-decoration:underline; cursor:pointer;">Ask a question</button></p>
+      </div>
+      <button type="button" class="btn btn-ghost" id="translate-close" data-i18n="translate_close" style="padding:4px 12px;">Got it</button>
+    </aside>
 
     <!-- ==================== WORKSPACE 1: 34-PROVINCE INTERACTIVE ATLAS ==================== -->
     <section id="ws-atlas" class="workspace">
@@ -1413,6 +1443,7 @@
         </div>
 
         </div>
+        <p id="arc-searched-as" hidden style="margin:0 0 10px; color:var(--midnight-muted); font-size:.85rem;"></p>
         <div id="saved-queries-strip" class="rank-strip" style="margin-bottom:10px;"></div>
 
         <div id="arc-period-summary" class="summary-box fa-text" style="display:none;"></div>
@@ -1542,7 +1573,7 @@
         <div class="subtab-bar" style="margin-top:12px; margin-bottom:0;">
           <button class="subtab-btn active" data-sub="topics" data-i18n="nlp_sub_topics">Learned Topics (BERTopic)</button>
           <button class="subtab-btn" data-sub="ner" data-i18n="nlp_sub_ner">NER &amp; Co-occurrence Graph</button>
-          <button class="subtab-btn" data-sub="lexicon" data-i18n="nlp_sub_lexicon">Afghan Persian Lexicon Shift</button>
+          <button class="subtab-btn" data-sub="lexicon" data-i18n="nlp_sub_lexicon">Persian vocabulary in Afghanistan</button>
           <button class="subtab-btn" data-sub="keyness" data-i18n="nlp_sub_keyness">Keyness &amp; Collocations</button>
         </div>
       </div>
@@ -1617,22 +1648,22 @@
         </div>
       </div>
 
-      <!-- Subpanel 3: Afghan Persian Lexicon Shift -->
+      <!-- Subpanel 3: Persian vocabulary in Afghanistan -->
       <div id="sub-lexicon" class="subpanel">
         <div class="grid-2" style="margin-bottom:16px;">
           <div class="surface">
-            <strong style="font-size:13.5px;" data-i18n="nlp_lex_outlet_h">Afghan Persian words by outlet (%)</strong>
-            <div class="section-sub" id="lex-meta-sub" data-i18n="nlp_lex_sub">See where Afghan and Iranian Persian differ in 88 word pairs, and how often 35 Pashto administrative words are used.</div>
+            <strong style="font-size:13.5px;" data-i18n="nlp_lex_outlet_h">Use of Persian variants from Afghanistan by outlet (%)</strong>
+            <div class="section-sub" id="lex-meta-sub" data-i18n="nlp_lex_sub">Compare 88 pairs of Persian words used in Afghanistan and Iran. See how often 35 Pashto administrative terms appear.</div>
             <div class="surface-white"><canvas id="chart-lex-outlet" height="175"></canvas></div>
           </div>
           <div class="surface">
-            <strong style="font-size:13.5px;" data-i18n="nlp_lex_yearly_h">Afghan Persian and Pashto words by year, 2014 to 2026</strong>
+            <strong style="font-size:13.5px;" data-i18n="nlp_lex_yearly_h">Persian and Pashto vocabulary in Afghanistan by year, 2014 to 2026</strong>
             <div class="surface-white" style="margin-top:10px;"><canvas id="chart-lex-yearly" height="175"></canvas></div>
           </div>
         </div>
         <div class="grid-2">
           <div class="surface">
-            <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="nlp_lex_pairs_h">Afghan and Iranian Persian, word by word</strong>
+            <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="nlp_lex_pairs_h">Persian in Afghanistan and Iran, word by word</strong>
             <div style="max-height:420px; overflow-y:auto;">
               <table class="nlp-table" id="tbl-lex-pairs"></table>
             </div>
@@ -1676,7 +1707,6 @@
           <p data-i18n="guide_workspace">Build your own word lists, compare two sets of stories and follow sudden jumps in coverage.</p>
         </div>
       </header>
-      <div id="prolab-gate-box" style="display:none;"></div>
       <div id="prolab-content">
         <div class="surface analysis-tab-panel">
           <div class="subtab-bar research-tabs">
@@ -1691,13 +1721,13 @@
           <div class="grid-2">
             <div class="surface">
               <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="dict_card_h">Build your own word list</strong>
-              <p class="research-help" data-i18n="dict_card_help">Group related terms using commas or new lines. Run the analysis to see how often articles mention those terms. Select Save to account to reuse the list.</p>
+              <p class="research-help" data-i18n="dict_card_help">Group related terms using commas or new lines. Run the analysis to see how often articles mention those terms. Select Save for later to reuse the list. Only you see your lists.</p>
               <label class="field-label" for="dict-name" data-i18n="dict_name">Name of the list</label>
               <input dir="auto" id="dict-name" class="input" style="width:100%; margin-bottom:8px;" type="text" value="آب، بندها و خشکسالی" data-i18n-placeholder="dict_name_placeholder" placeholder="Dictionary Name..." />
               <label class="field-label" for="dict-terms" data-i18n="dict_terms">Keywords and phrases</label>
               <textarea id="dict-terms" class="input fa-text" style="width:100%; min-height:84px; margin-bottom:8px;">بند کمال خان، هیرمند، خشکسالی، آب، بند سلما، دریای آمو</textarea>
               <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                <label style="font-size:12.5px;"><input id="dict-save-chk" type="checkbox" checked /> <span data-i18n="dict_save_chk">Save to account</span></label>
+                <label style="font-size:12.5px;"><input id="dict-save-chk" type="checkbox" checked /> <span data-i18n="dict_save_chk">Save for later</span></label>
                 <button id="dict-run-btn" class="btn btn-primary"><span class="ico ico-sm" data-icon="chart" aria-hidden="true"></span><span data-i18n="btn_run_dict">See the results</span></button>
               </div>
               <div id="saved-dicts-list" style="margin-top:14px;"></div>
@@ -1912,11 +1942,11 @@
         <div class="grid-2" style="margin-top:10px;">
           <div class="surface-white">
             <strong style="font-size:13.5px;" data-i18n="model_norm_h">Why charts show percentages</strong>
-            <p style="font-size:13px; color:var(--midnight-muted); margin-top:6px;" data-i18n="model_norm_p">The archive holds more than 110,000 Afghan Persian news stories about Afghanistan, from 2014 to 2026. Most come from Etilaatroz and Hasht-e Subh, and other outlets make up a small part. It is a collected sample, not every story published, and the number of stories differs from day to day. The step that separates out international news has not yet been checked independently. For these reasons, charts show each topic’s share of the stories from that year or outlet.</p>
+            <p style="font-size:13px; color:var(--midnight-muted); margin-top:6px;" data-i18n="model_norm_p">The archive holds more than 110,000 Persian-language news stories about Afghanistan, from 2014 to 2026. Most come from Etilaatroz and Hasht-e Subh, and other outlets make up a small part. It is a collected sample, not every story published, and the number of stories differs from day to day. The step that separates out international news has not yet been checked independently. For these reasons, charts show each topic’s share of the stories from that year or outlet.</p>
           </div>
           <div class="surface-white">
             <strong style="font-size:13.5px;" data-i18n="model_arch_h">Where the numbers in an answer come from</strong>
-            <p style="font-size:13px; color:var(--midnight-muted); margin-top:6px;" data-i18n="model_arch_p">Two jobs are kept apart. Counts and percentages are calculated directly from the articles. The text of the answer is then written in Afghan Persian from the articles that were found and those calculated numbers. The aim is that Anaram never makes up a number, and that every claim links to its source.</p>
+            <p style="font-size:13px; color:var(--midnight-muted); margin-top:6px;" data-i18n="model_arch_p">Two jobs are kept apart. Counts and percentages are calculated directly from the articles. Anaram uses those articles and numbers to write its answer in the Persian used in Afghanistan. The aim is that Anaram never makes up a number, and that every claim links to its source.</p>
           </div>
         </div>
       </div>
@@ -1942,7 +1972,7 @@
       <div class="grid-2" style="margin-bottom:20px;">
         <div class="surface">
           <div class="section-h" data-i18n="training_runs_h">Language training</div>
-          <div class="section-sub" id="training-log-sub" data-i18n="training_runs_sub">Progress recorded while training the model on Afghan Persian.</div>
+          <div class="section-sub" id="training-log-sub" data-i18n="training_runs_sub">Progress recorded while training the model on Persian from Afghanistan.</div>
           <div class="surface-white" id="training-chart-wrap"><canvas id="chart-loss" height="190"></canvas></div>
         </div>
         <div class="surface">
@@ -2033,15 +2063,15 @@
     const I18N = {
       en: {
         privacy_link: "Your data and privacy",
-        about_p: "With Anaram, we want Afghan Persian journalism to stay easy to find, easy to question and easy to check. Do you have an idea, or would you like to work with us? Please write to us.",
+        about_p: "With Anaram, we want Afghanistan’s media to stay easy to find, easy to question and easy to check. Do you have an idea, or would you like to work with us? Please write to us.",
         about_lead: "Anaram is made by Gandom AI. We work in digitalization, artificial intelligence and communication.",
         about_title: "About us",
         path_network_copy: "Turn a 3D network of the people, groups, countries and provinces in the news.",
-        path_network: "Who appears with whom",
+        path_network: "3D network: who appears with whom",
         path_charts_copy: "Watch names and topics rise and fall from 2014 to today.",
         path_charts: "The news in charts",
         brand_name: "Anaram",
-        page_title: "Anaram · Afghan Persian media research",
+        page_title: "Anaram · Research on Afghanistan’s Persian-language media",
         account_title: "Anaram account",
         hero_question_label: "Start with a research question",
         hero_question_placeholder: "How did coverage of education change after 2021?",
@@ -2125,16 +2155,16 @@
         landing_how: "See how it works",
         nav_home: "Home",
         skip_main: "Skip to content",
-        landing_eyebrow: "AI FOR AFGHAN MEDIA RESEARCH",
+        landing_eyebrow: "AI FOR MEDIA RESEARCH IN AFGHANISTAN",
         landing_title: "Ask the archive.",
         landing_title_em: "Follow the evidence.",
-        landing_lede: "More than 110,000 Afghan Persian news stories, from 2014 to today. Ask a question in Persian or English, then check the answer against the original report.",
+        landing_lede: "Explore more than 110,000 Persian-language news stories published in Afghanistan since 2014. Ask a question in Persian or English, then check the answer against the original report.",
         landing_atlas: "Province map",
         metric_articles: "Archived articles",
         metric_provinces: "Provinces in the atlas",
         metric_years: "Archive span",
         archive_scope: "Most of these stories come from Etilaatroz and Hasht-e Subh.",
-        path_title: "A research desk for Afghan media",
+        path_title: "A research desk for Afghanistan’s media",
         path_search: "Search the archive",
         path_search_copy: "Find a story by word, date, province or outlet, then open its source.",
         path_workspace: "Your own workspace",
@@ -2145,10 +2175,15 @@
         guide_events: "Filter by word, period or outlet, then open an event to compare headlines and dates.",
         guide_language: "Choose a tab to explore topics, names, vocabulary or words that changed.",
         guide_model: "Before you quote a number, see which stories the archive covers and how the number was counted.",
+        translate_title: "The stories here are in Persian",
+        translate_text: "Anaram works with Persian-language news, so headlines and story texts in Explore appear in Persian. For now, we recommend the translation tool in your own browser. In Chrome or Edge, right-click the page and choose “Translate to English”. On a phone, open the browser menu and choose “Translate”. If nothing changes, set the page’s language to Persian.",
+        translate_ask: "You can search in English, and in Ask you get answers in English.",
+        translate_close: "Got it",
+        searched_as: "Searched for these Persian words:",
         guide_account: "Sign in to manage your saved research and API keys. Use Create Account to register.",
         guide_reader: "Open the archived source to verify the excerpt. Use APA or BibTeX to carry the citation into your work.",
         guide_workspace: "Build your own word lists, compare two sets of stories and follow sudden jumps in coverage.",
-        tagline: "Afghan Persian Media Archive · 2014–2026",
+        tagline: "Persian-language media archive of Afghanistan · 2014–2026",
         nav_ask: "Ask",
         sources_title: "Sources",
         share_btn: "Share Analysis",
@@ -2259,7 +2294,7 @@
         btn_filter_events: "Filter Events",
         nlp_sub_topics: "Learned Topics (BERTopic)",
         nlp_sub_ner: "NER & Co-occurrence Graph",
-        nlp_sub_lexicon: "Afghan Persian Lexicon Shift",
+        nlp_sub_lexicon: "Persian vocabulary in Afghanistan",
         nlp_sub_keyness: "Keyness & Collocations",
         nlp_top_topics_h: "Most covered topics",
         nlp_topic_shift_h: "Which topics grew or shrank after August 2021",
@@ -2276,19 +2311,19 @@
         btn_inspect: "Inspect",
         nlp_ner_risers_h: "In the news more since August 2021",
         nlp_ner_fallers_h: "In the news less since August 2021",
-        nlp_lex_outlet_h: "Afghan Persian words by outlet (%)",
-        nlp_lex_sub: "See where Afghan and Iranian Persian differ in 88 word pairs, and how often 35 Pashto administrative words are used.",
-        nlp_lex_yearly_h: "Afghan Persian and Pashto words by year, 2014 to 2026",
-        nlp_lex_pairs_h: "Afghan and Iranian Persian, word by word",
+        nlp_lex_outlet_h: "Use of Persian variants from Afghanistan by outlet (%)",
+        nlp_lex_sub: "Compare 88 pairs of Persian words used in Afghanistan and Iran. See how often 35 Pashto administrative terms appear.",
+        nlp_lex_yearly_h: "Persian and Pashto vocabulary in Afghanistan by year, 2014 to 2026",
+        nlp_lex_pairs_h: "Persian in Afghanistan and Iran, word by word",
         nlp_lex_pashto_h: "Pashto administrative words in the news",
         nlp_keyness_h: "Words used more or less since August 2021",
         nlp_keyness_sub: "The words that set the news apart before and after August 2021.",
         nlp_keyness_outlets_h: "Words that set each outlet apart",
         nlp_colloc_h: "Most common two-word phrases, 2014 to 2026",
         dict_card_h: "Build your own word list",
-        dict_card_help: "Group related terms using commas or new lines. Run the analysis to see how often articles mention those terms. Select Save to account to reuse the list.",
+        dict_card_help: "Group related terms using commas or new lines. Run the analysis to see how often articles mention those terms. Select Save for later to reuse the list. Only you see your lists.",
         dict_name_placeholder: "Dictionary Name...",
-        dict_save_chk: "Save to account",
+        dict_save_chk: "Save for later",
         btn_run_dict: "See the results",
         dict_traj_h: "Coverage of your word list over time",
         dict_empty_msg: "Run your list to see how many stories match, year by year and word by word.",
@@ -2325,15 +2360,15 @@
         btn_pdf_brief: "PDF Brief",
         btn_word_brief: "Word (.docx)",
         model_norm_h: "Why charts show percentages",
-        model_norm_p: "The archive holds more than 110,000 Afghan Persian news stories about Afghanistan, from 2014 to 2026. Most come from Etilaatroz and Hasht-e Subh, and other outlets make up a small part. It is a collected sample, not every story published, and the number of stories differs from day to day. The step that separates out international news has not yet been checked independently. For these reasons, charts show each topic’s share of the stories from that year or outlet.",
+        model_norm_p: "The archive holds more than 110,000 Persian-language news stories about Afghanistan, from 2014 to 2026. Most come from Etilaatroz and Hasht-e Subh, and other outlets make up a small part. It is a collected sample, not every story published, and the number of stories differs from day to day. The step that separates out international news has not yet been checked independently. For these reasons, charts show each topic’s share of the stories from that year or outlet.",
         model_arch_h: "Where the numbers in an answer come from",
-        model_arch_p: "Two jobs are kept apart. Counts and percentages are calculated directly from the articles. The text of the answer is then written in Afghan Persian from the articles that were found and those calculated numbers. The aim is that Anaram never makes up a number, and that every claim links to its source.",
+        model_arch_p: "Two jobs are kept apart. Counts and percentages are calculated directly from the articles. Anaram uses those articles and numbers to write its answer in the Persian used in Afghanistan. The aim is that Anaram never makes up a number, and that every claim links to its source.",
         eval_100_h: "The 100-question test",
         eval_100_sub: "Results of the latest automatic test, in Persian and English.",
         antihalluc_h: "Accuracy from version to version",
         antihalluc_sub: "How often each version found the right story, kept to the right date and declined to answer when the archive had nothing.",
         training_runs_h: "Language training",
-        training_runs_sub: "Progress recorded while training the model on Afghan Persian.",
+        training_runs_sub: "Progress recorded while training the model on Persian from Afghanistan.",
         yearly_dist_h: "Stories by year, 2014 to 2026",
         yearly_dist_sub: "Mostly from Etilaatroz and Hasht-e Subh, with links to the source",
         indexed_passages_lbl: "indexed passages",
@@ -2377,10 +2412,10 @@
         api_create_err: "Could not create key.",
         api_copy_once: "Copy your new API key now (shown once):",
         api_example_lbl: "Example:",
-        dos_words_suffix: "indexed Afghan Persian words, mainly from Etilaatroz and Hasht-e Subh",
+        dos_words_suffix: "indexed Persian words from Afghanistan, mainly from Etilaatroz and Hasht-e Subh",
         dos_kw_lbl: "Distinctive Keywords:",
         dos_sum_loading: "Preparing province summary…",
-        dos_sum_meta_ok: "Archive Summary · Afghan Persian checked",
+        dos_sum_meta_ok: "Archive summary · Persian (Afghanistan) checked",
         dos_sum_meta_warn: "Archive Summary · Style notice",
         reader_shamsi: "Shamsi:",
         reader_gregorian: "Gregorian:",
@@ -2401,7 +2436,7 @@
         verify_contra_h: "Stories that contradict it",
         verify_no_contra: "No contradicting or denial reports found.",
         chart_dl_png: "Download PNG",
-        chart_disclaimer: "Based on 103,354 archived domestic Afghan articles, mainly from Etilaatroz and Hasht-e Subh (2014–2026; a collected sample).",
+        chart_disclaimer: "Based on 103,354 archived articles on domestic news in Afghanistan, mainly from Etilaatroz and Hasht-e Subh (2014–2026; a collected sample).",
         chart_formula_lbl: "Formula:",
         chart_scope_lbl: "Scope:",
         chart_denom_lbl: "Denominator:",
@@ -2416,7 +2451,7 @@
         eval_kpi_routing: "Right kind of search chosen",
         eval_kpi_args: "Question details understood",
         eval_kpi_exec: "Answered without an error",
-        eval_kpi_dialect: "Written in Afghan Persian",
+        eval_kpi_dialect: "Written in the Persian used in Afghanistan",
         eval_no_data: "No automated evaluation report recorded yet.",
         training_no_data: "No training logs imported yet.",
         framing_unlock_btn: "Unlock Pro Sentiment & Framing",
@@ -2447,7 +2482,7 @@
         events_timeline_h: "Stories in order of publication",
         events_sum_loading: "Preparing cross-outlet comparison summary…",
         nlp_pro_title: "Language Analysis (Topics, Names, Vocabulary & Phrases)",
-        th_topic_fa: "Topic (Afghan Persian)",
+        th_topic_fa: "Topic in Persian (Afghanistan)",
         th_topic_en: "English Theme",
         th_articles: "Articles",
         th_era_shift: "2014–21 vs 2021–26",
@@ -2457,11 +2492,11 @@
         th_pre2021: "Pre-2021",
         th_post2021: "Post-2021",
         th_shift: "Shift",
-        th_afghan_fa: "Afghan Persian",
+        th_afghan_fa: "Persian (Afghanistan)",
         th_iranian_fa: "Iranian Variant",
         th_gloss: "Meaning",
-        th_afghan_cnt: "Afghan",
-        th_iranian_cnt: "Iranian",
+        th_afghan_cnt: "Afghanistan",
+        th_iranian_cnt: "Iran",
         th_share: "Share",
         th_loanword: "Loanword",
         th_domain: "Domain",
@@ -2493,15 +2528,20 @@
       },
       fa: {
         privacy_link: "داده‌ها و حریم خصوصی شما",
-        about_p: "با آنارام می‌خواهیم خبرهای فارسی افغانستان همیشه در دسترس باشد و هر کس بتواند از آن‌ها بپرسد و پاسخ را با خبر اصلی بسنجد. اگر پیشنهادی دارید یا می‌خواهید با ما همکاری کنید، به ما بنویسید.",
+        about_p: "با آنارام می‌خواهیم خبرهای رسانه‌های افغانستان همیشه در دسترس باشد و هر کس بتواند از آن‌ها بپرسد و پاسخ را با خبر اصلی بسنجد. اگر پیشنهادی دارید یا می‌خواهید با ما همکاری کنید، به ما بنویسید.",
         about_lead: "آنارام را Gandom AI ساخته است. ما در زمینه دیجیتال‌سازی، هوش مصنوعی و ارتباطات کار می‌کنیم.",
         about_title: "درباره ما",
         path_network_copy: "شبکه سه‌بعدی افراد، گروه‌ها، کشورها و ولایت‌ها را بچرخانید و پیوندشان را ببینید.",
-        path_network: "چه کسی در کنار چه کسی",
+        path_network: "شبکه سه‌بعدی: چه کسی در کنار چه کسی",
         path_charts_copy: "ببینید نام‌ها و موضوعات از ۲۰۱۴ تا امروز چگونه پررنگ و کم‌رنگ شده‌اند.",
         path_charts: "خبرها در نمودار",
         brand_name: "آنارام",
         page_title: "آنارام · پژوهش رسانه‌های فارسی افغانستان",
+        translate_title: "خبرهای این بخش به فارسی است",
+        translate_text: "آنارام با خبرهای فارسی کار می‌کند. برای خواندن آن‌ها به زبان دیگر، فعلاً از ترجمه مرورگر خود کار بگیرید.",
+        translate_ask: "در بخش پرسش، پاسخ به زبان پرسش شما نوشته می‌شود.",
+        translate_close: "فهمیدم",
+        searched_as: "این واژه‌های فارسی جستجو شد:",
         account_title: "حساب کاربری آنارام",
         hero_question_label: "با یک پرسش خبری یا پژوهشی شروع کنید",
         hero_question_placeholder: "پوشش خبری آموزش پس از سال ۲۰۲۱ چگونه تغییر کرد؟",
@@ -2746,9 +2786,9 @@
         nlp_keyness_outlets_h: "واژه‌های متمایز هر رسانه",
         nlp_colloc_h: "ترکیب‌های دوواژه‌ای پرتکرار در آرشیف (۲۰۱۴ تا ۲۰۲۶)",
         dict_card_h: "ساختن و بررسی فهرست واژه‌های دلخواه",
-        dict_card_help: "واژه‌های مرتبط را با ویرگول یا در خط‌های جداگانه بنویسید. سپس ببینید خبرها چند بار به آن‌ها اشاره کرده‌اند. برای استفاده دوباره، گزینه «ثبت در حساب کاربری» را روشن بگذارید.",
+        dict_card_help: "واژه‌های مرتبط را با ویرگول یا در خط‌های جداگانه بنویسید. سپس ببینید خبرها چند بار به آن‌ها اشاره کرده‌اند. برای استفاده دوباره، گزینه «ثبت برای بار بعد» را روشن بگذارید. فهرست‌ها را تنها خود شما می‌بینید.",
         dict_name_placeholder: "نام فهرست واژه‌ها…",
-        dict_save_chk: "ثبت در حساب کاربری",
+        dict_save_chk: "ثبت برای بار بعد",
         btn_run_dict: "بررسی این فهرست واژه‌ها",
         dict_traj_h: "روند پوشش این فهرست واژه‌ها",
         dict_empty_msg: "فهرستی را بررسی کنید تا شمار خبرها، روند سالانه و سهم هر واژه نمایش داده شود.",
@@ -3189,8 +3229,23 @@
       }
     }
 
+    // Shown in Explore when the site is in English, until the visitor closes it
+    function updateTranslateNote() {
+      let closed = false;
+      try { closed = localStorage.getItem('anaram_translate_note') === 'closed'; } catch (e) { /* storage is off: show it */ }
+      const show = currentLang === 'en' && !closed && !!document.querySelector('[data-ws="explore"].active');
+      const note = document.getElementById('translate-note');
+      note.hidden = !show;
+      note.style.display = show ? 'flex' : 'none';
+    }
+    document.getElementById('translate-close').addEventListener('click', () => {
+      document.getElementById('translate-note').style.display = 'none';
+      try { localStorage.setItem('anaram_translate_note', 'closed'); } catch (e) { /* closed for this view only */ }
+    });
+
     function applyLanguage(lang) {
       currentLang = lang;
+      updateTranslateNote();
       updateProvinceNames();
       updateMapCaption();
       updateQuota();
@@ -3239,6 +3294,7 @@
       });
       const selected = document.getElementById('ws-' + id);
       document.querySelectorAll('.workspace').forEach(panel => panel.classList.toggle('active', panel === selected));
+      updateTranslateNote();
       if (moveFocus) {
         const target = selected.querySelector('h1, .section-h') || selected;
         target.tabIndex = -1;
@@ -3302,7 +3358,9 @@
       }
     }
 
+    const WORKSPACE_READY = false;
     function switchWorkspace(ws, moveFocus = true) {
+      if (ws === 'prolab' && !WORKSPACE_READY) ws = 'home';
       if (ws === 'explore') {
         openExploreSub(currentExploreSub);
         return;
@@ -3726,6 +3784,10 @@
       const res = await apiFetch('/api/archive/search?' + params.toString());
       const data = await res.json();
 
+      const asked = data.active_filters?.searched_as || [];
+      const askedBox = document.getElementById('arc-searched-as');
+      askedBox.hidden = !asked.length;
+      askedBox.textContent = asked.length ? `${tr('searched_as')} ${asked.map(x => `${x.word} = \u2068${x.forms.join('، ')}\u2069`).join(' · ')}` : '';
       document.getElementById('arc-total').textContent = data.total.toLocaleString();
       document.getElementById('arc-pre').textContent = data.pre_2021.toLocaleString();
       document.getElementById('arc-post').textContent = data.post_2021.toLocaleString();
@@ -3784,7 +3846,6 @@
       downloadAuthFile('/api/export/jsonl?' + p.toString(), 'anaram_archive_export.jsonl');
     });
     document.getElementById('arc-save-query-btn').addEventListener('click', async () => {
-      if (!currentAccount?.is_pro) { openAccountModal(); return; }
       const name = prompt(tr('prompt_save_query'));
       if (!name) return;
       const filters = Object.fromEntries(getArchiveParams().entries());
@@ -3798,7 +3859,6 @@
 
     async function loadSavedQueries() {
       const strip = document.getElementById('saved-queries-strip');
-      if (!currentAccount?.is_pro) { strip.innerHTML = ''; return; }
       const res = await apiFetch('/api/custom/queries');
       if (!res.ok) return;
       const data = await res.json();
@@ -3841,7 +3901,7 @@
         ],
         researcher: [
           { kicker: 'Discovered Topics', q: 'What are the top 5 topics across all articles?' },
-          { kicker: 'Vocabulary & Lexicon', q: 'Analyze Afghan Persian vocabulary across the whole archive' },
+          { kicker: 'Vocabulary & Lexicon', q: 'Analyze Persian vocabulary used in Afghanistan across the whole archive' },
           { kicker: 'Explore & Export Dataset', action: () => openExploreSub('archive') },
         ],
       },
@@ -3903,7 +3963,9 @@
       if (sel) sel.value = mode;
     }
 
-    function askFollowUp(queryText) {
+    let nextAnswerLang = null; // a suggested question keeps the language of the answer it came with
+    function askFollowUp(queryText, answerLang = null) {
+      nextAnswerLang = answerLang;
       switchWorkspace('studio');
       document.getElementById('ask-input').value = queryText;
       runAsk();
@@ -3911,7 +3973,6 @@
 
     async function shareCurrentAnalysis() {
       if (!lastAskResult) return;
-      if (!currentAccount?.is_pro) { openAccountModal(); return; }
       const res = await apiFetch('/api/analyses/share', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -3991,7 +4052,12 @@
         `).join('');
       }
 
-      document.getElementById('ask-answer').textContent = data.answer;
+      const answerEl = document.getElementById('ask-answer'), english = data.answer_lang === 'en';
+      answerEl.textContent = data.answer;
+      answerEl.lang = english ? 'en' : 'fa';
+      answerEl.dir = english ? 'ltr' : 'rtl';
+      answerEl.style.direction = answerEl.dir;
+      answerEl.style.textAlign = english ? 'left' : 'right';
 
       // Render charts with sample-limit disclaimer + interactive "How was this computed?" popover!
       const chartsEl = document.getElementById('ask-charts');
@@ -4043,7 +4109,7 @@
           if (fu.explore_filters) {
             openInExploreWithFilters(fu.explore_filters);
           } else if (fu.query) {
-            askFollowUp(fu.query);
+            askFollowUp(fu.query, data.answer_lang);
           }
         });
       });
@@ -4071,12 +4137,14 @@
       document.getElementById('ask-loader').style.display = 'block';
       startResearchLoader();
       document.getElementById('ask-btn').disabled = true;
+      const answer_lang = nextAnswerLang;
+      nextAnswerLang = null;
 
       try {
         const res = await apiFetch('/api/ask', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ question: q, mode: currentAskMode, province, outlet, top_k: 5 }),
+          body: JSON.stringify({ question: q, mode: currentAskMode, province, outlet, top_k: 5, answer_lang }),
         });
         const data = await res.json();
         if (res.status === 429) {
@@ -4553,7 +4621,7 @@
         const ld = await lexRes.json();
         document.getElementById('lex-meta-sub').textContent = currentLang === 'fa'
           ? `مقایسه ${fmtNum(ld.lexicon_size)} جفت واژه فارسی افغانستان و فارسی ایران و ${fmtNum(ld.pashto_lexicon_size)} واژه پشتو در ${fmtNum(ld.articles_analyzed)} خبر.`
-          : `${ld.lexicon_size} Afghan vs. Iranian Persian pairs & ${ld.pashto_lexicon_size} Pashto loanwords across ${ld.articles_analyzed.toLocaleString()} articles.`;
+          : `${ld.lexicon_size} Persian word pairs from Afghanistan and Iran & ${ld.pashto_lexicon_size} Pashto loanwords across ${ld.articles_analyzed.toLocaleString()} articles.`;
         renderChart('chart-lex-outlet', ld.chart_outlet_authenticity);
         renderChart('chart-lex-yearly', ld.chart_yearly_shift);
         document.getElementById('tbl-lex-pairs').innerHTML = `
@@ -4708,16 +4776,6 @@
     });
 
     async function loadProLab() {
-      const gate = document.getElementById('prolab-gate-box');
-      const content = document.getElementById('prolab-content');
-      if (!currentAccount?.is_pro) {
-        gate.style.display = 'block';
-        gate.innerHTML = renderProGateHtml(tr('prolab_pro_title'));
-        content.style.display = 'none';
-        return;
-      }
-      gate.style.display = 'none';
-      content.style.display = 'block';
       loadSavedDictionaries();
       loadAlertsWorkspace();
     }
@@ -4908,8 +4966,8 @@
     init();
     loadExpertReviewsDashboard();
   </script>
-  <script src="/static/explore-plus.js"></script>
-  <script src="/static/home.js"></script>
-  <script src="/static/tester.js"></script>
+  <script src="/static/explore-plus.js?v=language2"></script>
+  <script src="/static/home.js?v=desk3"></script>
+  <script src="/static/tester.js?v=language2"></script>
 </body>
 </html>

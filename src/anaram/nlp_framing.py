@@ -402,7 +402,7 @@ def build_sentiment_and_framing(data_dir: Path = DEFAULT_DATA_DIR) -> Dict[str, 
         },
         "chart_yearly_tone": {
             "type": "line",
-            "title": "Editorial Tone Trajectory Across Afghan Persian Media (2014–2026)",
+            "title": "Editorial Tone Trajectory Across Afghanistan’s Persian-language Media (2014–2026)",
             "title_fa": "روند تغییر لحن خبری رسانه‌های فارسی افغانستان (۲۰۱۴ تا ۲۰۲۶)",
             "labels": [str(y) for y in years],
             "datasets": [

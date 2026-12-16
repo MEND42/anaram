@@ -209,7 +209,7 @@ html[dir="rtl"] .followup-chip:hover .ico-arrow { transform: translateX(-3px); }
   animation: anaramFadeUp 0.5s var(--ease-out-expo) both;
 }
 
-/* Subtle Afghan octagonal watermark behind Ask Hero */
+/* Subtle Afghanistan-inspired octagonal watermark behind Ask Hero */
 .ask-hero::before {
   content: "";
   position: absolute;

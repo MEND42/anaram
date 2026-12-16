@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "anaram"
 version = "0.1.0"
-description = "Archival Afghan Persian media mining (Wayback Machine), Afghan Persian text normalization, longitudinal NLP research, and fine-tuning data lakehouse."
+description = "Mining Persian-language media from Afghanistan via the Wayback Machine, text normalization, longitudinal NLP research, and data preparation for fine-tuning."
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [

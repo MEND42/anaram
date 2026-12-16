@@ -384,7 +384,7 @@ def build_narrative_networks(
     cov = build_df_coverage_stats(df)
     meta = write_analysis_meta(
         name="narrative_networks",
-        method="Afghan Persian Actor-Action-Target narrative triple extraction (SOV/passive-voice clause extractor + optional span-verified LLM enrichment) with verbatim sentence evidence offsets",
+        method="Persian (Afghanistan) Actor-Action-Target narrative triple extraction (SOV/passive-voice clause extractor + optional span-verified LLM enrichment) with verbatim sentence evidence offsets",
         parameters={
             "max_triples_per_article": max_triples_per_article,
             "llm_sample_size": llm_sample_size,
@@ -394,9 +394,9 @@ def build_narrative_networks(
         n_articles=cov["n_articles"],
         date_range=cov["date_range"],
         outlets_covered=cov["outlets_covered"],
-        sampling_caveat="Narrative triple frequencies reflect how sampled Afghan Persian outlets frame actor interactions, not ground-truth event tallies.",
+        sampling_caveat="Narrative triple frequencies reflect how sampled Persian-language outlets in Afghanistan frame actor interactions, not ground-truth event tallies.",
         validation_status="none",
-        limits_note="SOV ordering with passive-voice ('توسط'/'از سوی') reversal handles standard Afghan journalistic prose well, but complex nested subordinate clauses can occasionally invert actor/target; every edge retains verbatim evidence spans for audit and Claude C1 validation.",
+        limits_note="SOV ordering with passive-voice ('توسط'/'از سوی') reversal handles standard journalistic prose in Afghanistan well, but complex nested subordinate clauses can occasionally invert actor/target; every edge retains verbatim evidence spans for audit and Claude C1 validation.",
         artifacts=["triples.parquet", "narrative_edges.parquet", "summary.json", "meta.json"],
         extra={
             "total_triples": int(len(triples_df)),

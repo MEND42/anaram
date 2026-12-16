@@ -364,6 +364,74 @@ def _day_filter(q: str, low: str) -> Optional[Dict[str, Any]]:
     return None
 
 
+_COUNT_WORDS = {w: i for i, w in enumerate("one two three four five six seven eight nine ten eleven twelve".split(), 1)}
+_COUNT_WORDS.update({w: i for i, w in enumerate("یک دو سه چهار پنج شش هفت هشت نه ده یازده دوازده".split(), 1)}, few=3, several=3, couple=2, چند=3)
+_N = "|".join(sorted(_COUNT_WORDS, key=len, reverse=True))
+
+
+def _span_filter(low: str) -> Optional[Dict[str, Any]]:
+    """Periods that end today: "the past five years", «در سه سال اخیر», "since the fall of the republic", "currently"."""
+    import datetime as dt
+
+    today = dt.date.today()
+
+    def back(n: int, unit: str) -> "dt.date":
+        if unit == "y":
+            return today.replace(year=today.year - n, day=min(today.day, 28))
+        return today - dt.timedelta(days=n * {"m": 30, "w": 7, "d": 1}[unit])
+
+    m = re.search(rf"\b(?:last|past|previous|recent)\s+(?:a\s+)?(\d{{1,2}}|{_N})\s+(?:of\s+)?(year|month|week|day|decade)s?\b", low)
+    unit = m.group(2) if m else None
+    if not m:
+        m = re.search(rf"(?<![{FA_LETTERS}\d])(\d{{1,2}}|{_N})\s*(سال|ماه|هفته|روز|دهه)\s*(?:ی\s*)?(?:گذشته|اخیر|پسین|پیش تا)", low)
+        unit = {"سال": "year", "ماه": "month", "هفته": "week", "روز": "day", "دهه": "decade"}[m.group(2)] if m else None
+    if m:
+        n = int(m.group(1)) if m.group(1).isdigit() else _COUNT_WORDS[m.group(1)]
+        if unit == "decade":
+            n, unit = n * 10, "year"
+        fa = {"year": "سال", "month": "ماه", "week": "هفته", "day": "روز"}[unit]
+        if 0 < n <= 40:
+            return _range(back(n, unit[0]), today, f"{n} {fa} گذشته", month=unit != "year")
+    if re.search(r"\b(last|past) decade\b|دهه (گذشته|اخیر)", low):
+        return _range(back(10, "y"), today, "ده سال گذشته")
+    if re.search(r"\b(in |over )?(the )?(recent|last few|past few) years\b|سال[\u200c ]?های (اخیر|پسین|گذشته)", low):
+        return _range(back(3, "y"), today, "سال‌های اخیر")
+    if re.search(r"\b(since|after|following|under)\b.{0,40}\b(fall|collapse) of (the )?(republic|kabul|government)|\b(since|after|following)\b.{0,25}\btaliban('s)?\b.{0,25}\b(takeover|return|came|took|rule|seized)|\bunder (the )?taliban( rule|'s rule)?\b"
+                 r"|(پس از|بعد از|از زمان|زیر|تحت|در) .{0,25}(سقوط (جمهوری|جمهوریت|نظام|کابل|حکومت)|(بازگشت|تسلط|روی کار آمدن|به قدرت رسیدن|حاکمیت|حکومت|سلطه|کنترل) (دوباره )?(گروه )?طالبان)", low):
+        return _range(dt.date(2021, 8, 15), today, "پس از ۲۴ اسد ۱۴۰۰")
+    if re.search(r"\b(currently|nowadays|these days|at present|at the moment|right now|current (situation|state|condition|status))\b|در حال حاضر|هم[\u200c ]?اکنون|اکنون|این روزها|وضعیت (فعلی|کنونی)|شرایط (فعلی|کنونی)|\b(recently|lately)\b|اخیرا", low):
+        return {**_range(back(2, "y"), today, "دو سال گذشته"), "now": True}
+    return None
+
+
+_CHANGE_RE = re.compile(
+    r"\bhow (has|have|had|did|is|are)\b.{0,160}\b(develop|chang|evolv|improv|worsen|deteriorat|progress|shift)"
+    r"|\b(development|evolution|changes?) (of|in|to)\b.{0,120}\b(over|since|during|past|last|between|years)\b"
+    r"|(چگونه|چطور|چه|چقدر).{0,80}(تغییر|تحول|دگرگون|انکشاف|پیشرفت|بهتر شده|بدتر شده)|(تحول|تغییر|تغییرات|سیر|انکشاف|دگرگونی).{0,90}(چگونه|چطور|چه)", re.I)
+
+
+def asks_about_change(question: str) -> bool:
+    """"How has X developed over the past five years?" needs reports from the whole period, not the five closest ones."""
+    return bool(_CHANGE_RE.search(re.sub(r"(?i)climate changes?|(تغییرات?|دگرگونی) (اقلیم|آب و هوا)\w*", " ", normalize_dari(question or ""))))
+
+
+_PERIOD_WORDS = re.compile(
+    rf"(?i)\b(over|in|during|within|for|throughout|across)?\s*(the\s+)?(last|past|previous|recent)\s+(a\s+)?((\d{{1,2}}|{_N})\s+)?(years?|months?|weeks?|days?|decades?)\b"
+    r"|(پس از|بعد از|از زمان)\s+(سقوط|بازگشت|تسلط|حاکمیت)\s+(دوباره\s+)?(جمهوریت|جمهوری|نظام|کابل|حکومت|طالبان)"
+    r"|\b(since|between|from|after|before|until|in)\s+((19|20)\d\d)(\s*(and|to|until|-|–)\s*((19|20)\d\d|today|now))?|\bsince\s+(the\s+)?(fall|collapse|return|takeover)\b.*"
+    rf"|(در|طی|در طول|در جریان)?\s*((\d{{1,2}}|{_N})\s*(سال|ماه|هفته|دهه)\s*(گذشته|اخیر|پسین))|(در|طی)?\s*سال[‌ ]?های (اخیر|گذشته|پسین)|(از|پس از|بعد از)\s+(سال\s+)?(1[34]|20)\d\d(\s*(تا|به)\s*(سال\s+)?((1[34]|20)\d\d|امروز|اکنون|این سو|بعد))?")
+_CHANGE_WORDS = re.compile(
+    r"(?i)^\s*how\s+(much\s+)?(has|have|had|did|is|are)\b|\b(been\s+)?(develop|chang|evolv|improv|worsen|deteriorat|progress|shift)(e|ed|ing|es|s)?\b"
+    r"|(چگونه|چطور|چقدر|چه)(\s+(تغییری|تغییراتی|تحولی|تغییر|تحول))?|(تغییر|تحول|دگرگون|انکشاف|پیشرفت)(\s+(کرده|کرد|یافته|یافت|نموده|داشته|شده))?|(?<![ء-ی])(است|اند|کرده‌اند|کرده|کرد|داشته)(?![ء-ی])")
+
+
+def topic_of_change(question: str) -> str:
+    """"How did poppy cultivation change over the last decade?" -> "poppy cultivation"; the rest only confuses the ranking."""
+    q = normalize_digits(normalize_dari(question or ""))
+    topic = re.sub(r"\s+", " ", _CHANGE_WORDS.sub(" ", _PERIOD_WORDS.sub(" ", q))).strip(" ?؟.,،")
+    return topic if len(topic) >= 4 else question
+
+
 def _relative_filter(low: str) -> Optional[Dict[str, Any]]:
     """Dates relative to today. A future period yields a window with no articles, so the caller says so."""
     import datetime as dt
@@ -378,7 +446,7 @@ def _relative_filter(low: str) -> Optional[Dict[str, Any]]:
         (r"\blast month\b|ماه (گذشته|پیش)", prev_last.replace(day=1), prev_last, "ماه گذشته"),
         (r"\bthis month\b|این ماه", first, today, "این ماه"),
         (r"\blast year\b|سال (گذشته|پیش|پار)(?! ها)", dt.date(today.year - 1, 1, 1), dt.date(today.year - 1, 12, 31), "سال گذشته"),
-        (r"\b(today|right now)\b|(?<![\w])امروز", today, today, "امروز"),
+        (r"\btoday\b|(?<![\w])امروز", today, today, "امروز"),
     ]
     for pat, s, e, label in rules:
         if re.search(pat, low):
@@ -423,7 +491,7 @@ def extract_temporal_filter(question: str) -> Dict[str, Any]:
         sh = _shamsi_filter(q)
         if sh:
             return sh
-        rel = _relative_filter(q_low)
+        rel = _span_filter(q_low) or _relative_filter(q_low)
         if rel:
             return rel
 
@@ -603,6 +671,21 @@ def is_broad_question(question: str) -> bool:
 
 
 @lru_cache(maxsize=2048)
+def english_search_terms(text: str) -> List[Tuple[str, List[str]]]:
+    """"girls education" -> [("girls", [دختران, دختر]), ("education", [آموزش, ...])]: an article must use one form of each. Empty for Persian text."""
+    q = normalize_digits(normalize_dari(text or ""))
+    if not re.search(r"[A-Za-z]{2,}", q):
+        return []
+    places = find_provinces(q)
+    skip = {w for _, _, al in _PROVINCE_PATTERNS for a in al if a.isascii() for w in re.split(r"[\s-]", a)} if places else set()
+    tr = translate(q, get_name_index(DEFAULT_DATA_DIR), skip=skip)
+    out = [(en, [fa]) for en, fa in places]
+    out += [(en, list(dict.fromkeys(f for form in forms for f in term_forms(form)))) for en, forms in tr.content if not (places and forms[0] == "افغانستان")]
+    out += [(w, [w]) for w in re.findall(rf"[{FA_LETTERS}\u200c]{{2,}}", q)]
+    out += [(w, [w]) for w in tr.unresolved]  # no Persian word known: look for it as it is
+    return out or ([("Afghanistan", ["افغانستان"])] if re.search(r"(?i)afghan", q) else [])
+
+
 def translate_query_to_afghan_persian(question: str) -> str:
     """Persian search text for a question in either language (archive vocabulary, no language model)."""
     q = normalize_digits(normalize_dari(question or ""))

@@ -1,10 +1,10 @@
 # Deploying آنارام (Anaram) on Hostinger KVM 2 (2 vCPU · 8 GB RAM)
 
-This production stack runs **the entire آنارام platform + your fine-tuned `Anaram-4B` Afghan Persian LLM** inside your existing Hostinger KVM 2 VPS with **$0/month extra GPU costs**:
+This production stack runs **the entire آنارام platform + your fine-tuned `Anaram-4B` Persian-language LLM for Afghanistan** inside your existing Hostinger KVM 2 VPS with **$0/month extra GPU costs**:
 
 | Service | RAM Budget | Role |
 |---|---|---|
-| `anaram-llm` (`llama.cpp` server) | ~2.6 GB | Serves your standalone `anaram-4b-q4_k_m.gguf` Afghan Persian model |
+| `anaram-llm` (`llama.cpp` server) | ~2.6 GB | Serves your standalone `anaram-4b-q4_k_m.gguf` Persian-language model for Afghanistan |
 | `anaram-web` (FastAPI + DuckDB + LangGraph) | ~1.5 GB | 34-Province Atlas, 22,408-article archive, 81,669-chunk Hybrid RAG |
 | `caddy` | ~60 MB | Reverse proxy + automatic free HTTPS |
 
@@ -27,7 +27,7 @@ git clone https://github.com/MEND42/anaram.git
 cd anaram
 mkdir -p models data/articles/bundle data/rag data/training
 
-# 1) Download your standalone 2.5 GB fine-tuned Afghan Persian model from Hugging Face
+# 1) Download your standalone 2.5 GB fine-tuned Persian-language model for Afghanistan from Hugging Face
 curl -L -o models/anaram-4b-q4_k_m.gguf \
   https://huggingface.co/MEND42/anaram-4b-afghan-persian-gguf/resolve/main/anaram-4b-q4_k_m.gguf
 

@@ -422,14 +422,14 @@ def build_spatial_analysis(
     cov = build_df_coverage_stats(df)
     meta = write_analysis_meta(
         name="spatial",
-        method="Curated 120+ Afghan district gazetteer hotspot mapping + province-level Coverage-vs-Events Gap Index integrating A1 deduplicated violent events",
+        method="Hotspot mapping with a curated gazetteer of 120+ districts in Afghanistan + province-level Coverage-vs-Events Gap Index integrating A1 deduplicated violent events",
         parameters={"gazetteer_size": len(AFGHAN_DISTRICTS), "events_source": events_source},
         n_articles=cov["n_articles"],
         date_range=cov["date_range"],
         outlets_covered=cov["outlets_covered"],
-        sampling_caveat="Spatial counts reflect archived media mentions across the sampled Afghan Persian outlets; rural or access-restricted districts are systematically under-reported in online news.",
+        sampling_caveat="Spatial counts reflect archived media mentions across the sampled Persian-language outlets in Afghanistan; rural or access-restricted districts are systematically under-reported in online news.",
         validation_status="none",
-        limits_note="District gazetteer covers major Afghan districts with Persian boundary guards to minimize homonym noise; ambiguous short district names require the 'ولسوالی' prefix, which favors precision over recall.",
+        limits_note="District gazetteer covers major districts in Afghanistan with Persian boundary guards to minimize homonym noise; ambiguous short district names require the 'ولسوالی' prefix, which favors precision over recall.",
         artifacts=["district_hotspots.parquet", "province_gap_index.parquet", "summary.json", "meta.json"],
         extra={
             "gazetteer_districts": len(AFGHAN_DISTRICTS),

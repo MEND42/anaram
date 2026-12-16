@@ -157,7 +157,7 @@ PASHTO_LOANWORDS: Tuple[Tuple[str, str, str], ...] = (
     ("کوچی‌ها", "Nomadic communities", "society"),
     ("دربار", "Court / Assembly", "governance"),
     ("پوهنه", "Education / Knowledge", "education"),
-    ("تذکره", "Afghan National ID", "governance"),
+    ("تذکره", "National ID of Afghanistan", "governance"),
     ("سرک", "Road / Street", "transport"),
     ("چوک", "City Square / Plaza", "transport"),
     ("لاری", "Cargo Truck", "transport"),
@@ -356,12 +356,12 @@ def compute_lexicon_analysis(
         "top_pashto_loanwords": pashto_out[:25],
         "chart_outlet_authenticity": {
             "type": "bar",
-            "title": "Afghan Persian Lexical Authenticity by Outlet (%)",
+            "title": "Share of Persian forms used in Afghanistan by outlet (%)",
             "title_fa": "اصالت واژگانی فارسی افغانستان به تفکیک رسانه (٪)",
             "labels": [o["label_fa"] for o in outlets_out],
             "datasets": [
                 {
-                    "label": "Afghan Persian %",
+                    "label": "Persian (Afghanistan) %",
                     "data": [o["afghan_authenticity_pct"] for o in outlets_out],
                     "backgroundColor": CHART_COLORS[: len(outlets_out)],
                 }
@@ -369,12 +369,12 @@ def compute_lexicon_analysis(
         },
         "chart_yearly_shift": {
             "type": "line",
-            "title": "Afghan Persian Lexical Ratio & Pashto Loanword Density (2014–2026)",
+            "title": "Persian Usage in Afghanistan and Pashto Loanword Density (2014–2026)",
             "title_fa": "روند اصالت واژگانی فارسی افغانستان و بسامد وام‌واژه‌های پشتو (۲۰۱۴–۲۰۲۶)",
             "labels": [str(y["year"]) for y in yearly_out],
             "datasets": [
                 {
-                    "label": "Afghan Persian Authenticity (%)",
+                    "label": "Persian (Afghanistan) share (%)",
                     "data": [y["afghan_authenticity_pct"] for y in yearly_out],
                     "borderColor": "#B46A72",
                     "backgroundColor": "rgba(180,106,114,0.14)",

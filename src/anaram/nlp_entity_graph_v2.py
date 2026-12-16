@@ -334,7 +334,7 @@ def build_entity_graph_v2(
         outlets_covered=cov["outlets_covered"],
         sampling_caveat="Co-occurrence frequencies reflect archived media coverage across the sampled outlets; post-2021 vs pre-2021 shifts reflect media attention and political turnover.",
         validation_status="none",
-        limits_note="Entity linking currently relies on canonical Afghan Persian entity dictionaries from nlp_ner; aliases outside the dictionary may split node counts until C6 entity-linking spot checks.",
+        limits_note="Entity linking currently relies on canonical Persian (Afghanistan) entity dictionaries from nlp_ner; aliases outside the dictionary may split node counts until C6 entity-linking spot checks.",
         artifacts=["communities.parquet", "edges_by_era.parquet", "centrality_by_year.parquet", "summary.json", "meta.json"],
         extra={
             "nodes": len(active_nodes),

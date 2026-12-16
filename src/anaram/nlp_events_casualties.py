@@ -520,7 +520,7 @@ def build_event_casualty_database(
         n_articles=cov["n_articles"],
         date_range=cov["date_range"],
         outlets_covered=cov["outlets_covered"],
-        sampling_caveat="Corpus is a stratified multi-outlet domestic Afghan Persian sample (primarily Etilaatroz and Hasht-e Subh across 156 months, plus 5 secondary outlets); deduplicated event counts are archived media-reported events, not an official casualty registry.",
+        sampling_caveat="Corpus is a stratified multi-outlet domestic Persian (Afghanistan) sample (primarily Etilaatroz and Hasht-e Subh across 156 months, plus 5 secondary outlets); deduplicated event counts are archived media-reported events, not an official casualty registry.",
         validation_status="none",
         limits_note="Rule-based casualty extraction may still misattribute historical tallies when cumulative cues are phrased unusually; multi-article median reconciliation reduces double-counting but requires C1 expert spot-checking before publication.",
         artifacts=["events.parquet", "event_articles.parquet", "casualty_mentions.parquet", "summary.json", "meta.json"],

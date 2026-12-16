@@ -356,7 +356,7 @@ def build_gender_of_sources(
     cov = build_df_coverage_stats(df)
     meta = write_analysis_meta(
         name="gender_sources",
-        method="Extraction-only gender-of-quoted-sources pipeline using curated Afghan Persian given-name & title lexicons with strict 'unknown' default, institutional separation, and default private-individual name redaction + opt-out list",
+        method="Extraction-only gender-of-quoted-sources pipeline using curated Persian (Afghanistan) given-name & title lexicons with strict 'unknown' default, institutional separation, and default private-individual name redaction + opt-out list",
         parameters={
             "redact_private": bool(redact_private),
             "female_lexicon_size": len(FEMALE_GIVEN_NAMES),
@@ -366,7 +366,7 @@ def build_gender_of_sources(
         n_articles=cov["n_articles"],
         date_range=cov["date_range"],
         outlets_covered=cov["outlets_covered"],
-        sampling_caveat="Reflects quoted sources explicitly named in archived Afghan Persian articles; unattributed quotes and pronoun references are excluded, and outlet shares vary with archival composition.",
+        sampling_caveat="Reflects quoted sources explicitly named in archived Persian-language articles from Afghanistan; unattributed quotes and pronoun references are excluded, and outlet shares vary with archival composition.",
         validation_status="none",
         limits_note="SENSITIVE EXTRACTION ONLY — not yet validated (Claude C1 owns expert validation). Name-based gender inference cannot capture self-identification and leaves ambiguous or surname-only speakers as 'unknown'. Private individual names are hashed/redacted by default and any name added to opt_out_names.txt is suppressed.",
         artifacts=[

@@ -89,7 +89,8 @@ def judge(x: dict, o: dict) -> dict:
         r["why"] = "" if r["ok"] else f"went to {intent}, expected {x['intents']}"
     elif e == "count":
         m = re.search(r"([\d,]+) مقاله در آرشیف", ans.split("\n")[0])
-        head = int(m.group(1).replace(",", "")) if m else (0 if "هیچ مقاله" in ans.split("\n")[0] else None)
+        m = m or re.match(r"([\d,]+) stor(?:y|ies) in the archive", ans)
+        head = int(m.group(1).replace(",", "")) if m else (0 if "هیچ مقاله" in ans.split("\n")[0] or ans.startswith("No story in the archive") else None)
         want = true_count(x["term_fa"], x["month"])
         r["ok"] = head == want
         r["why"] = "" if r["ok"] else f"said {head}, recount gives {want}"
@@ -142,7 +143,7 @@ def main() -> None:
         j = judge(x, o)
         rows.append({**x, **j, "latency_s": o["latency_s"], "llm_used": o.get("llm_used"), "answer": o.get("answer"), "trace": o.get("trace"),
                      "top_rerank": max([c.get("rerank_score") for c in (o.get("retrieved_chunks") or []) if c.get("rerank_score") is not None], default=None),
-                     "dropped": (o.get("grounding_report") or {}).get("dropped"), "retrieved": [{"article_id": c["article_id"], "title": c["title_norm"], "rr": c.get("rerank_score")} for c in (o.get("retrieved_chunks") or [])]})
+                     "dropped": (o.get("grounding_report") or {}).get("dropped"), "lang": o.get("lang"), "english": (o.get("grounding_report") or {}).get("english"), "retrieved": [{"article_id": c["article_id"], "title": c["title_norm"], "rr": c.get("rerank_score")} for c in (o.get("retrieved_chunks") or [])]})
     RUNS.mkdir(parents=True, exist_ok=True)
     (RUNS / f"{a.label}_{a.split}.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows), encoding="utf-8")
 

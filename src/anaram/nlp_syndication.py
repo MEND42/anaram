@@ -266,7 +266,7 @@ def build_syndication_clusters(
     cov = build_df_coverage_stats(df)
     meta = write_analysis_meta(
         name="syndication",
-        method="64-permutation MinHash LSH (16 bands x 4 rows) over 4-word Afghan Persian shingles with exact Jaccard verification (>=0.45) and 14-day lag window",
+        method="64-permutation MinHash LSH (16 bands x 4 rows) over 4-word Persian (Afghanistan) shingles with exact Jaccard verification (>=0.45) and 14-day lag window",
         parameters={"num_perm": num_perm, "bands": bands, "jaccard_threshold": jaccard_threshold, "max_lag_days": max_lag_days},
         n_articles=cov["n_articles"],
         date_range=cov["date_range"],

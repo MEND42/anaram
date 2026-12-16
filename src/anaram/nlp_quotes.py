@@ -391,12 +391,12 @@ def build_quotes_and_network(
     cov = build_df_coverage_stats(df)
     meta = write_analysis_meta(
         name="quotes",
-        method="Afghan Persian guillemet («...») + reported-speech attribution extractor with institutional role rules, exact character offsets, and speaker-response / outlet-speaker quotation network",
+        method="Persian (Afghanistan) guillemet («...») + reported-speech attribution extractor with institutional role rules, exact character offsets, and speaker-response / outlet-speaker quotation network",
         parameters={"max_quotes_per_article": max_quotes_per_article},
         n_articles=cov["n_articles"],
         date_range=cov["date_range"],
         outlets_covered=cov["outlets_covered"],
-        sampling_caveat="Speaker prominence reflects quoted sources in the sampled Afghan Persian outlets; outlets with larger archived volume contribute more total quotes unless normalized per outlet.",
+        sampling_caveat="Speaker prominence reflects quoted sources in the sampled Persian-language outlets in Afghanistan; outlets with larger archived volume contribute more total quotes unless normalized per outlet.",
         validation_status="none",
         limits_note="Speakers are known persons, titled names, names with a stated role, or institutions; unnamed sources are grouped; everything else is dropped. Coreference resolution for pronouns ('او گفت' / 'وی افزود') is intentionally skipped to avoid false speaker attribution; only explicit named/titled speakers are extracted.",
         artifacts=["quotes.parquet", "speaker_stats.parquet", "quote_network_edges.parquet", "summary.json", "meta.json"],

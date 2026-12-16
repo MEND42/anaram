@@ -48,7 +48,7 @@
           ['Who sees it, and for how long', 'Only the Anaram team. Usage records are deleted after 180 days, or at once if you withdraw your permission.'],
           ['Your rights', 'You can ask for a copy of your data, or ask us to correct or delete it, at any time. Write to info@gandomai.com.']] }, guide: 'Guide', people: 'Invitations', tasks: 'Short tasks', next: 'Ask your next question, or', tasksLink: 'do a short task',
       g: { h: 'Welcome. Your part is simple.', p: 'Anaram answers from more than 100,000 articles by Etilaatroz and Hasht-e Subh, from 2014 to today. We want to know where it gets things wrong, and you know this better than anyone.',
-        s: ['Ask a question the way you would in your daily work, in Afghan Persian or English.', 'Read the answer, then say below it whether it was right, incomplete or wrong.', 'If it was wrong, say why in one sentence. These notes are what improve Anaram.'],
+        s: ['Ask a question the way you would in your daily work, in Persian (Afghanistan) or English.', 'Read the answer, then say below it whether it was right, incomplete or wrong.', 'If it was wrong, say why in one sentence. These notes are what improve Anaram.'],
         vh: 'How to choose Right, Incomplete or Wrong',
         v: [
           'Right: The main point matches the cited news report (e.g., exact casualty figure and date).',
