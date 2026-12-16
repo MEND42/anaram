@@ -1,0 +1,5 @@
+# Replace `:80` with your custom domain (e.g. anaram.org) to get automatic free Let's Encrypt HTTPS!
+:80 {
+    encode gzip zstd
+    reverse_proxy anaram-web:8000
+}

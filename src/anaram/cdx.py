@@ -15,7 +15,7 @@ from anaram.config import DEFAULT_DATA_DIR, OutletConfig
 logger = logging.getLogger(__name__)
 
 CDX_ENDPOINT = "https://web.archive.org/cdx/search/cdx"
-USER_AGENT = "AnaramArchiveBot/0.1 (+https://github.com/anaram-af; Afghan Dari NLP research)"
+USER_AGENT = "AnaramArchiveBot/0.1 (+https://github.com/anaram-af; Afghan Persian NLP research)"
 
 MANIFEST_SCHEMA = pa.schema(
     [

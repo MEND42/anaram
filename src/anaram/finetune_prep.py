@@ -12,19 +12,14 @@ from anaram.config import DEFAULT_DATA_DIR
 
 logger = logging.getLogger(__name__)
 
-# Curated Afghan Dari -> Iranian Persian mapping used to construct dialect-discipline DPO pairs
-# (chosen = authentic Afghan Dari from real Afghan media; rejected = Iranian-Persian drift)
+# Curated Afghan Persian -> Iranian Persian mapping used to construct dialect-discipline DPO pairs
+# (chosen = authentic Afghan Persian from real Afghan media; rejected = Iranian-Persian drift)
+# Only words where the Afghan form dominates in Etilaatroz and Hasht-e Subh (data/analysis/lexicon_evidence).
+# «پوهنتون/دانشگاه» and similar pairs were removed: these outlets write «دانشگاه» 96% of the time.
 AFGHAN_TO_IRANIAN_DRIFT = {
-    "پوهنتون": "دانشگاه",
-    "محصلان": "دانشجویان",
-    "محصلین": "دانشجویان",
-    "محصل": "دانشجو",
     "ولایت": "استان",
     "ولایت‌های": "استان‌های",
     "ولسوالی": "شهرستان",
-    "شاروالی": "شهرداری",
-    "شاروال": "شهردار",
-    "سرک": "خیابان",
     "موتر": "ماشین",
     "حمل": "فروردین",
     "ثور": "اردیبهشت",
@@ -37,8 +32,8 @@ AFGHAN_TO_IRANIAN_DRIFT = {
 }
 
 AFGHAN_DARI_STYLE_SYSTEM_PROMPT = (
-    "شما انارم هستید، یک دستیار هوش مصنوعی متخصص در زبان فارسی دری افغانستان و رسانه‌های افغانستان. "
-    "همیشه با لحن طبیعی، دقیق و معیاری فارسی دری افغانستان بنویسید و از اصطلاحات و نام ماه‌های خورشیدی افغانستان "
+    "شما آنارام هستید، یک دستیار هوش مصنوعی متخصص در زبان فارسی افغانستان و رسانه‌های افغانستان. "
+    "همیشه با لحن طبیعی، دقیق و معیاری فارسی افغانستان بنویسید و از اصطلاحات و نام ماه‌های خورشیدی افغانستان "
     "(حمل، ثور، جوزا، سرطان، اسد، سنبله، میزان، عقرب، قوس، جدی، دلو، حوت) استفاده کنید."
 )
 
@@ -70,7 +65,7 @@ def build_training_datasets(
     data_dir: Path = DEFAULT_DATA_DIR,
     min_words: int = 80,
 ) -> Dict[str, Any]:
-    """Generate clean SFT (ChatML/Messages) & Continued-Pretraining JSONL datasets from mined Dari articles."""
+    """Generate clean SFT (ChatML/Messages) & Continued-Pretraining JSONL datasets from mined Afghan Persian articles."""
     articles_glob = str(data_dir / "articles" / "**" / "*.parquet")
     training_dir = data_dir / "training"
     training_dir.mkdir(parents=True, exist_ok=True)
@@ -88,7 +83,7 @@ def build_training_datasets(
             body_norm,
             word_count,
             wayback_url
-        FROM read_parquet('{articles_glob}', union_by_name=true)
+        FROM read_parquet('{articles_glob}', union_by_name=true, hive_partitioning=false)
         WHERE word_count >= {int(min_words)}
         QUALIFY ROW_NUMBER() OVER (PARTITION BY original_url ORDER BY wayback_timestamp ASC) = 1
             AND ROW_NUMBER() OVER (PARTITION BY content_hash ORDER BY wayback_timestamp ASC) = 1
@@ -109,6 +104,13 @@ def build_training_datasets(
     ]
     records = [dict(zip(columns, r)) for r in rows]
 
+    # Held-out articles are never trained on (evaluation questions and expert labels come from them)
+    from anaram.corpus_splits import load_heldout_ids
+
+    heldout = load_heldout_ids(data_dir)
+    if heldout:
+        records = [r for r in records if r["article_id"] not in heldout]
+
     cpt_path = training_dir / "anaram_dari_cpt.jsonl"
     sft_path = training_dir / "anaram_dari_sft.jsonl"
     dpo_path = training_dir / "anaram_dari_dpo.jsonl"
@@ -122,7 +124,7 @@ def build_training_datasets(
             outlet = rec["outlet"]
             shamsi = rec["published_date_shamsi"]
 
-            # 1) Continued-Pretraining (CPT) document format for Dari domain adaptation
+            # 1) Continued-Pretraining (CPT) document format for Afghan Persian domain adaptation
             cpt_doc = {
                 "id": rec["article_id"],
                 "outlet": outlet,
@@ -132,7 +134,7 @@ def build_training_datasets(
             }
             cpt_f.write(json.dumps(cpt_doc, ensure_ascii=False) + "\n")
 
-            # 2) Supervised Fine-Tuning (SFT) Task A: Headline generation in Afghan Dari
+            # 2) Supervised Fine-Tuning (SFT) Task A: Headline generation in Afghan Persian
             if title and len(title.split()) >= 4:
                 sft_examples.append(
                     {
@@ -143,14 +145,14 @@ def build_training_datasets(
                             {"role": "system", "content": AFGHAN_DARI_STYLE_SYSTEM_PROMPT},
                             {
                                 "role": "user",
-                                "content": f"برای گزارش خبری زیر یک عنوان دقیق، کوتاه و معیاری به زبان فارسی دری افغانستان بنویسید:\n\n{body[:1800]}",
+                                "content": f"برای گزارش خبری زیر یک عنوان دقیق، کوتاه و معیاری به زبان فارسی افغانستان بنویسید:\n\n{body[:1800]}",
                             },
                             {"role": "assistant", "content": title},
                         ],
                     }
                 )
 
-            # 3) SFT Task B: Lead-paragraph news summarization in Afghan Dari
+            # 3) SFT Task B: Lead-paragraph news summarization in Afghan Persian
             lead, rest = _split_lead_and_rest(body)
             if len(lead.split()) >= 15 and len(rest.split()) >= 45:
                 sft_examples.append(
@@ -162,14 +164,14 @@ def build_training_datasets(
                             {"role": "system", "content": AFGHAN_DARI_STYLE_SYSTEM_PROMPT},
                             {
                                 "role": "user",
-                                "content": f"متن خبر زیر را در یک پاراگراف کوتاه و دقیق به سبک فارسی دری افغانستان خلاصه کنید:\n\nعنوان: {title}\n\n{rest[:2200]}",
+                                "content": f"متن خبر زیر را در یک پاراگراف کوتاه و دقیق به سبک فارسی افغانستان خلاصه کنید:\n\nعنوان: {title}\n\n{rest[:2200]}",
                             },
                             {"role": "assistant", "content": lead},
                         ],
                     }
                 )
 
-                # 4) DPO Dialect-Discipline Pair: Prefer authentic Afghan Dari over Iranian-Persian drift
+                # 4) DPO Dialect-Discipline Pair: Prefer authentic Afghan Persian over Iranian-Persian drift
                 chosen, rejected, n_rep = make_dialect_dpo_pair(title, lead)
                 if n_rep >= 1 and chosen != rejected:
                     dpo_examples.append(
@@ -178,7 +180,7 @@ def build_training_datasets(
                             "outlet": outlet,
                             "dialect_markers": n_rep,
                             "prompt": (
-                                f"متن خبر زیر را با اصطلاحات معیاری فارسی دری افغانستان خلاصه کنید:\n\n"
+                                f"متن خبر زیر را با اصطلاحات معیاری فارسی افغانستان خلاصه کنید:\n\n"
                                 f"عنوان: {title}\n\n{rest[:1800]}"
                             ),
                             "chosen": chosen,

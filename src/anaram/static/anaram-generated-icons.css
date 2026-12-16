@@ -1,0 +1,45 @@
+/* Anaram's generated ceramic artwork shares one transparent sprite. */
+:where(.ico[data-icon]) { position: relative; }
+.ico { width: 20px; height: 20px; }
+.ico-sm { width: 16px; height: 16px; }
+.ico[data-icon]::before {
+  content: '';
+  position: absolute;
+  inset: var(--icon-inset, 0);
+  pointer-events: none;
+  background: url('/static/anaram-generated-icons.webp') no-repeat;
+  background-size: 800% 400%;
+  background-position: var(--icon-x, 0%) var(--icon-y, 0%);
+}
+[data-icon="product-home"], [data-icon="home"], [data-icon="academic"], [data-icon="landmark"] { --icon-x: 0.00000%; --icon-y: 0.00000%; }
+[data-icon="product-ask"], [data-icon="ask"], [data-icon="sparkles"], [data-icon="bolt"] { --icon-x: 14.28571%; --icon-y: 0.00000%; }
+[data-icon="product-explore"], [data-icon="compass"], [data-icon="map"], [data-icon="pin"] { --icon-x: 28.57143%; --icon-y: 0.00000%; }
+[data-icon="product-workspace"], [data-icon="layers"] { --icon-x: 42.85714%; --icon-y: 0.00000%; }
+[data-icon="product-methods"], [data-icon="cpu"], [data-icon="info"] { --icon-x: 0.00000%; --icon-y: 33.33333%; }
+[data-icon="product-account"], [data-icon="user"], [data-icon="shield"] { --icon-x: 14.28571%; --icon-y: 33.33333%; }
+[data-icon="product-language"], [data-icon="globe"] { --icon-x: 28.57143%; --icon-y: 33.33333%; }
+[data-icon="search"], [data-icon="search-x"] { --icon-x: 42.85714%; --icon-y: 33.33333%; }
+[data-icon="timeline"] { --icon-x: 0.00000%; --icon-y: 66.66667%; }
+[data-icon="scale"] { --icon-x: 14.28571%; --icon-y: 66.66667%; }
+[data-icon="product-citations"], [data-icon="feather"] { --icon-x: 28.57143%; --icon-y: 66.66667%; }
+[data-icon="book"], [data-icon="newspaper"] { --icon-x: 42.85714%; --icon-y: 66.66667%; }
+[data-icon="product-events"] { --icon-x: 0.00000%; --icon-y: 100.00000%; }
+[data-icon="bell"] { --icon-x: 14.28571%; --icon-y: 100.00000%; }
+[data-icon="corner"], [data-icon="external"], [data-icon="enter"], [data-icon="exit"] { --icon-x: 28.57143%; --icon-y: 100.00000%; }
+[data-icon="product-replay"] { --icon-x: 42.85714%; --icon-y: 100.00000%; }
+[data-icon="send"] { --icon-x: 57.14286%; --icon-y: 0.00000%; }
+[data-icon="download"] { --icon-x: 71.42857%; --icon-y: 0.00000%; }
+[data-icon="file-doc"], [data-icon="file-pdf"] { --icon-x: 85.71429%; --icon-y: 0.00000%; }
+[data-icon="star"] { --icon-x: 100.00000%; --icon-y: 0.00000%; }
+[data-icon="share"] { --icon-x: 57.14286%; --icon-y: 33.33333%; }
+[data-icon="filter"] { --icon-x: 71.42857%; --icon-y: 33.33333%; }
+[data-icon="copy"] { --icon-x: 85.71429%; --icon-y: 33.33333%; }
+[data-icon="key"] { --icon-x: 100.00000%; --icon-y: 33.33333%; }
+[data-icon="check"] { --icon-x: 57.14286%; --icon-y: 66.66667%; }
+[data-icon="alert"] { --icon-x: 71.42857%; --icon-y: 66.66667%; }
+[data-icon="close"], [data-icon="ban"] { --icon-x: 85.71429%; --icon-y: 66.66667%; }
+[data-icon="add"] { --icon-x: 100.00000%; --icon-y: 66.66667%; }
+[data-icon="chart"], [data-icon="trend"] { --icon-x: 57.14286%; --icon-y: 100.00000%; }
+[data-icon="network"], [data-icon="brain"] { --icon-x: 71.42857%; --icon-y: 100.00000%; }
+[data-icon="play"] { --icon-x: 85.71429%; --icon-y: 100.00000%; }
+[data-icon="arrow"] { --icon-x: 100.00000%; --icon-y: 100.00000%; }

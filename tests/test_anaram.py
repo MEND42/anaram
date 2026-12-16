@@ -4,7 +4,7 @@ import datetime as dt
 
 from anaram.config import load_outlets
 from anaram.finetune_prep import make_dialect_dpo_pair
-from anaram.graph import check_afghan_dari_dialect
+from anaram.graph import check_afghan_dari_dialect, detect_query_intent
 from anaram.normalize import (
     gregorian_to_shamsi,
     is_clean_dari,
@@ -68,9 +68,12 @@ def test_outlets_config_loads_all_seven_outlets():
 
 
 def test_dialect_critic_flags_iranian_persian_drift():
-    iranian_text = "دانشجویان این دانشگاه در ماه فروردین به خیابان آمدند."
+    # corpus-confirmed Iranian markers (see data/analysis/lexicon_evidence): calendar month, استان, بیمارستان
+    iranian_text = "دانشجویان این دانشگاه در ماه فروردین در استان کابل به بیمارستان رفتند."
     warnings = check_afghan_dari_dialect(iranian_text)
     assert len(warnings) >= 3
+    # words Afghan newspapers themselves use constantly are not flagged
+    assert not any("دانشگاه" in w or "دانشجو" in w for w in warnings)
 
     afghan_text = "محصلان این پوهنتون در ماه حمل به سرک آمدند."
     assert check_afghan_dari_dialect(afghan_text) == []
@@ -88,7 +91,15 @@ def test_make_dialect_dpo_pair():
         "خبر",
         "محصلان پوهنتون کابل در ولایت کابل در ماه حمل گردهمایی برگزار کردند.",
     )
-    assert n == 4
-    assert "پوهنتون" in chosen and "دانشگاه" in rejected
+    assert n == 2  # «ولایت» and «حمل»; «پوهنتون» is no longer taught as the only correct form
+    assert "پوهنتون" in chosen and "پوهنتون" in rejected
     assert "حمل" in chosen and "فروردین" in rejected
+
+
+def test_langgraph_intent_router():
+    assert detect_query_intent("What are the top 5 topics across all articles?") == "topics_analytics"
+    assert detect_query_intent("پنج موضوع برتر رسانه‌های افغانستان کدام‌ها هستند؟") == "topics_analytics"
+    assert detect_query_intent("کدام ولایت‌های افغانستان بیشتر گزارش شده‌اند؟") == "provinces_analytics"
+    assert detect_query_intent("Show trend chart for انفجار over time") == "keyword_trend"
+    assert detect_query_intent("وضعیت بانک مرکزی و بانکنوت‌های افغانی چگونه بوده است؟") == "hybrid_rag"
 

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "anaram"
 version = "0.1.0"
-description = "Archival Afghan Dari media mining (Wayback Machine), Dari text normalization, longitudinal NLP research, and fine-tuning data lakehouse."
+description = "Archival Afghan Persian media mining (Wayback Machine), Afghan Persian text normalization, longitudinal NLP research, and fine-tuning data lakehouse."
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
@@ -15,10 +15,21 @@ dependencies = [
     "pyarrow>=17.0.0",
     "pyyaml>=6.0.0",
     "numpy>=1.26.0",
-    "rank-bm25>=0.2.2",
+    "pandas>=2.0.0",
+    "scikit-learn>=1.4.0",
+    "scipy>=1.11.0",
+    "umap-learn>=0.5.6",
+    "hdbscan>=0.8.38",
+    "faiss-cpu>=1.8.0",
     "fastembed>=0.4.0",
     "langgraph>=0.2.0",
     "langchain-core>=0.3.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "python-docx>=1.1.0",
+    "arabic-reshaper>=3.0.0",
+    "python-bidi>=0.6.0",
+    "matplotlib>=3.8.0",
 ]
 
 [project.optional-dependencies]

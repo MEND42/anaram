@@ -1,0 +1,61 @@
+# آنارام (Anaram) — Hostinger KVM 2 (2 vCPU · 8 GB RAM) Production Stack
+# Total RAM footprint: ~2.6 GB (Anaram-4B Q4_K_M) + ~1.5 GB (Web + DuckDB + RAG) = ~4.1 GB / 8 GB
+
+services:
+  anaram-llm:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    container_name: anaram-llm
+    restart: unless-stopped
+    volumes:
+      - ./models:/models:ro
+    command:
+      - -m
+      - /models/anaram-4b-q4_k_m.gguf
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --threads
+      - "2"
+      - --ctx-size
+      - "4096"
+      - --parallel
+      - "1"
+      - --alias
+      - anaram-4b-afghan-persian
+    mem_limit: 4200m
+
+  anaram-web:
+    build: .
+    container_name: anaram-web
+    restart: unless-stopped
+    depends_on:
+      - anaram-llm
+    environment:
+      ANARAM_BASE_URL: "http://anaram-llm:8080/v1"
+      ANARAM_MODEL: "anaram-4b-afghan-persian"
+      ANARAM_API_KEY: "local-anaram"
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "127.0.0.1:8000:8000"
+    mem_limit: 2600m
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: anaram-caddy
+    restart: unless-stopped
+    depends_on:
+      - anaram-web
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    mem_limit: 256m
+
+volumes:
+  caddy_data:
+  caddy_config:

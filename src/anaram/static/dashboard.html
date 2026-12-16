@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>آنارام · داشبورد</title>
+<link rel="icon" href="/static/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap">
+<style>
+:root{--canvas:#faf4e9;--paper:#fffdf8;--ink:#2d3a47;--muted:#526170;--line:#ddd3c2;--line-strong:#a59c8b;--sage:#465837;--sage-soft:#e6ecd9;--rose:#85464e;--rose-soft:#fae9e9;--amber:#7a5600;--amber-soft:#fdf0cf}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.8 Vazirmatn,Tahoma,sans-serif}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.bar{max-width:1080px;margin:auto;padding:12px 20px;display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap}
+.bar img{width:34px;height:34px}.bar a{color:var(--sage)}.bar .brand{font-weight:700;font-size:18px;color:var(--ink);text-decoration:none}.bar #lang{margin-inline-start:auto}
+main{max-width:1080px;margin:auto;padding:28px 20px 80px}
+.top{display:flex;gap:14px 24px;align-items:end;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:26px;line-height:1.5;margin:0}h2{font-size:18px;margin:28px 0 10px}
+.lead{color:var(--muted);margin:2px 0 0;max-width:62ch}
+label{display:block;font-weight:500;margin:0 0 4px}
+select{min-width:230px;max-width:100%;min-height:46px;border:1px solid var(--line-strong);border-radius:8px;background:#fff;padding:8px 12px}
+.btn{display:inline-flex;align-items:center;min-height:44px;background:none;color:var(--sage);border:1px solid var(--line-strong);border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:500;text-decoration:none}.btn:hover{border-color:var(--sage)}
+.nums{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;margin:22px 0;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.nums div{background:var(--paper);padding:14px 16px}.nums b{display:block;font-size:27px;line-height:1.35;font-variant-numeric:tabular-nums}.nums span{color:var(--muted);font-size:14px}
+nav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:16px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer;color:var(--muted);white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--sage);font-weight:700}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.item{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 18px;min-width:0}
+.item p{margin:4px 0 0;white-space:pre-line;overflow-wrap:anywhere}.meta{color:var(--muted);font-size:14px}
+.q{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.tag{display:inline-block;border-radius:6px;padding:1px 9px;font-size:14px;font-weight:500;margin-inline-end:6px;background:#eee9dd}
+.tag.accurate{background:var(--sage-soft);color:var(--sage)}.tag.partly{background:var(--amber-soft);color:var(--amber)}.tag.wrong{background:var(--rose-soft);color:var(--rose)}
+details{margin-top:8px}summary{cursor:pointer;color:var(--sage);font-weight:500}
+details ol{margin:10px 0 0;padding-inline-start:1.5em;font-size:15px}details a{color:var(--sage)}
+.wrap{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:10px 16px;border-top:1px solid var(--line);vertical-align:top}thead th{border:0;color:var(--muted);font-weight:500;font-size:14px;white-space:nowrap}
+.meter{display:grid;grid-template-columns:minmax(110px,180px) 1fr 110px;gap:12px;align-items:center;padding:6px 0}.meter i{display:block;height:14px;border-radius:0 4px 4px 0;background:#2a9d6f;min-width:2px}[dir=rtl] .meter i{border-radius:4px 0 0 4px}.meter span:last-child{color:var(--muted);font-size:14px}
+.empty{color:var(--muted);padding:10px 0}.foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+@media(max-width:760px){.nums{grid-template-columns:repeat(2,1fr)}.top>div{flex:1 1 100%}select{width:100%}.meter{grid-template-columns:104px 1fr 84px}}
+</style>
+</head>
+<body>
+<header><div class="bar"><img src="/static/anaram-favicon-64.png" alt=""><a class="brand" href="/" data-t="brand"></a><a href="/" data-t="back"></a><a href="/people" data-t="invites"></a><button id="lang" type="button" class="btn"></button></div></header>
+<main>
+  <div class="top"><div><h1 data-t="title"></h1><p class="lead" data-t="lead"></p></div><div><label for="who" data-t="show"></label><select id="who"></select></div></div>
+  <div class="nums" id="nums"></div>
+  <nav role="tablist" id="tabs"></nav>
+  <section id="view" role="tabpanel"></section>
+  <div class="foot" id="files"></div>
+</main>
+<script>
+const T={
+fa:{brand:'آنارام',back:'صفحه اصلی',invites:'دعوت‌ها',other:'English',title:'داشبورد',lead:'همه پرسش‌ها، داوری‌ها و نظرها. این صفحه تنها برای مدیر باز می‌شود.',show:'نمایش',testers:'همه آزمایش‌کنندگان',all:'همه، با مدیران',mac:'این کمپیوتر',
+opened:'باز کرده‌اند',asked:'پرسش',judged:'داوری',right:'درست',bad:'ناقص یا غلط',comments:'نظر',tasks:'کار کوتاه',
+tabs:{q:'پرسش‌ها و پاسخ‌ها',c:'نظرها درباره سایت',h:'پرسش‌های دشوار',t:'کارهای کوتاه',u:'استفاده از سایت'},answer:'دیدن پاسخ',noanswer:'آنارام پاسخ نداد',unjudged:'بدون داوری',sec:n=>`${n} ثانیه`,compared:(a,b)=>`مقایسه با ${a}: ${b}`,liked:x=>`بیشتر پسندیده: ${x}`,expected:'پاسخ درست به گفته او',
+empty:'هنوز چیزی ثبت نشده است.',person:'شخص',consent:'اجازه ثبت استفاده',yes:'داده است',no:'نداده است',ask:'هنوز پاسخ نداده',visits:'بازدید',last:'آخرین بازدید',time:'زمان در سایت',device:'دستگاه',devices:{phone:'تلفن',tablet:'تبلت',computer:'کمپیوتر'},min:n=>`${n} دقیقه`,
+where:'زمان در هر بخش',acts:'کارهای اخیر',kinds:{search:'جست‌وجو',article:'باز کردن خبر',source:'رفتن به خبر منبع',download:'بارگیری'},keep:n=>`استفاده از سایت تنها برای کسانی ثبت می‌شود که اجازه داده‌اند و پس از ${n} روز پاک می‌شود.`,done:'انجام‌شده',task:'کار',agree:'همخوانی با هوش مصنوعی',
+files:{reviews:'بارگیری داوری‌ها',comments:'بارگیری نظرها',questions:'بارگیری پرسش‌های دشوار',labels:'بارگیری کارهای کوتاه',comparisons:'بارگیری مقایسه‌ها'},fail:'داشبورد باز نشد. صفحه را دوباره باز کنید.',
+parts:{home:'صفحه اصلی',studio:'پرسش',ask:'پرسش',tasks:'کارهای کوتاه',atlas:'نقشه ولایت‌ها',charts:'نمودارها',network:'شبکه نام‌ها',archive:'جست‌وجو در آرشیف',events:'رویدادها',nlp:'موضوعات و واژگان',prolab:'میز کار',workspace:'میز کار',model:'روش کار'}},
+en:{brand:'Anaram',back:'Main page',invites:'Invitations',other:'فارسی',title:'Dashboard',lead:'Every question, judgement and comment. Only admins can open this page.',show:'Show',testers:'All testers',all:'Everyone, with admins',mac:'This computer',
+opened:'opened Anaram',asked:'questions',judged:'judgements',right:'right',bad:'incomplete or wrong',comments:'comments',tasks:'short tasks',
+tabs:{q:'Questions and answers',c:'Comments on the site',h:'Hard questions',t:'Short tasks',u:'Site usage'},answer:'Show the answer',noanswer:'Anaram did not answer',unjudged:'Not judged',sec:n=>`${n} seconds`,compared:(a,b)=>`Compared with ${a}: ${b}`,liked:x=>`Liked most: ${x}`,expected:'Their correct answer',
+empty:'Nothing here yet.',person:'Person',consent:'Usage tracking',yes:'Agreed',no:'Declined',ask:'Has not answered',visits:'Visits',last:'Last visit',time:'Time on site',device:'Device',devices:{phone:'Phone',tablet:'Tablet',computer:'Computer'},min:n=>`${n} min`,
+where:'Time in each section',acts:'Recent actions',kinds:{search:'Searched for',article:'Opened an article',source:'Went to the source',download:'Downloaded'},keep:n=>`Usage is saved only for people who agreed, and is deleted after ${n} days.`,done:'Done',task:'Task',agree:'Agreement with the AI',
+files:{reviews:'Download judgements',comments:'Download comments',questions:'Download hard questions',labels:'Download short tasks',comparisons:'Download comparisons'},fail:'The dashboard did not load. Please reload the page.',
+parts:{home:'Home',studio:'Ask',ask:'Ask',tasks:'Short tasks',atlas:'Province map',charts:'Charts',network:'3D network',archive:'Archive search',events:'Events',nlp:'Topics and words',prolab:'Workspace',workspace:'Workspace',model:'Methods'}}};
+const EN={accurate:'Right',partly:'Incomplete',wrong:'Wrong',invented:'It made something up',missing:'It was reported, but not found',irrelevant_source:'Sources are unrelated',wrong_detail:'Wrong name, number or date',not_important:'Missed the more important news',language:'Language is not natural',unsafe:'It could endanger someone',other:'Something else',
+ support:'Does the article back the sentence?',relevant:'Does the article answer the question?',event_pair:'Are both articles about one event?',quote_speaker:'Did this person say it?'};
+const BETTER={anaram:'Anaram was better',other:'the other was better',same:'no difference',neither:'neither was good'},OTHER={plain:'an AI without the archive'};
+const $=i=>document.getElementById(i);
+const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const auto=(tag,txt,cls)=>{const e=el(tag,txt,cls);e.dir='auto';return e};
+let L=localStorage.getItem('anaram_lang')==='en'?'en':'fa',d=null,tab='q',who='testers';const t=()=>T[L];
+const num=n=>Number(n).toLocaleString(L==='fa'?'fa-AF':'en');
+const when=s=>new Date(s).toLocaleString(L==='fa'?'fa-AF-u-ca-persian':'en-GB',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+const word=(map,k)=>L==='fa'?(map[k]||k):(EN[k]||k);
+const person=id=>{const p=d.people.find(x=>x.id===id);return p?(p.this_computer?t().mac:p.name):'?'};
+const shown=id=>{const p=d.people.find(x=>x.id===id);return who==='all'||(who==='testers'?p&&p.role!=='admin':String(id)===who)};
+const mine=rows=>rows.filter(x=>shown(x.invite_id));
+const meta=(...x)=>el('div',x.filter(Boolean).join(' · '),'meta');
+const list=(rows,f)=>{if(!rows.length)return el('p',t().empty,'empty');const u=el('ul',null,'list');u.append(...rows.map(x=>{const li=el('li',null,'item');f(li,x);return li}));return u};
+const table=(head,rows)=>{const w=el('div',null,'wrap'),x=el('table'),h=el('thead'),r=el('tr'),b=el('tbody');r.append(...head.map(c=>{const e=el('th',c);e.scope='col';return e}));h.append(r);rows.forEach(c=>{const y=el('tr');y.append(...c.map(v=>el('td',v)));b.append(y)});x.append(h,b);w.append(x);return w};
+const VIEWS={
+q(){return[list(mine(d.answers),(li,a)=>{
+  li.append(meta(person(a.invite_id),when(a.created_at),t().sec(num((a.latency_ms/1000).toFixed(1)))),auto('div',a.question,'q'));
+  const tags=el('div');if(!a.reviews.length)tags.append(el('span',t().unjudged,'tag'));
+  a.reviews.forEach(r=>{tags.append(el('span',word(d.labels.verdicts,r.verdict),'tag '+r.verdict));if(r.error_type)tags.append(el('span',word(d.labels.errors,r.error_type),'tag'))});
+  if(a.abstained)tags.append(el('span',t().noanswer,'tag'));li.append(tags);
+  a.reviews.forEach(r=>{const x=[r.corrected_answer,r.note].filter(Boolean).join('\n');if(x)li.append(auto('p',x))});
+  a.comparisons.forEach(c=>li.append(el('p',t().compared(L==='fa'?d.labels.other[c.other_name]:(OTHER[c.other_name]||d.labels.other[c.other_name]),L==='fa'?d.labels.better[c.better]:BETTER[c.better]),'meta')));
+  const x=el('details');x.append(el('summary',t().answer),auto('p',a.answer));const o=el('ol');a.sources.forEach(s=>{const i=el('li'),k=auto('a',s.title||s.url);if(/^https?:/.test(s.url))k.href=s.url;k.target='_blank';k.rel='noopener noreferrer';i.append(k,' ',el('bdi',s.date));o.append(i)});if(a.sources.length)x.append(o);li.append(x);
+})]},
+c(){return[list(mine(d.comments),(li,c)=>{li.append(meta(person(c.invite_id),when(c.created_at)));if(c.liked)li.append(el('span',t().liked(t().parts[c.liked]||c.liked),'tag accurate'));if(c.improve)li.append(auto('p',c.improve))})]},
+h(){return[list(mine(d.hard),(li,c)=>{li.append(meta(person(c.invite_id),when(c.created_at)),auto('div',c.question,'q'));if(c.expected_answer)li.append(el('div',t().expected,'meta'),auto('p',c.expected_answer))})]},
+t(){const r=mine(d.tasks);if(!r.length)return[el('p',t().empty,'empty')];return[table([t().person,t().task,t().done],r.map(x=>[person(x.invite_id),word(d.labels.kinds,x.kind),num(x.n)]))]},
+u(){
+  const out=[el('p',t().keep(num(d.keep_days)),'lead')],ps=d.people.filter(p=>!p.revoked&&!p.this_computer&&p.role!=='admin'&&shown(p.id));
+  const secs=mine(d.sections),total=id=>secs.filter(s=>s.invite_id===id).reduce((a,s)=>a+s.seconds,0);
+  out.push(table([t().person,t().consent,t().last,t().visits,t().time,t().device],ps.map(p=>{const v=d.visits.find(x=>x.invite_id===p.id);return[p.name,p.agreed==null?t().ask:p.agreed?t().yes:t().no,p.last_seen?when(p.last_seen):'–',v?num(v.n):'–',v?t().min(num(Math.round(total(p.id)/60))):'–',v?v.devices.split(',').map(x=>t().devices[x]||x).join(L==='fa'?'، ':', '):'–']})));
+  const sum={};secs.forEach(s=>{const k=t().parts[s.detail]||s.detail;sum[k]=(sum[k]||0)+s.seconds});const top=Object.entries(sum).sort((a,b)=>b[1]-a[1]);
+  if(top.length){out.push(el('h2',t().where));const b=el('div',null,'item');top.forEach(([k,n])=>{const r=el('div',null,'meter'),c=el('div'),i=el('i');i.style.width=n/top[0][1]*100+'%';c.append(i);r.append(el('span',k),c,el('span',t().min(num((n/60).toFixed(n<600?1:0)))));b.append(r)});out.push(b)}
+  const acts=mine(d.actions);if(acts.length)out.push(el('h2',t().acts),list(acts.slice(0,100),(li,a)=>{li.append(meta(person(a.invite_id),when(a.at)),el('span',t().kinds[a.kind]||a.kind,'tag'),auto('span',a.detail))}));
+  return out}};
+function paint(){
+  document.documentElement.lang=L;document.documentElement.dir=L==='fa'?'rtl':'ltr';document.title=`${t().brand} · ${t().title}`;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t()[e.dataset.t]);$('lang').textContent=t().other;$('lang').lang=L==='fa'?'en':'fa';if(!d)return;
+  const o=(v,x)=>{const e=el('option',x);e.value=v;return e};$('who').replaceChildren(o('testers',t().testers),o('all',t().all),...d.people.map(p=>o(String(p.id),person(p.id))));$('who').value=who;
+  const A=mine(d.answers),R=A.flatMap(a=>a.reviews),ps=d.people.filter(p=>shown(p.id)&&!p.this_computer&&!p.revoked),sum=x=>x.reduce((a,b)=>a+b.n,0),counts={q:A.length,c:mine(d.comments).length,h:mine(d.hard).length,t:sum(mine(d.tasks))};
+  $('nums').replaceChildren(...[[ps.filter(p=>p.last_seen).length,t().opened,ps.length],[A.length,t().asked],[R.filter(r=>r.verdict==='accurate').length,t().right],[R.filter(r=>r.verdict!=='accurate').length,t().bad],[counts.c,t().comments],[counts.t,t().tasks]].map(([n,x,of])=>{const b=el('div');b.append(el('b',of!=null?(L==='fa'?`${num(n)} از ${num(of)}`:`${n} of ${of}`):num(n)),el('span',x));return b}));
+  $('tabs').replaceChildren(...Object.entries(t().tabs).map(([k,x])=>{const b=el('button',counts[k]!=null?`${x} (${num(counts[k])})`:x);b.type='button';b.role='tab';b.setAttribute('aria-selected',k===tab);b.onclick=()=>{tab=k;paint()};return b}));
+  $('view').replaceChildren(...VIEWS[tab]());
+  $('files').replaceChildren(...Object.entries(t().files).map(([k,x])=>{const a=el('a',x,'btn');a.href=`/api/export/${k}.jsonl`;a.download=`anaram_${k}.jsonl`;return a}));
+}
+$('who').onchange=e=>{who=e.target.value;paint()};
+$('lang').onclick=()=>{L=L==='fa'?'en':'fa';localStorage.setItem('anaram_lang',L);paint()};
+async function load(){const r=await fetch('/api/dashboard');if(!r.ok)throw 0;d=await r.json();paint()}
+paint();load().catch(()=>$('view').replaceChildren(el('p',t().fail)));
+setInterval(()=>{if(!document.hidden&&!document.querySelector('details[open]'))load().catch(()=>{})},60000);
+</script>
+</body>
+</html>

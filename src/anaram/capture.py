@@ -34,6 +34,7 @@ ERROR_TYPES = {
     "invented": "مطلبی را از خود ساخته است", "missing": "خبر آن در آرشیف هست، ولی پیدا نکرد", "irrelevant_source": "خبرهای منبع به پرسش ربط ندارند", "wrong_detail": "نام، عدد یا تاریخ غلط است",
     "not_important": "خبرهای مهم‌تر را نیاورده است", "language": "زبان آن روان یا به فارسی افغانستان نیست", "unsafe": "برای کسی خطر جانی یا امنیتی دارد", "other": "دلیل دیگر",
 }
+SITE_PARTS = ("ask", "tasks", "atlas", "charts", "network", "archive", "workspace")
 OTHER_AI = {"plain": "چت‌بات عادی (بدون آرشیف)", "chatgpt": "ChatGPT", "gemini": "Gemini", "claude": "Claude", "other": "ابزار دیگر"}
 BETTER = {"anaram": "آنارام", "other": "پاسخ دیگر", "same": "هر دو یکسان‌اند", "neither": "هیچ‌کدام خوب نبود"}
 KINDS = {
@@ -63,6 +64,7 @@ CREATE TABLE IF NOT EXISTS reviews(id INTEGER PRIMARY KEY, answer_id TEXT NOT NU
   right_article_ids TEXT, corrected_answer TEXT, note TEXT, UNIQUE(answer_id, invite_id));
 CREATE TABLE IF NOT EXISTS question_bank(id INTEGER PRIMARY KEY, invite_id INTEGER, created_at TEXT, question TEXT NOT NULL, expected_answer TEXT, source_article_ids TEXT, category TEXT, difficulty INTEGER);
 CREATE TABLE IF NOT EXISTS comparisons(id INTEGER PRIMARY KEY, answer_id TEXT NOT NULL, invite_id INTEGER NOT NULL, created_at TEXT, other_name TEXT NOT NULL, other_answer TEXT, better TEXT, note TEXT, UNIQUE(answer_id, invite_id, other_name));
+CREATE TABLE IF NOT EXISTS site_comments(id INTEGER PRIMARY KEY, invite_id INTEGER NOT NULL, created_at TEXT, liked TEXT, improve TEXT);
 CREATE TABLE IF NOT EXISTS label_tasks(id INTEGER PRIMARY KEY, kind TEXT NOT NULL, ref TEXT UNIQUE NOT NULL, payload TEXT NOT NULL, machine_label TEXT);
 CREATE TABLE IF NOT EXISTS labels(id INTEGER PRIMARY KEY, task_id INTEGER NOT NULL, invite_id INTEGER NOT NULL, created_at TEXT, label TEXT, confidence INTEGER, skipped INTEGER DEFAULT 0, UNIQUE(task_id, invite_id));
 """
@@ -376,6 +378,11 @@ class CompareIn(BaseModel):
     note: str = Field("", max_length=2000)
 
 
+class SiteCommentIn(BaseModel):
+    liked: Optional[str] = None
+    improve: str = Field("", max_length=3000)
+
+
 class LabelIn(BaseModel):
     label: Optional[str] = None
     confidence: int = Field(2, ge=1, le=3)
@@ -401,6 +408,10 @@ def capture_router(data_dir: Path, static_dir: Path) -> APIRouter:
         if u["role"] != "admin":
             raise HTTPException(status_code=403, detail="Admins only.")
         return u
+
+    from anaram.usage import usage_router  # it builds on this module
+
+    r.include_router(usage_router(data_dir, static_dir, me, admin))
 
     @r.get("/invite/{token}", include_in_schema=False)
     def accept_invite(token: str, request: Request) -> Response:
@@ -428,7 +439,7 @@ def capture_router(data_dir: Path, static_dir: Path) -> APIRouter:
     @r.get("/people", include_in_schema=False)
     def people_page(request: Request) -> Response:
         admin(request)
-        return FileResponse(static_dir / "people.html", media_type="text/html; charset=utf-8")
+        return FileResponse(static_dir / "people.html", media_type="text/html; charset=utf-8", headers={"Cache-Control": "no-store"})
 
     @r.get("/api/people")
     def api_people(request: Request) -> Dict[str, Any]:
@@ -547,6 +558,16 @@ def capture_router(data_dir: Path, static_dir: Path) -> APIRouter:
                         (u["id"], _now(), x.question.strip(), x.expected_answer, json.dumps(x.source_article_ids[:10]), x.category, x.difficulty))
         return {"saved": True}
 
+    @r.post("/api/site-comment")
+    def api_site_comment(x: SiteCommentIn, request: Request) -> Dict[str, Any]:
+        """Which section a tester liked most and what should get better ("Support us" on the home page)."""
+        u = me(request)
+        if x.liked is not None and x.liked not in SITE_PARTS or not (x.liked or x.improve.strip()):
+            raise HTTPException(status_code=422, detail="یک بخش را انتخاب کنید یا چند واژه بنویسید.")
+        with db(data_dir) as con:
+            con.execute("INSERT INTO site_comments(invite_id, created_at, liked, improve) VALUES (?,?,?,?)", (u["id"], _now(), x.liked, x.improve.strip()))
+        return {"saved": True}
+
     @r.get("/api/label-tasks")
     def api_tasks(request: Request, kind: str = Query(...), limit: int = Query(5, ge=1, le=20)) -> Dict[str, Any]:
         u = me(request)
@@ -587,7 +608,8 @@ def capture_router(data_dir: Path, static_dir: Path) -> APIRouter:
             recent = [dict(x) for x in con.execute("SELECT r.created_at, i.name, a.question, r.verdict, r.error_type, r.note, r.corrected_answer FROM reviews r JOIN answers a ON a.id=r.answer_id"
                                                    " JOIN invites i ON i.id=r.invite_id ORDER BY r.created_at DESC LIMIT 30")]
             asked = con.execute("SELECT COUNT(*) FROM answers").fetchone()[0]
-        return {"people": list_invites(data_dir), "asked": asked, "verdicts": verdicts, "verdict_labels": VERDICTS, "error_labels": ERROR_TYPES, "comparisons": better, "recent": recent, "agreement": agreement(data_dir)}
+            comments = [dict(x) for x in con.execute("SELECT c.created_at, i.name, c.liked, c.improve FROM site_comments c JOIN invites i ON i.id=c.invite_id ORDER BY c.id DESC LIMIT 30")]
+        return {"people": list_invites(data_dir), "asked": asked, "verdicts": verdicts, "verdict_labels": VERDICTS, "error_labels": ERROR_TYPES, "comparisons": better, "recent": recent, "comments": comments, "agreement": agreement(data_dir)}
 
     @r.get("/api/export/{what}.jsonl")
     def api_export(what: str, request: Request) -> Response:
@@ -597,6 +619,7 @@ def capture_router(data_dir: Path, static_dir: Path) -> APIRouter:
                        " FROM reviews r JOIN answers a ON a.id=r.answer_id JOIN invites i ON i.id=r.invite_id ORDER BY r.id",
             "comparisons": "SELECT c.*, i.name reviewer, a.question, a.answer, a.model_version FROM comparisons c JOIN answers a ON a.id=c.answer_id JOIN invites i ON i.id=c.invite_id ORDER BY c.id",
             "questions": "SELECT q.*, i.name author FROM question_bank q JOIN invites i ON i.id=q.invite_id ORDER BY q.id",
+            "comments": "SELECT c.*, i.name author FROM site_comments c JOIN invites i ON i.id=c.invite_id ORDER BY c.id",
             "labels": "SELECT l.*, t.kind, t.ref, t.machine_label, i.name labeler FROM labels l JOIN label_tasks t ON t.id=l.task_id JOIN invites i ON i.id=l.invite_id ORDER BY l.id",
         }.get(what)
         if sql is None:

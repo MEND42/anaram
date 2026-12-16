@@ -25,7 +25,7 @@ from anaram.normalize import (
 
 logger = logging.getLogger(__name__)
 
-USER_AGENT = "AnaramArchiveBot/0.1 (+https://github.com/anaram-af; Afghan Dari NLP & RAG)"
+USER_AGENT = "AnaramArchiveBot/0.1 (+https://github.com/anaram-af; Afghan Persian NLP & RAG)"
 
 ARTICLE_SCHEMA = pa.schema(
     [
@@ -92,7 +92,7 @@ def _extract_article_record(
     wayback_url: str,
     min_words: int = 40,
 ) -> Optional[Dict[str, Any]]:
-    """Parse HTML into a normalized Afghan Dari article record."""
+    """Parse HTML into a normalized Afghan Persian article record."""
     doc = trafilatura.bare_extraction(
         html,
         url=original_url,
@@ -159,9 +159,12 @@ def extract_from_manifest(
     max_articles: int = 50,
     min_words: int = 40,
     delay_seconds: float = 0.8,
+    afghan_only: bool = True,
     data_dir: Path = DEFAULT_DATA_DIR,
 ) -> Optional[Path]:
-    """Fetch and extract clean Dari articles for a single CDX manifest Parquet file."""
+    """Fetch and extract clean Afghan Persian articles for a single CDX manifest Parquet file."""
+    from anaram.wp_miner import is_afghan_domestic_article
+
     manifest = pq.ParquetFile(manifest_path).read().to_pylist()
     if not manifest:
         return None
@@ -211,6 +214,8 @@ def extract_from_manifest(
                     min_words=min_words,
                 )
                 if rec and rec["content_hash"] not in seen_hashes:
+                    if afghan_only and not is_afghan_domestic_article(rec["title_norm"], rec["body_norm"]):
+                        continue
                     seen_urls.add(url)
                     seen_hashes.add(rec["content_hash"])
                     new_rows.append(rec)
@@ -236,5 +241,5 @@ def extract_from_manifest(
 
     table = pa.Table.from_pylist(combined, schema=ARTICLE_SCHEMA)
     pq.write_table(table, out_path, compression="zstd")
-    logger.info("Saved %d clean Dari articles to %s", len(combined), out_path)
+    logger.info("Saved %d clean Afghan Persian articles to %s", len(combined), out_path)
     return out_path

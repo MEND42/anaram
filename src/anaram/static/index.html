@@ -683,29 +683,6 @@
       margin: 14px 0 18px;
     }
 
-    .support-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-      margin-top: 16px;
-    }
-
-    .tier-card {
-      background: var(--paper-pure);
-      border: 1px solid var(--hairline);
-      border-radius: 18px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .tier-card.featured {
-      border: 2px solid var(--rosewood);
-      background: linear-gradient(180deg, #FFFFFF, var(--blush-soft));
-    }
-
     .dpo-pair {
       background: var(--paper-pure);
       border: 1px solid var(--hairline);
@@ -1075,6 +1052,8 @@
   <link rel="stylesheet" href="/static/anaram-editorial.css" />
   <link rel="stylesheet" href="/static/anaram-generated-icons.css" />
   <link rel="stylesheet" href="/static/tester.css" />
+  <link rel="stylesheet" href="/static/explore-plus.css" />
+  <link rel="stylesheet" href="/static/home.css" />
 </head>
 <body>
   <div id="anaram-toast" class="anaram-toast" role="status" aria-live="polite"></div>
@@ -1109,7 +1088,7 @@
             <span data-i18n="landing_title">Ask the archive.</span>
             <em data-i18n="landing_title_em">Follow the evidence.</em>
           </h1>
-          <p class="landing-lede" data-i18n="landing_lede">Research Afghan Persian journalism with AI. Ask in Afghan Persian or English, see how coverage changed, and check the original reporting behind the answer.</p>
+          <p class="landing-lede" data-i18n="landing_lede">More than 110,000 Afghan Persian news stories, from 2014 to today. Ask a question in Persian or English, then check the answer against the original report.</p>
           <form id="landing-question-form" class="landing-question">
             <label for="landing-question-input" data-i18n="hero_question_label">Start with a research question</label>
             <div class="landing-question-control">
@@ -1119,7 +1098,7 @@
           </form>
           <div class="hero-links">
             <button type="button" class="preview-try" onclick="switchWorkspace('atlas')"><span class="ico ico-sm" data-icon="product-explore" aria-hidden="true"></span><span data-i18n="open_map">Explore the atlas</span></button>
-            <a href="#research-workflow" data-i18n="landing_how">See how it works</a>
+            <button type="button" onclick="switchWorkspace('model')" data-i18n="landing_how">See how it works</button>
           </div>
         </div>
       </div>
@@ -1148,117 +1127,130 @@
             <div id="annual-bars" dir="ltr"></div>
           </figure>
         </div>
-        <p class="archive-scope"><span class="ico product-icon" data-icon="product-citations" aria-hidden="true"></span><span data-i18n="archive_scope">A collected sample, mainly from Etilaatroz and Hasht-e Subh. The filter for international news has yet to be independently validated.</span></p>
+        <p class="archive-scope"><span class="ico product-icon" data-icon="product-citations" aria-hidden="true"></span><span data-i18n="archive_scope">Most of these stories come from Etilaatroz and Hasht-e Subh.</span></p>
       </section>
 
-      <section class="landing-workflow" id="research-workflow" aria-labelledby="workflow-title">
+      <section class="home-tasks" id="short-tasks" aria-labelledby="short-tasks-title">
         <div class="section-heading">
-          <h2 id="workflow-title" data-i18n="workflow_title">From a lead to a citable source</h2>
-          <p data-i18n="workflow_intro">Start with a question or search the reporting yourself. Either way, Anaram shows which articles the evidence comes from.</p>
+          <h2 id="short-tasks-title" data-i18n="tasks_title">Short tasks, big help</h2>
+          <p data-i18n="tasks_intro">Read a short passage and choose an answer. It takes less than a minute, and it shows us what Anaram should do better. The tasks are in Persian.</p>
         </div>
-        <div class="workflow-content">
-          <ol class="workflow-steps">
-            <li>
-              <span class="ico product-icon" data-icon="product-ask" aria-hidden="true"></span>
-              <h3 data-i18n="workflow_ask">Ask a question</h3>
-              <p data-i18n="workflow_ask_copy">Enter a question, choose an answer format, and narrow the scope by province or outlet.</p>
-            </li>
-            <li>
-              <span class="ico product-icon" data-icon="product-workspace" aria-hidden="true"></span>
-              <h3 data-i18n="workflow_compare">Inspect the evidence</h3>
-              <p data-i18n="workflow_compare_copy">Review the charts and check how the share of archived coverage changes across outlets or years.</p>
-            </li>
-            <li>
-              <span class="ico product-icon" data-icon="product-citations" aria-hidden="true"></span>
-              <h3 data-i18n="workflow_cite">Check the original</h3>
-              <p data-i18n="workflow_cite_copy">Open the cited reporting and copy an APA or BibTeX citation from the archive reader.</p>
-            </li>
-          </ol>
-          <div class="evidence-console">
-            <div class="console-mast">
-              <span class="ico product-icon" data-icon="product-methods" aria-hidden="true"></span>
-              <span class="wordmark console-brand" data-i18n="brand_name">Anaram</span>
-              <span class="console-label" data-i18n="preview_label">WORKFLOW PREVIEW</span>
-            </div>
-            <div class="console-question">
-              <span class="ico product-icon" data-icon="product-ask" aria-hidden="true"></span>
-              <p data-i18n="preview_question">How did coverage of girls’ education change after 2021?</p>
-            </div>
-            <div class="console-pipeline">
-              <div><span class="ico product-icon" data-icon="product-explore" aria-hidden="true"></span><span data-i18n="pipeline_search">Retrieve articles</span></div>
-              <div><span class="ico product-icon" data-icon="product-workspace" aria-hidden="true"></span><span data-i18n="pipeline_compare">Compare coverage</span></div>
-              <div><span class="ico product-icon" data-icon="product-citations" aria-hidden="true"></span><span data-i18n="pipeline_cite">Cite the sources</span></div>
-            </div>
-            <button id="preview-try-btn" type="button" class="preview-try"><span data-i18n="preview_try">Try this question</span><span class="ico ico-arrow" data-icon="arrow" aria-hidden="true"></span></button>
-          </div>
+        <div class="task-cards">
+          <a class="task-card" href="/review?kind=support">
+            <span class="ico product-icon" data-icon="product-citations" aria-hidden="true"></span>
+            <strong data-i18n="task_support">Does the article back this sentence?</strong>
+            <span data-i18n="task_support_copy">Compare a sentence from Anaram with the article it came from.</span>
+            <span class="task-go"><span data-i18n="tasks_start">Start</span><span class="ico ico-arrow" data-icon="arrow" aria-hidden="true"></span></span>
+          </a>
+          <a class="task-card" href="/review?kind=relevant">
+            <span class="ico product-icon" data-icon="product-ask" aria-hidden="true"></span>
+            <strong data-i18n="task_relevant">Does this article answer the question?</strong>
+            <span data-i18n="task_relevant_copy">Read a question and an article Anaram found for it.</span>
+            <span class="task-go"><span data-i18n="tasks_start">Start</span><span class="ico ico-arrow" data-icon="arrow" aria-hidden="true"></span></span>
+          </a>
+          <a class="task-card" href="/review?kind=event_pair">
+            <span class="ico product-icon" data-icon="product-events" aria-hidden="true"></span>
+            <strong data-i18n="task_event_pair">Are these two articles about the same event?</strong>
+            <span data-i18n="task_event_pair_copy">Compare the place, date and details.</span>
+            <span class="task-go"><span data-i18n="tasks_start">Start</span><span class="ico ico-arrow" data-icon="arrow" aria-hidden="true"></span></span>
+          </a>
+          <a class="task-card" href="/review?kind=quote_speaker">
+            <span class="ico product-icon" data-icon="product-account" aria-hidden="true"></span>
+            <strong data-i18n="task_quote_speaker">Did this person really say it?</strong>
+            <span data-i18n="task_quote_speaker_copy">Read a quote in the article and check who said it.</span>
+            <span class="task-go"><span data-i18n="tasks_start">Start</span><span class="ico ico-arrow" data-icon="arrow" aria-hidden="true"></span></span>
+          </a>
         </div>
+        <p class="tasks-foot"><span data-i18n="tasks_hard">Know a question Anaram might get wrong?</span> <a href="/review?write=1" data-i18n="tasks_hard_link">Write a hard question</a><span id="tasks-done"></span></p>
       </section>
 
       <section class="landing-paths" aria-labelledby="landing-path-title">
         <div class="section-heading">
           <h2 id="landing-path-title" data-i18n="path_title">A research desk for Afghan media</h2>
-          <p data-i18n="path_intro">Choose a tool based on what you want to find.</p>
+          <p data-i18n="path_intro">Start with a place, a name or a headline. Each tool shows you the same news from a different side.</p>
         </div>
-        <div class="landing-cards">
-          <button type="button" class="landing-card path-atlas" onclick="openExploreSub('atlas')">
-            <span class="path-icon"><span class="ico product-icon" data-icon="product-explore" aria-hidden="true"></span></span>
-            <span class="path-title" data-i18n="landing_atlas">Explore the atlas</span>
-            <span class="path-copy" data-i18n="path_atlas_copy">Pick a province and see its coverage over time, major themes, and archived reporting.</span>
-            <span class="ico ico-arrow path-arrow" data-icon="arrow" aria-hidden="true"></span>
+        <div class="tour" id="tour">
+          <button type="button" class="tour-card tour-atlas" onclick="openExploreSub('atlas')">
+            <svg viewBox="0 0 162 100" aria-hidden="true"><path class="land" d="M14 62 34 34l26-8 22-14 30 6 26-6 10 14-22 12-8 22-26 10-16 20-30 2-20-14z"/><circle class="pin" cx="52" cy="46" r="4"/><circle class="pin" cx="84" cy="34" r="4"/><circle class="pin" cx="112" cy="28" r="4"/><circle class="pin" cx="74" cy="64" r="4"/></svg>
+            <span class="tour-text"><strong data-i18n="landing_atlas">Province map</strong><span data-i18n="path_atlas_copy">See what has been written about each of the 34 provinces, year by year.</span></span>
           </button>
-          <button type="button" class="landing-card path-archive" onclick="openExploreSub('archive')">
-            <span class="path-icon"><span class="ico product-icon" data-icon="product-home" aria-hidden="true"></span></span>
-            <span class="path-title" data-i18n="path_search">Search the archive</span>
-            <span class="path-copy" data-i18n="path_search_copy">Filter reporting by keyword, date, place, or outlet. Open a result to read and cite it.</span>
-            <span class="ico ico-arrow path-arrow" data-icon="arrow" aria-hidden="true"></span>
+          <button type="button" class="tour-card tour-charts" onclick="openExploreSub('charts')">
+            <svg viewBox="0 0 162 100" aria-hidden="true"><path class="axis" d="M12 88H150"/><rect class="barx" x="20" y="54" width="14" height="34"/><rect class="barx" x="42" y="40" width="14" height="48"/><rect class="barx" x="64" y="60" width="14" height="28"/><rect class="barx" x="86" y="28" width="14" height="60"/><rect class="barx" x="108" y="18" width="14" height="70"/><rect class="barx" x="130" y="36" width="14" height="52"/></svg>
+            <span class="tour-text"><strong data-i18n="path_charts">The news in charts</strong><span data-i18n="path_charts_copy">Watch names and topics rise and fall from 2014 to today.</span></span>
           </button>
-          <button type="button" class="landing-card path-events" onclick="openExploreSub('events')">
-            <span class="path-icon"><span class="ico product-icon" data-icon="product-events" aria-hidden="true"></span></span>
-            <span class="path-title" data-i18n="path_events">Compare event coverage</span>
-            <span class="path-copy" data-i18n="path_events_copy">With Pro, compare how different newsrooms reported the same story.</span>
-            <span class="ico ico-arrow path-arrow" data-icon="arrow" aria-hidden="true"></span>
+          <button type="button" class="tour-card tour-network" onclick="openExploreSub('network')">
+            <svg viewBox="0 0 162 100" aria-hidden="true"><g class="spin"><path class="tie" d="M80 50 40 26M80 50l44-22M80 50 34 72M80 50l38 28M80 50V12M40 26 80 12M124 28l-6 50"/><circle class="n1" cx="80" cy="50" r="10"/><circle class="n2" cx="40" cy="26" r="6"/><circle class="n3" cx="124" cy="28" r="7"/><circle class="n2" cx="34" cy="72" r="5"/><circle class="n3" cx="118" cy="78" r="6"/><circle class="n1" cx="80" cy="12" r="4"/></g></svg>
+            <span class="tour-text"><strong data-i18n="path_network">Who appears with whom</strong><span data-i18n="path_network_copy">Turn a 3D network of the people, groups, countries and provinces in the news.</span></span>
           </button>
-          <button type="button" class="landing-card path-pro" onclick="switchWorkspace('prolab')">
-            <span class="path-icon"><span class="ico product-icon" data-icon="product-workspace" aria-hidden="true"></span></span>
-            <span class="path-title" data-i18n="path_workspace">Open the Pro workspace</span>
-            <span class="path-copy" data-i18n="path_workspace_copy">Build keyword dictionaries, compare coverage, and track spikes in reporting.</span>
-            <span class="ico ico-arrow path-arrow" data-icon="arrow" aria-hidden="true"></span>
+          <button type="button" class="tour-card tour-archive" onclick="openExploreSub('archive')">
+            <svg viewBox="0 0 162 100" aria-hidden="true"><rect class="page" x="20" y="8" width="104" height="84" rx="6"/><path class="line" d="M32 26H112M32 42H112M32 58H112M32 74H88"/><path class="mark" d="M32 42H112"/><g class="lens"><circle cx="66" cy="44" r="17"/><path d="m79 57 14 14"/></g></svg>
+            <span class="tour-text"><strong data-i18n="path_search">Search the archive</strong><span data-i18n="path_search_copy">Find a story by word, date, province or outlet, then open its source.</span></span>
+          </button>
+          <button type="button" class="tour-card tour-events" onclick="openExploreSub('events')">
+            <svg viewBox="0 0 162 100" aria-hidden="true"><g class="left"><rect class="page" x="12" y="14" width="62" height="72" rx="6"/><path class="line" d="M22 30H64M22 44H64M22 58H48"/></g><g class="right"><rect class="page" x="88" y="14" width="62" height="72" rx="6"/><path class="line" d="M98 30h42M98 44h42M98 58h26"/></g><circle class="pin" cx="81" cy="50" r="5"/></svg>
+            <span class="tour-text"><strong data-i18n="path_events">One event, several newsrooms</strong><span data-i18n="path_events_copy">Put the headlines about one event side by side.</span></span>
+          </button>
+          <button type="button" class="tour-card tour-workspace" onclick="switchWorkspace('prolab')">
+            <svg viewBox="0 0 162 100" aria-hidden="true"><path class="axis" d="M12 88H150"/><path class="trend" d="M12 76 36 70 58 74 80 62l20 4 18-46 14 34 18-6"/><circle class="pin" cx="118" cy="20" r="5"/></svg>
+            <span class="tour-text"><strong data-i18n="path_workspace">Your own workspace</strong><span data-i18n="path_workspace_copy">Follow your own keywords and compare two periods or two outlets.</span></span>
           </button>
         </div>
       </section>
 
-      <section class="landing-method" aria-labelledby="landing-method-title">
-        <div class="method-copy">
-          <span class="ico product-icon" data-icon="product-methods" aria-hidden="true"></span>
-          <h2 id="landing-method-title" data-i18n="methods_title">Inside the Anaram model</h2>
-          <p data-i18n="landing_method_note">Anaram routes questions to research tools and writes from retrieved reporting. DuckDB calculates the counts and shares shown in charts. See how the model is evaluated and where the archive has limits.</p>
-          <button type="button" class="btn landing-secondary" onclick="switchWorkspace('model')"><span class="ico" data-icon="product-methods" aria-hidden="true"></span><span data-i18n="landing_method">Read the methodology</span></button>
+      <section class="home-support" id="support-us" aria-labelledby="support-title">
+        <div class="section-heading">
+          <h2 id="support-title" data-i18n="support_title">Support us</h2>
+          <p data-i18n="support_intro">Anaram gets better with the people who use it. Here are three ways to help.</p>
         </div>
-        <dl class="method-stack">
-          <div><dt data-i18n="methods_route">Question routing</dt><dd data-i18n="methods_route_copy">Anaram selects the appropriate research tool.</dd></div>
-          <div><dt data-i18n="methods_count">Counts and trends</dt><dd data-i18n="methods_count_copy">DuckDB computes article counts and shares.</dd></div>
-          <div><dt data-i18n="methods_answer">Answer and citations</dt><dd data-i18n="methods_answer_copy">The answer draws on archived reporting.</dd></div>
-        </dl>
+        <ol class="support-ways">
+          <li>
+            <div><h3 data-i18n="support_ask_h">Ask questions and tell us what you think</h3><p data-i18n="support_ask_p">We would be grateful if you ask Anaram questions and say whether each answer was right. Please also tell us which section you liked most and which one needs more work.</p></div>
+            <div class="support-do">
+              <button type="button" class="btn btn-primary" onclick="switchWorkspace('studio')"><span data-i18n="support_ask_btn">Ask a question</span></button>
+              <button type="button" class="btn btn-ghost" id="comment-toggle" aria-expanded="false" aria-controls="comment-box"><span data-i18n="support_comment_btn">Write a comment</span></button>
+            </div>
+            <div id="comment-box" class="comment-box" hidden></div>
+          </li>
+          <li>
+            <div><h3 data-i18n="support_tasks_h">Do a few short tasks</h3><p data-i18n="support_tasks_p">Reviewing Anaram’s work and asking it questions is a real way to support us. It makes the model smarter and more accurate. All we ask for is some of your time.</p></div>
+            <div class="support-do"><a class="btn btn-primary" href="/review"><span data-i18n="support_tasks_btn">Go to the short tasks</span></a></div>
+          </li>
+          <li>
+            <div><h3 data-i18n="support_fund_h">Help keep Anaram online and free</h3><p data-i18n="support_fund_p">If you really like the project and want it to stay online and free, we need help with the costs. Collecting more articles to make the archive comprehensive, training and fine-tuning the model and, most of all, hosting need a budget we cannot afford for now. If you can support us, or help us find support, please write to us.</p></div>
+            <div class="support-do">
+              <a class="btn btn-primary" href="mailto:info@gandomai.com"><span id="support-email" dir="ltr">info@gandomai.com</span></a>
+              <button type="button" class="btn btn-ghost" onclick="copyText('support-email'); showAnaramToast(tr('support_copied'))"><span data-i18n="support_copy">Copy address</span></button>
+            </div>
+          </li>
+        </ol>
       </section>
-      <footer class="landing-footer">
-        <span class="wordmark footer-brand" data-i18n="brand_name">Anaram</span>
-        <button type="button" class="btn landing-primary" onclick="switchWorkspace('studio')"><span class="ico" data-icon="product-ask" aria-hidden="true"></span><span data-i18n="landing_ask">Ask the archive</span></button>
-      </footer>
+
+      <section class="home-about" id="about-us" aria-labelledby="about-title">
+        <img src="/static/gandom-ai.webp" width="760" height="760" alt="Gandom AI" loading="lazy" />
+        <div>
+          <h2 id="about-title" data-i18n="about_title">About us</h2>
+          <p class="about-lead" data-i18n="about_lead">Anaram is made by Gandom AI. We work in digitalization, artificial intelligence and communication.</p>
+          <p data-i18n="about_p">With Anaram, we want Afghan Persian journalism to stay easy to find, easy to question and easy to check. Do you have an idea, or would you like to work with us? Please write to us.</p>
+          <p class="about-links"><a href="mailto:info@gandomai.com" dir="ltr">info@gandomai.com</a><button type="button" id="privacy-open" data-i18n="privacy_link">Your data and privacy</button></p>
+        </div>
+      </section>
     </section>
 
     <!-- Explore Sub-Navigation Bar (visible only inside Explore) -->
     <nav id="explore-subnav" class="explore-subnav" aria-label="Explore" data-i18n-aria-label="nav_explore_aria" style="display:none;">
-      <button class="subtab-btn active" data-exp="atlas" onclick="openExploreSub('atlas')"><span data-i18n="atlas_tab">34-Province Atlas</span></button>
-      <button class="subtab-btn" data-exp="archive" onclick="openExploreSub('archive')"><span data-i18n="archive_tab">Search &amp; Outlet Framing</span></button>
-      <button class="subtab-btn" data-exp="events" onclick="openExploreSub('events')"><span data-i18n="events_tab">Cross-Outlet Events</span></button>
-      <button class="subtab-btn" data-exp="nlp" onclick="openExploreSub('nlp')"><span data-i18n="nlp_tab">Topics, Entities &amp; Lexicon</span></button>
+      <button class="subtab-btn active" data-exp="atlas" onclick="openExploreSub('atlas')"><span data-i18n="atlas_tab">Province map</span></button>
+      <button class="subtab-btn" data-exp="charts" onclick="openExploreSub('charts')"><span data-i18n="charts_tab">Charts</span></button>
+      <button class="subtab-btn" data-exp="network" onclick="openExploreSub('network')"><span data-i18n="network_tab">3D network</span></button>
+      <button class="subtab-btn" data-exp="archive" onclick="openExploreSub('archive')"><span data-i18n="archive_tab">Search and compare</span></button>
+      <button class="subtab-btn" data-exp="events" onclick="openExploreSub('events')"><span data-i18n="events_tab">One event, many outlets</span></button>
+      <button class="subtab-btn" data-exp="nlp" onclick="openExploreSub('nlp')"><span data-i18n="nlp_tab">Topics, names and words</span></button>
     </nav>
 
     <!-- ==================== WORKSPACE 1: 34-PROVINCE INTERACTIVE ATLAS ==================== -->
     <section id="ws-atlas" class="workspace">
       <header class="workspace-intro">
-        <h1 data-i18n="map_heading">34-province media atlas</h1>
-        <p id="map-subtitle" data-i18n="map_sub">Select a province to see its coverage over time, leading outlets and original articles.</p>
+        <h1 data-i18n="map_heading">Afghanistan’s 34 provinces in the news</h1>
+        <p id="map-subtitle" data-i18n="map_sub">Choose a province to see how its coverage has changed and read the stories behind it.</p>
       </header>
       <div class="atlas-grid">
         <!-- Map first. Reports open below after an explicit selection. -->
@@ -1278,7 +1270,7 @@
               <input id="map-keyword" aria-label="Atlas keyword" data-i18n-aria-label="map_keyword_aria" class="input" style="width:180px;" type="text" data-i18n-placeholder="map_keyword_placeholder" placeholder="Filter word (e.g. دانشگاه)..." />
               <button id="map-apply-btn" class="btn btn-primary"><span class="ico ico-sm" data-icon="filter" aria-hidden="true"></span><span data-i18n="apply">Apply</span></button>
             </div>
-            <p class="inline-help"><span class="ico ico-sm" data-icon="info" aria-hidden="true"></span><span data-i18n="guide_atlas">Change the period or topic, or enter a keyword and select Apply.</span></p>
+            <p class="inline-help"><span class="ico ico-sm" data-icon="info" aria-hidden="true"></span><span data-i18n="guide_atlas">Change the period or topic, or type a word and select Apply.</span></p>
           </div>
           <div class="topic-chips" id="map-topic-chips"></div>
           </div>
@@ -1335,7 +1327,7 @@
             </div>
             <canvas id="chart-dossier-timeline" height="125"></canvas>
             <div class="chart-footnote">
-              <span data-i18n="archive_scope">A collected sample, mainly from Etilaatroz and Hasht-e Subh. The filter for international news has yet to be independently validated.</span>
+              <span data-i18n="archive_scope">Most of these stories come from Etilaatroz and Hasht-e Subh.</span>
               <button class="btn btn-ghost" style="padding:2px 8px; font-size:11px;" onclick="toggleMethodBox('pop-dos-timeline')"><span class="ico ico-sm" data-icon="info" aria-hidden="true"></span><span data-i18n="btn_how_computed">How was this computed?</span></button>
             </div>
             <div id="pop-dos-timeline" class="method-popover" data-i18n="pop_dos_timeline">Normalized to % share of archived articles in each year: 100 × (province articles in year Y) / (total archived articles in year Y). WordPress outlets were capped at 850 articles/year and Wayback outlets per manifest.</div>
@@ -1365,11 +1357,11 @@
     <section id="ws-archive" class="workspace">
       <header class="workspace-intro">
         <h1 data-i18n="archive_heading">Search the archive</h1>
-        <p data-i18n="archive_sub">Search archived Afghan Persian reporting by outlet, province, topic, entity, framing, or tone.</p>
+        <p data-i18n="archive_sub">More than 110,000 stories. Search by word, outlet, province, topic or name.</p>
       </header>
       <div class="surface archive-search-panel">
 
-<p class="section-guide"><span class="ico ico-sm" data-icon="info" aria-hidden="true"></span><span data-i18n="guide_archive">Enter a keyword or set the filters, then select Search Archive. Open a result to read the excerpt, follow the source link, or copy a citation.</span></p>
+<p class="section-guide"><span class="ico ico-sm" data-icon="info" aria-hidden="true"></span><span data-i18n="guide_archive">Type a word or set the filters, then select Search Archive. Open a story to read it, follow its source or copy a citation.</span></p>
         <div class="control-shelf archive-controls">
         <div class="toolbar">
           <input id="arc-q" aria-label="Archive keyword" data-i18n-aria-label="arc_q_aria" class="input" style="flex:1 1 260px;" type="text" data-i18n-placeholder="arc_q_placeholder" placeholder="Optional keyword (or filter by province, outlet, topic, entity, framing, tone)..." value="دانشگاه" />
@@ -1417,7 +1409,7 @@
           <button id="arc-save-query-btn" class="btn btn-ghost"><span class="ico ico-sm" data-icon="star" aria-hidden="true"></span><span data-i18n="btn_save_query">Save Query</span></button>
           <button id="arc-period-summary-btn" class="btn btn-ghost"><span class="ico ico-sm ico-spark" data-icon="sparkles" aria-hidden="true"></span><span data-i18n="btn_period_summary">Period Summary</span></button>
           <button id="arc-export-csv" class="btn btn-ghost"><span class="ico ico-sm ico-dl" data-icon="download" aria-hidden="true"></span><span data-i18n="btn_csv">CSV</span></button>
-          <button id="arc-export-jsonl" class="btn btn-ghost"><span class="ico ico-sm ico-dl" data-icon="download" aria-hidden="true"></span><span data-i18n="btn_jsonl_pro">JSONL (Pro)</span></button>
+          <button id="arc-export-jsonl" class="btn btn-ghost"><span class="ico ico-sm ico-dl" data-icon="download" aria-hidden="true"></span><span data-i18n="btn_jsonl_pro">JSONL</span></button>
         </div>
 
         </div>
@@ -1459,8 +1451,8 @@
       <div class="surface" id="framing-section-card">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <div>
-            <div class="section-h" data-i18n="framing_heading">Sentiment, Tone &amp; Editorial Framing by Outlet &amp; Era</div>
-            <div class="section-sub" id="framing-meta-sub" data-i18n="framing_sub">Embedding-based multi-class classifier comparing Security, Rights, Economy, Governance &amp; Humanitarian framing and editorial tone across the archive, mainly Etilaatroz and Hasht-e Subh (2014–2021 vs. 2021–2026).</div>
+            <div class="section-h" data-i18n="framing_heading">How outlets frame the news</div>
+            <div class="section-sub" id="framing-meta-sub" data-i18n="framing_sub">Compare the angle and tone of the news before and after August 2021.</div>
           </div>
           <div id="framing-cv-badges" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
         </div>
@@ -1492,15 +1484,15 @@
     <!-- ==================== WORKSPACE 2B: CROSS-OUTLET EVENT CLUSTERING & TIMELINES ==================== -->
     <section id="ws-events" class="workspace">
       <header class="workspace-intro">
-        <h1 data-i18n="events_heading">Cross-outlet events</h1>
-        <p data-i18n="events_intro">Compare how newsrooms covered the same story. Anaram groups reports published within a five-day window so you can inspect their headlines and timelines.</p>
+        <h1 data-i18n="events_heading">One event, several newsrooms</h1>
+        <p data-i18n="events_intro">See how each outlet reported the same event, and when. Stories on one subject published within five days are shown together.</p>
       </header>
       <div class="surface events-control-panel">
         <div class="event-kpis">
           <div id="events-kpi-strip" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
         </div>
 
-<p class="section-guide"><span class="ico ico-sm" data-icon="info" aria-hidden="true"></span><span data-i18n="guide_events">Filter by keyword, era, or outlet. Open an event to compare headlines and publication dates across outlets.</span></p>
+<p class="section-guide"><span class="ico ico-sm" data-icon="info" aria-hidden="true"></span><span data-i18n="guide_events">Filter by word, period or outlet, then open an event to compare headlines and dates.</span></p>
         <div class="toolbar control-shelf">
           <input id="evt-q" aria-label="Event keyword" data-i18n-aria-label="evt_q_aria" class="input" style="flex:1 1 240px;" type="text" data-i18n-placeholder="evt_q_placeholder" placeholder="Filter events (e.g. کابل، دانشگاه، زلزله، دوحه، پاکستان)..." />
           <select id="evt-era" aria-label="Event period" data-i18n-aria-label="evt_era_aria">
@@ -1535,14 +1527,18 @@
       </div>
     </section>
 
+    <!-- Charts and 3D network: filled by explore-plus.js -->
+    <section id="ws-charts" class="workspace"></section>
+    <section id="ws-network" class="workspace"></section>
+
     <!-- ==================== WORKSPACE 2C: NLP OBSERVATORY ==================== -->
     <section id="ws-nlp" class="workspace">
       <header class="workspace-intro">
-        <h1 data-i18n="nlp_heading">Afghan Persian language analysis</h1>
-        <p data-i18n="nlp_intro">Explore learned topics, names that appear together, and distinctive words and phrases across the archive.</p>
+        <h1 data-i18n="nlp_heading">Topics, names and words</h1>
+        <p data-i18n="nlp_intro">What the news talks about, which names appear together and how its language has changed.</p>
       </header>
       <div class="surface analysis-tab-panel">
-<p class="section-guide"><span class="ico ico-sm" data-icon="info" aria-hidden="true"></span><span data-i18n="guide_language">Choose a tab to browse discovered topics, inspect which names appear together, compare vocabulary, or find distinctive words and phrases.</span></p>
+<p class="section-guide"><span class="ico ico-sm" data-icon="info" aria-hidden="true"></span><span data-i18n="guide_language">Choose a tab to explore topics, names, vocabulary or words that changed.</span></p>
         <div class="subtab-bar" style="margin-top:12px; margin-bottom:0;">
           <button class="subtab-btn active" data-sub="topics" data-i18n="nlp_sub_topics">Learned Topics (BERTopic)</button>
           <button class="subtab-btn" data-sub="ner" data-i18n="nlp_sub_ner">NER &amp; Co-occurrence Graph</button>
@@ -1555,22 +1551,22 @@
       <div id="sub-topics" class="subpanel active">
         <div class="grid-2" style="margin-bottom:16px;">
           <div class="surface">
-            <strong style="font-size:13.5px;" data-i18n="nlp_top_topics_h">Top Learned Topics (UMAP + HDBSCAN + c-TF-IDF)</strong>
+            <strong style="font-size:13.5px;" data-i18n="nlp_top_topics_h">Most covered topics</strong>
             <div class="section-sub" id="topics-method-sub"></div>
             <div class="surface-white"><canvas id="chart-nlp-topics" height="190"></canvas></div>
           </div>
           <div class="surface">
-            <strong style="font-size:13.5px;" data-i18n="nlp_topic_shift_h">Topic Share Shift: Post-2021 vs. 2014–2021 (Percentage Points)</strong>
-            <div class="section-sub" data-i18n="nlp_topic_shift_sub">Positive rose after Aug 2021 · Negative declined relative to 2014–2021</div>
+            <strong style="font-size:13.5px;" data-i18n="nlp_topic_shift_h">Which topics grew or shrank after August 2021</strong>
+            <div class="section-sub" data-i18n="nlp_topic_shift_sub">A plus sign means more coverage after August 2021. A minus sign means less.</div>
             <div class="surface-white"><canvas id="chart-nlp-era-shift" height="190"></canvas></div>
           </div>
         </div>
         <div class="surface" style="margin-bottom:16px;">
-          <strong style="font-size:13.5px;" data-i18n="nlp_topic_evol_h">Learned Topic Evolution Over Time (2014–2026)</strong>
+          <strong style="font-size:13.5px;" data-i18n="nlp_topic_evol_h">Topics over time, 2014 to 2026</strong>
           <div class="surface-white" style="margin-top:10px;"><canvas id="chart-nlp-evolution" height="130"></canvas></div>
         </div>
         <div class="surface">
-          <strong style="font-size:13.5px; display:block; margin-bottom:10px;" data-i18n="nlp_topic_cat_h">Discovered Topic Catalog (c-TF-IDF Keywords &amp; Era Shift)</strong>
+          <strong style="font-size:13.5px; display:block; margin-bottom:10px;" data-i18n="nlp_topic_cat_h">All topics and their keywords</strong>
           <div style="overflow-x:auto;">
             <table class="nlp-table" id="tbl-learned-topics"></table>
           </div>
@@ -1583,8 +1579,8 @@
           <div class="surface">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
               <div>
-                <strong style="font-size:13.5px;" data-i18n="nlp_ner_graph_h">Interactive Entity Co-occurrence Network</strong>
-                <div class="section-sub" data-i18n="nlp_ner_graph_sub">Click any node to inspect who is mentioned with whom (2014–21 vs. 2021–26).</div>
+                <strong style="font-size:13.5px;" data-i18n="nlp_ner_graph_h">Who appears with whom</strong>
+                <div class="section-sub" data-i18n="nlp_ner_graph_sub">Click a name to see who appears with it in the news.</div>
               </div>
               <div style="font-size:11.5px; display:flex; gap:8px;">
                 <span class="badge badge-rose" data-i18n="badge_person">PERSON</span>
@@ -1597,7 +1593,7 @@
             </div>
           </div>
           <div class="surface">
-            <strong style="font-size:13.5px;" data-i18n="nlp_ner_ego_h">Entity Ego-Network Inspector ("Mentioned With Whom?")</strong>
+            <strong style="font-size:13.5px;" data-i18n="nlp_ner_ego_h">Look up one name</strong>
             <div class="toolbar" style="margin-top:8px;">
               <input id="ner-query-input" class="input" style="flex:1;" type="text" value="طالبان" data-i18n-placeholder="ner_q_placeholder" placeholder="Entity name (e.g. اشرف غنی، احمد مسعود، سازمان ملل)..." />
               <button id="ner-query-btn" class="btn btn-primary"><span class="ico ico-sm" data-icon="search" aria-hidden="true"></span><span data-i18n="btn_inspect">Inspect</span></button>
@@ -1611,11 +1607,11 @@
 
         <div class="grid-2">
           <div class="surface">
-            <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="nlp_ner_risers_h">Top Rising Actors Since Aug 2021 (PERSON / ORG)</strong>
+            <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="nlp_ner_risers_h">In the news more since August 2021</strong>
             <table class="nlp-table" id="tbl-ner-risers"></table>
           </div>
           <div class="surface">
-            <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="nlp_ner_fallers_h">Top Declining Actors Since Aug 2021 (PERSON / ORG)</strong>
+            <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="nlp_ner_fallers_h">In the news less since August 2021</strong>
             <table class="nlp-table" id="tbl-ner-fallers"></table>
           </div>
         </div>
@@ -1625,24 +1621,24 @@
       <div id="sub-lexicon" class="subpanel">
         <div class="grid-2" style="margin-bottom:16px;">
           <div class="surface">
-            <strong style="font-size:13.5px;" data-i18n="nlp_lex_outlet_h">Afghan Persian Lexical Authenticity by Outlet (%)</strong>
-            <div class="section-sub" id="lex-meta-sub" data-i18n="nlp_lex_sub">Measured across 88 Afghan vs. Iranian Persian lexical pairs &amp; 35 Pashto administrative loanwords.</div>
+            <strong style="font-size:13.5px;" data-i18n="nlp_lex_outlet_h">Afghan Persian words by outlet (%)</strong>
+            <div class="section-sub" id="lex-meta-sub" data-i18n="nlp_lex_sub">See where Afghan and Iranian Persian differ in 88 word pairs, and how often 35 Pashto administrative words are used.</div>
             <div class="surface-white"><canvas id="chart-lex-outlet" height="175"></canvas></div>
           </div>
           <div class="surface">
-            <strong style="font-size:13.5px;" data-i18n="nlp_lex_yearly_h">Yearly Lexical Shift &amp; Pashto Loanword Density (2014–2026)</strong>
+            <strong style="font-size:13.5px;" data-i18n="nlp_lex_yearly_h">Afghan Persian and Pashto words by year, 2014 to 2026</strong>
             <div class="surface-white" style="margin-top:10px;"><canvas id="chart-lex-yearly" height="175"></canvas></div>
           </div>
         </div>
         <div class="grid-2">
           <div class="surface">
-            <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="nlp_lex_pairs_h">Afghan Persian vs. Iranian Persian Lexical Pairs in Archive</strong>
+            <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="nlp_lex_pairs_h">Afghan and Iranian Persian, word by word</strong>
             <div style="max-height:420px; overflow-y:auto;">
               <table class="nlp-table" id="tbl-lex-pairs"></table>
             </div>
           </div>
           <div class="surface">
-            <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="nlp_lex_pashto_h">Pashto &amp; Administrative Loanwords in Afghan Persian Media</strong>
+            <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="nlp_lex_pashto_h">Pashto administrative words in the news</strong>
             <div style="max-height:420px; overflow-y:auto;">
               <table class="nlp-table" id="tbl-lex-pashto"></table>
             </div>
@@ -1653,17 +1649,17 @@
       <!-- Subpanel 4: Keyness, Words That Rose/Fell & Collocations -->
       <div id="sub-keyness" class="subpanel">
         <div class="surface" style="margin-bottom:16px;">
-          <strong style="font-size:13.5px;" data-i18n="nlp_keyness_h">Words That Rose or Fell Since Aug 2021 (Dunning Log-Likelihood G²)</strong>
-          <div class="section-sub" data-i18n="nlp_keyness_sub">Statistically significant vocabulary shifts comparing 2014–2021 (Republic Era) against 2021–2026 across 103,354 articles.</div>
+          <strong style="font-size:13.5px;" data-i18n="nlp_keyness_h">Words used more or less since August 2021</strong>
+          <div class="section-sub" data-i18n="nlp_keyness_sub">The words that set the news apart before and after August 2021.</div>
           <div class="surface-white" style="margin-top:10px;"><canvas id="chart-keyness-movers" height="165"></canvas></div>
         </div>
         <div class="grid-2" style="margin-bottom:16px;">
           <div class="surface">
-            <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="nlp_keyness_outlets_h">Distinctive TF-IDF Vocabulary by Outlet</strong>
+            <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="nlp_keyness_outlets_h">Words that set each outlet apart</strong>
             <div id="keyness-outlets"></div>
           </div>
           <div class="surface">
-            <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="nlp_colloc_h">Top PMI Bigram Collocations (2014–2026)</strong>
+            <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="nlp_colloc_h">Most common two-word phrases, 2014 to 2026</strong>
             <div style="max-height:420px; overflow-y:auto;">
               <table class="nlp-table" id="tbl-collocations"></table>
             </div>
@@ -1677,41 +1673,41 @@
       <header class="workspace-intro research-mast">
         <div>
           <h1 data-i18n="workspace_title">Research workspace</h1>
-          <p data-i18n="guide_workspace">The Pro workspace lets you group related keywords, compare two sets of articles, and monitor coverage spikes.</p>
+          <p data-i18n="guide_workspace">Build your own word lists, compare two sets of stories and follow sudden jumps in coverage.</p>
         </div>
       </header>
       <div id="prolab-gate-box" style="display:none;"></div>
       <div id="prolab-content">
         <div class="surface analysis-tab-panel">
           <div class="subtab-bar research-tabs">
-            <button class="subtab-btn active" data-prosub="dict"><span data-i18n="dict_tab">Keyword Dictionaries</span></button>
-            <button class="subtab-btn" data-prosub="cohort"><span data-i18n="cohort_tab">Cohort Comparison</span></button>
-            <button class="subtab-btn" data-prosub="alerts"><span data-i18n="alerts_tab">Coverage Alerts</span></button>
+            <button class="subtab-btn active" data-prosub="dict"><span data-i18n="dict_tab">Word lists</span></button>
+            <button class="subtab-btn" data-prosub="cohort"><span data-i18n="cohort_tab">Compare</span></button>
+            <button class="subtab-btn" data-prosub="alerts"><span data-i18n="alerts_tab">Alerts</span></button>
           </div>
         </div>
 
-        <!-- Pro Subpanel 1: Custom Keyword Dictionaries -->
+        <!-- Pro Subpanel 1: Custom Word lists -->
         <div id="prosub-dict" class="subpanel active">
           <div class="grid-2">
             <div class="surface">
-              <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="dict_card_h">Run or Save a Custom Topic Dictionary</strong>
+              <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="dict_card_h">Build your own word list</strong>
               <p class="research-help" data-i18n="dict_card_help">Group related terms using commas or new lines. Run the analysis to see how often articles mention those terms. Select Save to account to reuse the list.</p>
-              <label class="field-label" for="dict-name" data-i18n="dict_name">Dictionary name</label>
+              <label class="field-label" for="dict-name" data-i18n="dict_name">Name of the list</label>
               <input dir="auto" id="dict-name" class="input" style="width:100%; margin-bottom:8px;" type="text" value="آب، بندها و خشکسالی" data-i18n-placeholder="dict_name_placeholder" placeholder="Dictionary Name..." />
               <label class="field-label" for="dict-terms" data-i18n="dict_terms">Keywords and phrases</label>
               <textarea id="dict-terms" class="input fa-text" style="width:100%; min-height:84px; margin-bottom:8px;">بند کمال خان، هیرمند، خشکسالی، آب، بند سلما، دریای آمو</textarea>
               <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                 <label style="font-size:12.5px;"><input id="dict-save-chk" type="checkbox" checked /> <span data-i18n="dict_save_chk">Save to account</span></label>
-                <button id="dict-run-btn" class="btn btn-primary"><span class="ico ico-sm" data-icon="chart" aria-hidden="true"></span><span data-i18n="btn_run_dict">Run Dictionary Analytics</span></button>
+                <button id="dict-run-btn" class="btn btn-primary"><span class="ico ico-sm" data-icon="chart" aria-hidden="true"></span><span data-i18n="btn_run_dict">See the results</span></button>
               </div>
               <div id="saved-dicts-list" style="margin-top:14px;"></div>
             </div>
             <div class="surface">
-              <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="dict_traj_h">Custom Dictionary Coverage Trajectory</strong>
+              <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="dict_traj_h">Coverage of your word list over time</strong>
               <div id="dict-kpis" class="dossier-kpis" style="margin-bottom:10px;"></div>
               <div class="research-empty" id="dict-empty">
                 <span class="ico product-icon" data-icon="product-workspace" aria-hidden="true"></span>
-                <span data-i18n="dict_empty_msg">Run a dictionary to see article counts, coverage over time, and matches by term.</span>
+                <span data-i18n="dict_empty_msg">Run your list to see how many stories match, year by year and word by word.</span>
               </div>
               <div class="surface-white" id="dict-chart-wrap" hidden><canvas id="chart-custom-dict" height="150"></canvas></div>
               <div id="dict-term-pills" style="margin-top:10px;"></div>
@@ -1763,12 +1759,12 @@
           </div>
           <div class="grid-2" id="cohort-results" hidden>
             <div class="surface">
-              <strong style="font-size:13px;" data-i18n="cohort_framing_h">Editorial Framing Comparison (%)</strong>
+              <strong style="font-size:13px;" data-i18n="cohort_framing_h">Angle of coverage (%)</strong>
               <div class="surface-white" style="margin-top:8px;"><canvas id="chart-cohort-framing" height="165"></canvas></div>
               <div id="cohort-kws-a" style="margin-top:10px;"></div>
             </div>
             <div class="surface">
-              <strong style="font-size:13px;" data-i18n="cohort_tone_h">Tone &amp; Stance Comparison (%)</strong>
+              <strong style="font-size:13px;" data-i18n="cohort_tone_h">Tone of coverage (%)</strong>
               <div class="surface-white" style="margin-top:8px;"><canvas id="chart-cohort-tone" height="165"></canvas></div>
               <div id="cohort-kws-b" style="margin-top:10px;"></div>
             </div>
@@ -1779,7 +1775,7 @@
         <div id="prosub-alerts" class="subpanel">
           <div class="grid-2">
             <div class="surface">
-              <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="alert_create_h">Create Coverage Spike Alert Rule</strong>
+              <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="alert_create_h">Create an alert for sudden jumps</strong>
               <p class="research-help" data-i18n="alert_help">Choose a keyword, a threshold above its baseline, and a check frequency. Add a webhook only if you want to send notifications to another tool.</p>
               <div class="filter-grid">
                 <input id="alert-name" class="input" type="text" data-i18n-placeholder="alert_name_placeholder" placeholder="Alert Name (e.g. Women's Education Spike)" />
@@ -1803,7 +1799,7 @@
               <div id="alerts-rules-list" style="margin-top:14px;"></div>
             </div>
             <div class="surface">
-              <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="alert_events_h">Triggered Coverage Spike Notifications</strong>
+              <strong style="font-size:13.5px; display:block; margin-bottom:8px;" data-i18n="alert_events_h">Your alerts</strong>
               <div id="alerts-events-list"></div>
             </div>
           </div>
@@ -1816,7 +1812,7 @@
       <div class="ask-layout">
         <div class="surface ask-composer">
           <h1 class="ask-hero-title" data-i18n="ask_hero_title">Ask the archive</h1>
-          <p class="ask-hero-sub" data-i18n="ask_hero_sub">Enter a question in Afghan Persian or English, choose an answer format, then review the cited articles. Narrow your search by province or outlet if needed.</p>
+          <p class="ask-hero-sub" data-i18n="ask_hero_sub">Ask the way you would ask a colleague, in Persian or English. The source stories appear with the answer.</p>
 
           <label class="field-label" for="ask-input" data-i18n="ask_question_label">Research question</label>
           <div class="ask-box-wrap">
@@ -1856,7 +1852,7 @@
         <aside class="surface ask-examples">
           <!-- Persona Starters instead of separate apps -->
           <h2 data-i18n="ask_examples_title">Example questions</h2>
-          <p class="starter-help" data-i18n="starter_help">Choose a role. Selecting an example submits it immediately and counts toward your free limit.</p>
+          <p class="starter-help" data-i18n="starter_help">Choose your role, then select a question. Anaram answers it straight away.</p>
           <div class="persona-tabs" aria-label="Example questions by role" data-i18n-aria-label="persona_tabs_aria">
             <button class="persona-tab active" data-persona="journalist"><span data-i18n="journalist_tab">Journalist</span></button>
             <button class="persona-tab" data-persona="editor"><span data-i18n="editor_tab">Editor</span></button>
@@ -1907,89 +1903,52 @@
     <!-- ==================== WORKSPACE 4: ABOUT THE MODEL, DATA LIMITS & EVAL ==================== -->
     <section id="ws-model" class="workspace">
       <header class="workspace-intro">
-        <h1 data-i18n="model_heading">Model and methodology</h1>
-        <p data-i18n="model_intro">See what the archive covers, how Anaram calculates its charts, and how the model is evaluated.</p>
+        <h1 data-i18n="model_heading">How Anaram works</h1>
+        <p data-i18n="model_intro">What is in the archive, how answers are written and how we test their accuracy.</p>
       </header>
       <div class="surface model-foundations">
-        <h2 class="panel-heading" data-i18n="model_scope_title">Archive scope and model architecture</h2>
-<p class="section-guide"><span class="ico ico-sm" data-icon="info" aria-hidden="true"></span><span data-i18n="guide_model">Start with the archive scope and chart denominators before citing a figure. The evaluation panels show how the model was tested.</span></p>
+        <h2 class="panel-heading" data-i18n="model_scope_title">The archive and the answers</h2>
+<p class="section-guide"><span class="ico ico-sm" data-icon="info" aria-hidden="true"></span><span data-i18n="guide_model">Before you quote a number, see which stories the archive covers and how the number was counted.</span></p>
         <div class="grid-2" style="margin-top:10px;">
           <div class="surface-white">
-            <strong style="font-size:13.5px;" data-i18n="model_norm_h">Why Charts Show Normalized Share (%), Not Raw Counts</strong>
-            <p style="font-size:13px; color:var(--midnight-muted); margin-top:6px;" data-i18n="model_norm_p">
-              This archive contains 103,354 deduplicated domestic Afghan Persian articles mainly from Etilaatroz and Hasht-e Subh (other outlets are only a small fraction), spanning 2014–2026. It is a collected sample, not every article published: coverage per day varies and some days have few or no articles. International news is filtered at ingest, and that filter has not yet been independently validated. Every longitudinal and cross-outlet chart normalizes to % share of that outlet's or year's archived articles.
-            </p>
+            <strong style="font-size:13.5px;" data-i18n="model_norm_h">Why charts show percentages</strong>
+            <p style="font-size:13px; color:var(--midnight-muted); margin-top:6px;" data-i18n="model_norm_p">The archive holds more than 110,000 Afghan Persian news stories about Afghanistan, from 2014 to 2026. Most come from Etilaatroz and Hasht-e Subh, and other outlets make up a small part. It is a collected sample, not every story published, and the number of stories differs from day to day. The step that separates out international news has not yet been checked independently. For these reasons, charts show each topic’s share of the stories from that year or outlet.</p>
           </div>
           <div class="surface-white">
-            <strong style="font-size:13.5px;" data-i18n="model_arch_h">Two-Role 4B Model Architecture (Zero Invented Numbers)</strong>
-            <p style="font-size:13px; color:var(--midnight-muted); margin-top:6px;" data-i18n="model_arch_p">
-              Our fine-tuned Afghan Persian models (Anaram-4B GGUF for CPU servers &amp; Qwen4-35B-A3B) have strictly split responsibilities: (1) convert questions into schema-constrained JSON tool calls, and (2) narrate retrieved passages and exact DuckDB counts in authentic Afghan Persian (فارسی افغانستان). DuckDB performs all counting and normalization—the model never invents statistics.
-            </p>
+            <strong style="font-size:13.5px;" data-i18n="model_arch_h">Where the numbers in an answer come from</strong>
+            <p style="font-size:13px; color:var(--midnight-muted); margin-top:6px;" data-i18n="model_arch_p">Two jobs are kept apart. Counts and percentages are calculated directly from the articles. The text of the answer is then written in Afghan Persian from the articles that were found and those calculated numbers. The aim is that Anaram never makes up a number, and that every claim links to its source.</p>
           </div>
         </div>
       </div>
 
       <!-- 100-Question Evaluation Benchmark -->
       <div class="surface" style="margin-bottom:20px;">
-        <div class="section-h" data-i18n="eval_100_h">100-Question Routing, Grounding &amp; Dialect Evaluation Suite</div>
-        <div class="section-sub" id="eval-sub" data-i18n="eval_100_sub">Loaded from data/eval/latest_eval_report.json (compare Anaram-4B, Qwen4-35B &amp; router baseline).</div>
+        <div class="section-h" data-i18n="eval_100_h">The 100-question test</div>
+        <div class="section-sub" id="eval-sub" data-i18n="eval_100_sub">Results of the latest automatic test, in Persian and English.</div>
         <div id="eval-kpis" class="dossier-kpis" style="margin-top:10px; max-width:780px;"></div>
       </div>
 
       <!-- Anti-Hallucination Benchmark History & Expert Review Dashboard -->
-      <div class="surface" style="margin-bottom:20px;">
+      <div class="surface" id="accuracy-card" style="margin-bottom:20px;" hidden>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div>
-            <div class="section-h" data-i18n="antihalluc_h">Anti-Hallucination Benchmark History &amp; Expert Reviews</div>
-            <div class="section-sub" data-i18n="antihalluc_sub">Version-by-version Hit-Rate@5, Refusal vs. Hallucination Rate, Off-Date Leakage, Latency, and human expert verdicts.</div>
+            <div class="section-h" data-i18n="antihalluc_h">Accuracy from version to version</div>
+            <div class="section-sub" data-i18n="antihalluc_sub">How often each version found the right story, kept to the right date and declined to answer when the archive had nothing.</div>
           </div>
-          <a class="btn btn-dark" href="/api/export/reviews.jsonl" download="anaram_reviews.jsonl" style="font-size:12px; padding:7px 14px;"><span class="ico ico-sm ico-dl" data-icon="download" aria-hidden="true"></span><span data-i18n="btn_export_reviews">Export Expert Reviews (JSONL)</span></a>
         </div>
         <div id="antihalluc-history-wrap" style="margin-top:12px; overflow-x:auto;"></div>
-        <div id="expert-reviews-summary" style="margin-top:14px;"></div>
       </div>
 
       <div class="grid-2" style="margin-bottom:20px;">
         <div class="surface">
-          <div class="section-h" data-i18n="training_runs_h">Recorded Fine-Tuning Runs (From Real Training Logs)</div>
-          <div class="section-sub" id="training-log-sub" data-i18n="training_runs_sub">Loaded dynamically from data/training/training_logs.json</div>
+          <div class="section-h" data-i18n="training_runs_h">Language training</div>
+          <div class="section-sub" id="training-log-sub" data-i18n="training_runs_sub">Progress recorded while training the model on Afghan Persian.</div>
           <div class="surface-white" id="training-chart-wrap"><canvas id="chart-loss" height="190"></canvas></div>
         </div>
         <div class="surface">
-          <div class="section-h" data-i18n="yearly_dist_h">13-Year Archived Sample Distribution (2014–2026)</div>
-          <div class="section-sub"><span data-i18n="yearly_dist_sub">Collected sample, mainly Etilaatroz and Hasht-e Subh, with provenance links</span> (<span id="kpi-chunks">—</span> <span data-i18n="indexed_passages_lbl">indexed passages</span>)</div>
+          <div class="section-h" data-i18n="yearly_dist_h">Stories by year, 2014 to 2026</div>
+          <div class="section-sub"><span data-i18n="yearly_dist_sub">Mostly from Etilaatroz and Hasht-e Subh, with links to the source</span> (<span id="kpi-chunks">—</span> <span data-i18n="indexed_passages_lbl">indexed passages</span>)</div>
           <div class="surface-white"><canvas id="chart-yearly" height="190"></canvas></div>
-        </div>
-      </div>
-
-      <div class="surface" style="margin-bottom:20px;">
-        <div class="section-h" data-i18n="support_h">Support Preserving Afghan Persian Media Memory</div>
-        <div class="section-sub" data-i18n="support_sub">Independent Afghan news archives face severe link rot and disappearance. Community donations and institutional research access keep Anaram online, open, and continuously updated.</div>
-        <div class="support-grid">
-          <div class="tier-card">
-            <div>
-              <span class="badge badge-sage" data-i18n="tier1_badge">Open Public Access</span>
-              <h3 style="margin:10px 0 6px; font-family:'Cormorant Garamond',serif; font-size:24px;" data-i18n="tier1_h">Community Archive</h3>
-              <p style="font-size:13.5px; color:var(--midnight-muted);" data-i18n="tier1_p">Free access to the 34-province interactive atlas, Afghan Persian archive search, and permanent Wayback citations for students, citizens, and the diaspora.</p>
-            </div>
-            <div style="font-weight:700; color:var(--sage-deep);" data-i18n="tier1_price">Free</div>
-          </div>
-          <div class="tier-card featured">
-            <div>
-              <span class="badge badge-rose" data-i18n="tier2_badge">For Journalists &amp; Researchers</span>
-              <h3 style="margin:10px 0 6px; font-family:'Cormorant Garamond',serif; font-size:24px;" data-i18n="tier2_h">Researcher &amp; Newsroom Pro</h3>
-              <p style="font-size:13.5px; color:var(--midnight-muted);" data-i18n="tier2_p">Advanced research tools including cross-outlet event comparison, custom keyword dictionaries, cohort comparisons, spike alerts, and PDF/Word briefs.</p>
-            </div>
-            <a class="btn btn-primary" href="https://github.com/MEND42/anaram" target="_blank" rel="noopener"><span class="ico ico-sm" data-icon="external" aria-hidden="true"></span><span data-i18n="btn_github">Explore on GitHub</span></a>
-          </div>
-          <div class="tier-card">
-            <div>
-              <span class="badge badge-sky" data-i18n="tier3_badge">Preservation Patron</span>
-              <h3 style="margin:10px 0 6px; font-family:'Cormorant Garamond',serif; font-size:24px;" data-i18n="tier3_h">Sponsor Hosting &amp; Archiving</h3>
-              <p style="font-size:13.5px; color:var(--midnight-muted);" data-i18n="tier3_p">Help fund monthly server costs and preserve endangered Afghan Persian news archives.</p>
-            </div>
-            <a class="btn btn-dark" href="https://github.com/MEND42/anaram" target="_blank" rel="noopener"><span class="ico" data-icon="external" aria-hidden="true"></span><span data-i18n="btn_support_anaram">Support Anaram</span></a>
-          </div>
         </div>
       </div>
     </section>
@@ -2015,7 +1974,7 @@
           <button class="subtab-btn active" id="tab-login-btn" aria-pressed="true" onclick="toggleAuthTab('login')" data-i18n="btn_sign_in">Sign In</button>
           <button class="subtab-btn" id="tab-reg-btn" aria-pressed="false" onclick="toggleAuthTab('register')" data-i18n="btn_create_account">Create Account</button>
         </div>
-<p class="section-guide"><span class="ico ico-sm" data-icon="info" aria-hidden="true"></span><span data-i18n="guide_account">Sign in to manage your plan, saved research, and API keys. Use Create Account to register.</span></p>
+<p class="section-guide"><span class="ico ico-sm" data-icon="info" aria-hidden="true"></span><span data-i18n="guide_account">Sign in to manage your saved research and API keys. Use Create Account to register.</span></p>
         <div id="auth-form-body">
           <input id="auth-name" aria-label="Display name" data-i18n-aria-label="auth_name_aria" class="input" style="width:100%; margin-bottom:8px; display:none;" type="text" data-i18n-placeholder="auth_name_placeholder" placeholder="Display Name (e.g. Dr. Rahimi)" />
           <input id="auth-email" aria-label="Email address" data-i18n-aria-label="auth_email_aria" class="input" style="width:100%; margin-bottom:8px;" type="email" data-i18n-placeholder="auth_email_placeholder" placeholder="Email address" />
@@ -2029,8 +1988,6 @@
 
       <div id="acct-logged-in" style="display:none;">
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
-          <button id="demo-pro-btn" class="btn btn-primary" onclick="toggleDemoPlan('pro')"><span class="ico ico-sm" data-icon="star" aria-hidden="true"></span><span data-i18n="btn_activate_pro">Activate Pro Preview</span></button>
-          <button id="demo-free-btn" class="btn btn-ghost" onclick="toggleDemoPlan('free')"><span class="ico ico-sm" data-icon="layers" aria-hidden="true"></span><span data-i18n="btn_switch_free">Switch to Free Plan</span></button>
           <button class="btn btn-ghost" onclick="logoutAccount()"><span class="ico ico-sm" data-icon="exit" aria-hidden="true"></span><span data-i18n="btn_sign_out">Sign Out</span></button>
         </div>
 
@@ -2065,9 +2022,9 @@
 <p class="section-guide"><span class="ico ico-sm" data-icon="info" aria-hidden="true"></span><span data-i18n="guide_reader">Open the archived source to verify the excerpt. Use APA or BibTeX to carry the citation into your work.</span></p>
       <div id="reader-body" class="drawer-article-body fa-text"></div>
       <div id="reader-notice" style="display:none; background:var(--blush-soft); border:1px solid var(--rosewood); border-radius:12px; padding:11px 14px; font-size:12.5px; color:var(--midnight); margin-bottom:14px;"></div>
-      <div style="font-size:12px; font-weight:700; color:var(--midnight-muted); margin-top:12px;" data-i18n="reader_apa_h">APA Academic Citation</div>
+      <div style="font-size:12px; font-weight:700; color:var(--midnight-muted); margin-top:12px;" data-i18n="reader_apa_h">APA citation</div>
       <div id="reader-apa" class="cite-box"></div>
-      <div style="font-size:12px; font-weight:700; color:var(--midnight-muted); margin-top:14px;" data-i18n="reader_bibtex_h">BibTeX Citation</div>
+      <div style="font-size:12px; font-weight:700; color:var(--midnight-muted); margin-top:14px;" data-i18n="reader_bibtex_h">BibTeX citation</div>
       <div id="reader-bibtex" class="cite-box"></div>
     </div>
   </aside>
@@ -2075,6 +2032,14 @@
   <script>
     const I18N = {
       en: {
+        privacy_link: "Your data and privacy",
+        about_p: "With Anaram, we want Afghan Persian journalism to stay easy to find, easy to question and easy to check. Do you have an idea, or would you like to work with us? Please write to us.",
+        about_lead: "Anaram is made by Gandom AI. We work in digitalization, artificial intelligence and communication.",
+        about_title: "About us",
+        path_network_copy: "Turn a 3D network of the people, groups, countries and provinces in the news.",
+        path_network: "Who appears with whom",
+        path_charts_copy: "Watch names and topics rise and fall from 2014 to today.",
+        path_charts: "The news in charts",
         brand_name: "Anaram",
         page_title: "Anaram · Afghan Persian media research",
         account_title: "Anaram account",
@@ -2084,7 +2049,7 @@
         fit_map: "Show entire map",
         zoom_map: "Enlarge map",
         dict_terms: "Keywords and phrases",
-        dict_name: "Dictionary name",
+        dict_name: "Name of the list",
         open_map: "Explore the atlas",
         by_year: "Articles by year",
         error_map: "Could not load coverage. Select the province again to retry.",
@@ -2103,82 +2068,86 @@
         atlas_empty: "No archived articles match this province and the current filters.",
         archive_coverage: "Coverage overview",
         archive_matches: "Matching articles",
-        events_heading: "Cross-outlet events",
-        events_intro: "Compare how newsrooms covered the same story. Anaram groups reports published within a five-day window so you can inspect their headlines and timelines.",
+        events_heading: "One event, several newsrooms",
+        events_intro: "See how each outlet reported the same event, and when. Stories on one subject published within five days are shown together.",
         events_list_title: "Event list",
         events_empty: "Select an event to compare headlines, framing, tone, and publication dates.",
-        nlp_heading: "Afghan Persian language analysis",
-        nlp_intro: "Explore learned topics, names that appear together, and distinctive words and phrases across the archive.",
-        model_heading: "Model and methodology",
-        model_intro: "See what the archive covers, how Anaram calculates its charts, and how the model is evaluated.",
-        model_scope_title: "Archive scope and model architecture",
-        atlas_tab: "34-Province Atlas",
-        archive_tab: "Search & Outlet Framing",
-        events_tab: "Cross-Outlet Events",
-        nlp_tab: "Topics, Entities & Lexicon",
-        dict_tab: "Keyword Dictionaries",
-        cohort_tab: "Cohort Comparison",
-        alerts_tab: "Coverage Alerts",
+        nlp_heading: "Topics, names and words",
+        nlp_intro: "What the news talks about, which names appear together and how its language has changed.",
+        model_heading: "How Anaram works",
+        model_intro: "What is in the archive, how answers are written and how we test their accuracy.",
+        model_scope_title: "The archive and the answers",
+        atlas_tab: "Province map",
+        archive_tab: "Search and compare",
+        events_tab: "One event, many outlets",
+        nlp_tab: "Topics, names and words",
+        charts_tab: "Charts",
+        network_tab: "3D network",
+        dict_tab: "Word lists",
+        cohort_tab: "Compare",
+        alerts_tab: "Alerts",
         journalist_tab: "Journalist",
         editor_tab: "Editor",
         policy_tab: "Policy Maker",
         researcher_tab: "Researcher",
         workspace_title: "Research workspace",
-        methods_answer_copy: "The answer draws on archived reporting.",
-        methods_answer: "Answer and citations",
-        methods_count_copy: "DuckDB computes article counts and shares.",
-        methods_count: "Counts and trends",
-        methods_route_copy: "Anaram selects the appropriate research tool.",
-        methods_route: "Question routing",
-        methods_title: "Inside the Anaram model",
-        path_events_copy: "With Pro, compare how different newsrooms reported the same story.",
-        path_events: "Compare event coverage",
-        path_atlas_copy: "Pick a province and see its coverage over time, major themes, and archived reporting.",
-        path_intro: "Choose a tool based on what you want to find.",
-        workflow_cite_copy: "Open the cited reporting and copy an APA or BibTeX citation from the archive reader.",
-        workflow_cite: "Check the original",
-        workflow_compare_copy: "Review the charts and check how the share of archived coverage changes across outlets or years.",
-        workflow_compare: "Inspect the evidence",
-        workflow_ask_copy: "Enter a question, choose an answer format, and narrow the scope by province or outlet.",
-        workflow_ask: "Ask a question",
-        workflow_intro: "Start with a question or search the reporting yourself. Either way, Anaram shows which articles the evidence comes from.",
-        workflow_title: "From a lead to a citable source",
+        path_events_copy: "Put the headlines about one event side by side.",
+        path_events: "One event, several newsrooms",
+        path_atlas_copy: "See what has been written about each of the 34 provinces, year by year.",
+        path_intro: "Start with a place, a name or a headline. Each tool shows you the same news from a different side.",
         archive_strip_title: "The archive at a glance",
-        preview_try: "Try this question",
-        pipeline_cite: "Cite the sources",
-        pipeline_compare: "Compare coverage",
-        pipeline_search: "Retrieve articles",
-        preview_question: "How did coverage of girls’ education change after 2021?",
-        preview_label: "WORKFLOW PREVIEW",
+        tasks_title: "Short tasks, big help",
+        tasks_intro: "Read a short passage and choose an answer. It takes less than a minute, and it shows us what Anaram should do better. The tasks are in Persian.",
+        task_support: "Does the article back this sentence?",
+        task_support_copy: "Compare a sentence from Anaram with the article it came from.",
+        task_relevant: "Does this article answer the question?",
+        task_relevant_copy: "Read a question and an article Anaram found for it.",
+        task_event_pair: "Are these two articles about the same event?",
+        task_event_pair_copy: "Compare the place, date and details.",
+        task_quote_speaker: "Did this person really say it?",
+        task_quote_speaker_copy: "Read a quote in the article and check who said it.",
+        tasks_start: "Start",
+        tasks_hard: "Know a question Anaram might get wrong?",
+        tasks_hard_link: "Write a hard question",
+        support_title: "Support us",
+        support_intro: "Anaram gets better with the people who use it. Here are three ways to help.",
+        support_ask_h: "Ask questions and tell us what you think",
+        support_ask_p: "We would be grateful if you ask Anaram questions and say whether each answer was right. Please also tell us which section you liked most and which one needs more work.",
+        support_ask_btn: "Ask a question",
+        support_comment_btn: "Write a comment",
+        support_tasks_h: "Do a few short tasks",
+        support_tasks_p: "Reviewing Anaram’s work and asking it questions is a real way to support us. It makes the model smarter and more accurate. All we ask for is some of your time.",
+        support_tasks_btn: "Go to the short tasks",
+        support_fund_h: "Help keep Anaram online and free",
+        support_fund_p: "If you really like the project and want it to stay online and free, we need help with the costs. Collecting more articles to make the archive comprehensive, training and fine-tuning the model and, most of all, hosting need a budget we cannot afford for now. If you can support us, or help us find support, please write to us.",
+        support_copy: "Copy address",
+        support_copied: "Address copied",
         landing_how: "See how it works",
         nav_home: "Home",
         skip_main: "Skip to content",
         landing_eyebrow: "AI FOR AFGHAN MEDIA RESEARCH",
         landing_title: "Ask the archive.",
         landing_title_em: "Follow the evidence.",
-        landing_lede: "Research Afghan Persian journalism with AI. Ask in Afghan Persian or English, see how coverage changed, and check the original reporting behind the answer.",
-        landing_ask: "Ask the archive",
-        landing_atlas: "Explore the atlas",
+        landing_lede: "More than 110,000 Afghan Persian news stories, from 2014 to today. Ask a question in Persian or English, then check the answer against the original report.",
+        landing_atlas: "Province map",
         metric_articles: "Archived articles",
         metric_provinces: "Provinces in the atlas",
         metric_years: "Archive span",
-        archive_scope: "A collected sample, mainly from Etilaatroz and Hasht-e Subh. The filter for international news has yet to be independently validated.",
+        archive_scope: "Most of these stories come from Etilaatroz and Hasht-e Subh.",
         path_title: "A research desk for Afghan media",
         path_search: "Search the archive",
-        path_search_copy: "Filter reporting by keyword, date, place, or outlet. Open a result to read and cite it.",
-        path_workspace: "Open the Pro workspace",
-        path_workspace_copy: "Build keyword dictionaries, compare coverage, and track spikes in reporting.",
-        landing_method_note: "Anaram routes questions to research tools and writes from retrieved reporting. DuckDB calculates the counts and shares shown in charts. See how the model is evaluated and where the archive has limits.",
-        landing_method: "Read the methodology",
-        starter_help: "Choose a role. Selecting an example submits it immediately and counts toward your free limit.",
-        guide_atlas: "Change the period or topic, or enter a keyword and select Apply.",
-        guide_archive: "Enter a keyword or set the filters, then select Search Archive. Open a result to read the excerpt, follow the source link, or copy a citation.",
-        guide_events: "Filter by keyword, era, or outlet. Open an event to compare headlines and publication dates across outlets.",
-        guide_language: "Choose a tab to browse discovered topics, inspect which names appear together, compare vocabulary, or find distinctive words and phrases.",
-        guide_model: "Start with the archive scope and chart denominators before citing a figure. The evaluation panels show how the model was tested.",
-        guide_account: "Sign in to manage your plan, saved research, and API keys. Use Create Account to register.",
+        path_search_copy: "Find a story by word, date, province or outlet, then open its source.",
+        path_workspace: "Your own workspace",
+        path_workspace_copy: "Follow your own keywords and compare two periods or two outlets.",
+        starter_help: "Choose your role, then select a question. Anaram answers it straight away.",
+        guide_atlas: "Change the period or topic, or type a word and select Apply.",
+        guide_archive: "Type a word or set the filters, then select Search Archive. Open a story to read it, follow its source or copy a citation.",
+        guide_events: "Filter by word, period or outlet, then open an event to compare headlines and dates.",
+        guide_language: "Choose a tab to explore topics, names, vocabulary or words that changed.",
+        guide_model: "Before you quote a number, see which stories the archive covers and how the number was counted.",
+        guide_account: "Sign in to manage your saved research and API keys. Use Create Account to register.",
         guide_reader: "Open the archived source to verify the excerpt. Use APA or BibTeX to carry the citation into your work.",
-        guide_workspace: "The Pro workspace lets you group related keywords, compare two sets of articles, and monitor coverage spikes.",
+        guide_workspace: "Build your own word lists, compare two sets of stories and follow sudden jumps in coverage.",
         tagline: "Afghan Persian Media Archive · 2014–2026",
         nav_ask: "Ask",
         sources_title: "Sources",
@@ -2187,10 +2156,10 @@
         nav_workspace: "Workspace",
         nav_about: "Methods",
         ask_hero_title: "Ask the archive",
-        ask_hero_sub: "Enter a question in Afghan Persian or English, choose an answer format, then review the cited articles. Narrow your search by province or outlet if needed.",
+        ask_hero_sub: "Ask the way you would ask a colleague, in Persian or English. The source stories appear with the answer.",
         ask_btn: "Ask Anaram",
-        map_heading: "34-province media atlas",
-        map_sub: "Select a province to see its coverage over time, leading outlets and original articles.",
+        map_heading: "Afghanistan’s 34 provinces in the news",
+        map_sub: "Choose a province to see how its coverage has changed and read the stories behind it.",
         apply: "Apply",
         legend_low: "Lower coverage",
         legend_high: "Higher coverage",
@@ -2202,7 +2171,7 @@
         outlet_share: "Outlet Coverage Share",
         primary_reports: "Primary Archived Reports (Click to Read Excerpt & Citations)",
         archive_heading: "Search the archive",
-        archive_sub: "Search archived Afghan Persian reporting by outlet, province, topic, entity, framing, or tone.",
+        archive_sub: "More than 110,000 stories. Search by word, outlet, province, topic or name.",
         search_btn: "Search Archive",
         nav_main_aria: "Main navigation",
         nav_account: "Account",
@@ -2267,15 +2236,15 @@
         opt_to_2019: "To 2019",
         btn_save_query: "Save Query",
         btn_period_summary: "Period Summary",
-        btn_jsonl_pro: "JSONL (Pro)",
+        btn_jsonl_pro: "JSONL",
         kpi_matching_articles: "Matching Articles",
         kpi_pre_aug2021: "2014–Aug 2021",
         kpi_post_aug2021: "Aug 2021–2026",
         kpi_annual_shift: "Annual Rate Shift",
         arc_chart_trajectory: "Coverage Trajectory (2014–2026)",
         arc_chart_outlets: "Outlet Framing & Volume Distribution",
-        framing_heading: "Sentiment, Tone & Editorial Framing by Outlet & Era",
-        framing_sub: "Comparing Security, Rights, Economy, Governance & Humanitarian framing and editorial tone across the archive, mainly Etilaatroz and Hasht-e Subh (2014–2021 vs. 2021–2026).",
+        framing_heading: "How outlets frame the news",
+        framing_sub: "Compare the angle and tone of the news before and after August 2021.",
         chart_framing_outlet_t: "Editorial Framing Mix by Outlet (%)",
         chart_tone_outlet_t: "Editorial Tone & Stance by Outlet (%)",
         chart_framing_era_t: "Framing Shift: 2014–2021 vs. Post-Aug 2021 (%)",
@@ -2292,45 +2261,45 @@
         nlp_sub_ner: "NER & Co-occurrence Graph",
         nlp_sub_lexicon: "Afghan Persian Lexicon Shift",
         nlp_sub_keyness: "Keyness & Collocations",
-        nlp_top_topics_h: "Top Learned Topics",
-        nlp_topic_shift_h: "Topic Share Shift: Post-2021 vs. 2014–2021 (Percentage Points)",
-        nlp_topic_shift_sub: "Positive rose after Aug 2021 · Negative declined relative to 2014–2021",
-        nlp_topic_evol_h: "Learned Topic Evolution Over Time (2014–2026)",
-        nlp_topic_cat_h: "Discovered Topic Catalog (Keywords & Era Shift)",
-        nlp_ner_graph_h: "Interactive Entity Co-occurrence Network",
-        nlp_ner_graph_sub: "Click any node to inspect who is mentioned with whom (2014–21 vs. 2021–26).",
+        nlp_top_topics_h: "Most covered topics",
+        nlp_topic_shift_h: "Which topics grew or shrank after August 2021",
+        nlp_topic_shift_sub: "A plus sign means more coverage after August 2021. A minus sign means less.",
+        nlp_topic_evol_h: "Topics over time, 2014 to 2026",
+        nlp_topic_cat_h: "All topics and their keywords",
+        nlp_ner_graph_h: "Who appears with whom",
+        nlp_ner_graph_sub: "Click a name to see who appears with it in the news.",
         badge_person: "PERSON",
         badge_org: "ORG",
         badge_loc: "LOC",
-        nlp_ner_ego_h: "Entity Ego-Network Inspector (Mentioned With Whom?)",
+        nlp_ner_ego_h: "Look up one name",
         ner_q_placeholder: "Entity name (e.g. اشرف غنی، احمد مسعود، سازمان ملل)...",
         btn_inspect: "Inspect",
-        nlp_ner_risers_h: "Top Rising Actors Since Aug 2021 (PERSON / ORG)",
-        nlp_ner_fallers_h: "Top Declining Actors Since Aug 2021 (PERSON / ORG)",
-        nlp_lex_outlet_h: "Afghan Persian Lexical Authenticity by Outlet (%)",
-        nlp_lex_sub: "Measured across 88 Afghan vs. Iranian Persian lexical pairs & 35 Pashto administrative loanwords.",
-        nlp_lex_yearly_h: "Yearly Lexical Shift & Pashto Loanword Density (2014–2026)",
-        nlp_lex_pairs_h: "Afghan Persian vs. Iranian Persian Lexical Pairs in Archive",
-        nlp_lex_pashto_h: "Pashto & Administrative Loanwords in Afghan Persian Media",
-        nlp_keyness_h: "Words That Rose or Fell Since Aug 2021",
-        nlp_keyness_sub: "Vocabulary shifts comparing 2014–2021 (Republic Era) against 2021–2026 across 103,354 articles.",
-        nlp_keyness_outlets_h: "Distinctive Vocabulary by Outlet",
-        nlp_colloc_h: "Top Two-Word Phrases in Archive (2014–2026)",
-        dict_card_h: "Run or Save a Custom Topic Dictionary",
+        nlp_ner_risers_h: "In the news more since August 2021",
+        nlp_ner_fallers_h: "In the news less since August 2021",
+        nlp_lex_outlet_h: "Afghan Persian words by outlet (%)",
+        nlp_lex_sub: "See where Afghan and Iranian Persian differ in 88 word pairs, and how often 35 Pashto administrative words are used.",
+        nlp_lex_yearly_h: "Afghan Persian and Pashto words by year, 2014 to 2026",
+        nlp_lex_pairs_h: "Afghan and Iranian Persian, word by word",
+        nlp_lex_pashto_h: "Pashto administrative words in the news",
+        nlp_keyness_h: "Words used more or less since August 2021",
+        nlp_keyness_sub: "The words that set the news apart before and after August 2021.",
+        nlp_keyness_outlets_h: "Words that set each outlet apart",
+        nlp_colloc_h: "Most common two-word phrases, 2014 to 2026",
+        dict_card_h: "Build your own word list",
         dict_card_help: "Group related terms using commas or new lines. Run the analysis to see how often articles mention those terms. Select Save to account to reuse the list.",
         dict_name_placeholder: "Dictionary Name...",
         dict_save_chk: "Save to account",
-        btn_run_dict: "Run Dictionary Analytics",
-        dict_traj_h: "Custom Dictionary Coverage Trajectory",
-        dict_empty_msg: "Run a dictionary to see article counts, coverage over time, and matches by term.",
+        btn_run_dict: "See the results",
+        dict_traj_h: "Coverage of your word list over time",
+        dict_empty_msg: "Run your list to see how many stories match, year by year and word by word.",
         cohort_help: "Choose the outlet and dates for each group. To isolate changes over time, select the same outlet for both groups and vary the dates.",
         cohort_a_lbl: "Cohort A",
         cohort_b_lbl: "Cohort B",
         btn_compare_cohorts: "Compare Cohorts",
         cohort_empty_msg: "Compare both groups to see differences in framing, tone, and distinctive terms.",
-        cohort_framing_h: "Editorial Framing Comparison (%)",
-        cohort_tone_h: "Tone & Stance Comparison (%)",
-        alert_create_h: "Create Coverage Spike Alert Rule",
+        cohort_framing_h: "Angle of coverage (%)",
+        cohort_tone_h: "Tone of coverage (%)",
+        alert_create_h: "Create an alert for sudden jumps",
         alert_help: "Choose a keyword, a threshold above its baseline, and a check frequency. Add a webhook only if you want to send notifications to another tool.",
         alert_name_placeholder: "Alert Name (e.g. Women's Education Spike)",
         alert_kw_placeholder: "Keyword to monitor...",
@@ -2343,7 +2312,7 @@
         alert_webhook_placeholder: "Optional Webhook URL (Slack / Discord / Zapier)...",
         btn_create_alert: "Create & Evaluate Alert",
         btn_run_alerts: "Run All Rules Now",
-        alert_events_h: "Triggered Coverage Spike Notifications",
+        alert_events_h: "Your alerts",
         ask_input_aria: "Question for the archive",
         ask_mode_aria: "Answer format",
         ask_mode_research: "Answer & Charts",
@@ -2355,34 +2324,19 @@
         persona_tabs_aria: "Example questions by role",
         btn_pdf_brief: "PDF Brief",
         btn_word_brief: "Word (.docx)",
-        model_norm_h: "Why Charts Show Normalized Share (%), Not Raw Counts",
-        model_norm_p: "This archive contains 103,354 deduplicated domestic Afghan Persian articles mainly from Etilaatroz and Hasht-e Subh (other outlets are only a small fraction), spanning 2014–2026. It is a collected sample, not every article published: coverage per day varies and some days have few or no articles. International news is filtered at ingest, and that filter has not yet been independently validated. Every longitudinal and cross-outlet chart normalizes to % share of that outlet's or year's archived articles.",
-        model_arch_h: "How Anaram Answers Without Inventing Numbers",
-        model_arch_p: "Anaram splits two responsibilities: (1) deterministic archive queries compute all counts and percentages directly from the articles, and (2) the language component writes answers in Afghan Persian from the retrieved passages and exact counts, with source links for verification.",
-        eval_100_h: "100-Question Evaluation Suite",
-        eval_100_sub: "Results from the latest automated evaluation across 100 Afghan Persian and English questions.",
-        antihalluc_h: "Accuracy Benchmark History & Expert Reviews",
-        antihalluc_sub: "Version-by-version source hit rate, refusal of unanswerable prompts, date precision, speed, and expert verdicts.",
-        btn_export_reviews: "Export Expert Reviews (JSONL)",
-        training_runs_h: "Recorded Language Training Runs",
-        training_runs_sub: "Loaded from recorded Afghan Persian training logs.",
-        yearly_dist_h: "13-Year Archived Sample Distribution (2014–2026)",
-        yearly_dist_sub: "Collected sample, mainly Etilaatroz and Hasht-e Subh, with source links",
+        model_norm_h: "Why charts show percentages",
+        model_norm_p: "The archive holds more than 110,000 Afghan Persian news stories about Afghanistan, from 2014 to 2026. Most come from Etilaatroz and Hasht-e Subh, and other outlets make up a small part. It is a collected sample, not every story published, and the number of stories differs from day to day. The step that separates out international news has not yet been checked independently. For these reasons, charts show each topic’s share of the stories from that year or outlet.",
+        model_arch_h: "Where the numbers in an answer come from",
+        model_arch_p: "Two jobs are kept apart. Counts and percentages are calculated directly from the articles. The text of the answer is then written in Afghan Persian from the articles that were found and those calculated numbers. The aim is that Anaram never makes up a number, and that every claim links to its source.",
+        eval_100_h: "The 100-question test",
+        eval_100_sub: "Results of the latest automatic test, in Persian and English.",
+        antihalluc_h: "Accuracy from version to version",
+        antihalluc_sub: "How often each version found the right story, kept to the right date and declined to answer when the archive had nothing.",
+        training_runs_h: "Language training",
+        training_runs_sub: "Progress recorded while training the model on Afghan Persian.",
+        yearly_dist_h: "Stories by year, 2014 to 2026",
+        yearly_dist_sub: "Mostly from Etilaatroz and Hasht-e Subh, with links to the source",
         indexed_passages_lbl: "indexed passages",
-        support_h: "Support Preserving Afghan Persian Media Memory",
-        support_sub: "Independent Afghan news archives face severe link rot and disappearance. Community support and research partnerships help keep Anaram online and accessible.",
-        tier1_badge: "Open Public Access",
-        tier1_h: "Community Archive",
-        tier1_p: "Free access to the 34-province interactive atlas, Afghan Persian archive search, and permanent Wayback citations for students, citizens, and journalists.",
-        tier1_price: "Free",
-        tier2_badge: "For Journalists & Researchers",
-        tier2_h: "Researcher & Newsroom Pro",
-        tier2_p: "Advanced research tools including cross-outlet event comparison, custom keyword dictionaries, cohort comparisons, spike alerts, and PDF/Word briefs.",
-        btn_github: "Explore on GitHub",
-        tier3_badge: "Preservation Patron",
-        tier3_h: "Sponsor Hosting & Archiving",
-        tier3_p: "Help fund monthly server costs and preserve endangered Afghan Persian news archives.",
-        btn_support_anaram: "Support Anaram",
         btn_close: "Close",
         acct_options_aria: "Account options",
         btn_sign_in: "Sign In",
@@ -2394,8 +2348,6 @@
         auth_email_placeholder: "Email address",
         auth_pass_aria: "Password",
         auth_pass_placeholder: "Password (min 6 chars)",
-        btn_activate_pro: "Activate Pro Preview",
-        btn_switch_free: "Switch to Free Plan",
         btn_sign_out: "Sign Out",
         api_keys_h: "REST API Keys (X-API-Key)",
         api_key_placeholder: "Key label (e.g. Research Script)",
@@ -2404,24 +2356,20 @@
         btn_open_source: "Open Permanent Source",
         btn_copy_apa: "Copy APA Citation",
         btn_copy_bibtex: "Copy BibTeX",
-        reader_apa_h: "APA Academic Citation",
-        reader_bibtex_h: "BibTeX Citation",
+        reader_apa_h: "APA citation",
+        reader_bibtex_h: "BibTeX citation",
         loader_stage_1: "Searching archived reports…",
         loader_stage_2: "Selecting the most relevant reports…",
         loader_stage_3: "Checking archive dates and counts…",
         loader_stage_4: "Verifying source links and writing answer…",
         pro_gate_title_prefix: "Unlock",
-        pro_gate_default_msg: "Free accounts include the 34-Province Atlas, multi-filter Archive Search, and 3 daily asks. Sign in or activate Pro to open advanced research tools.",
+        pro_gate_default_msg: "Free accounts include the Province map, multi-filter Archive Search, and 3 daily asks. Sign in or activate Pro to open advanced research tools.",
         pro_gate_cta: "Sign In / Activate Pro Preview",
-        acct_pill_pro_prefix: "Pro",
         err_auth_failed: "Authentication failed. Please check your email and password.",
         acct_daily_asks: "Daily Asks",
         acct_unlimited: "Unlimited",
         acct_csv_cap: "CSV Cap",
         acct_rows_unit: "rows",
-        acct_pro_reports: "Advanced Reports & PDF",
-        acct_unlocked: "Unlocked",
-        acct_pro_required: "Pro Required",
         api_revoked: "Revoked",
         api_active: "Active",
         api_revoke_btn: "Revoke",
@@ -2448,9 +2396,9 @@
         badge_lang_ok: "Language checked",
         badge_lang_warn: "Style notice",
         verify_claim_lbl: "Claim",
-        verify_support_h: "Supporting Evidence",
+        verify_support_h: "Stories that support it",
         verify_no_support: "No direct supporting reports found.",
-        verify_contra_h: "Contradicting / Denial Evidence",
+        verify_contra_h: "Stories that contradict it",
         verify_no_contra: "No contradicting or denial reports found.",
         chart_dl_png: "Download PNG",
         chart_disclaimer: "Based on 103,354 archived domestic Afghan articles, mainly from Etilaatroz and Hasht-e Subh (2014–2026; a collected sample).",
@@ -2464,11 +2412,11 @@
         quota_reached: "Daily Free Limit Reached (3/3)",
         quota_unlock_title: "Unlimited Ask & Follow-ups",
         map_all_topics: "All Topics",
-        eval_sub_tpl: "Evaluated {n} Afghan Persian & English questions.",
-        eval_kpi_routing: "Tool Routing",
-        eval_kpi_args: "Arg Accuracy",
-        eval_kpi_exec: "Exec Pass",
-        eval_kpi_dialect: "Afghan Persian",
+        eval_sub_tpl: "The latest automatic test used {n} questions in Persian and English.",
+        eval_kpi_routing: "Right kind of search chosen",
+        eval_kpi_args: "Question details understood",
+        eval_kpi_exec: "Answered without an error",
+        eval_kpi_dialect: "Written in Afghan Persian",
         eval_no_data: "No automated evaluation report recorded yet.",
         training_no_data: "No training logs imported yet.",
         framing_unlock_btn: "Unlock Pro Sentiment & Framing",
@@ -2479,24 +2427,24 @@
         period_lbl: "Period",
         events_pro_title: "Cross-Outlet Event Clustering & Timelines",
         events_pro_detail: "Activate Researcher Pro to inspect multi-outlet timelines and side-by-side framing comparisons.",
-        events_kpi_unit: "Cross-Outlet Events",
-        events_window_unit: "Day Window",
-        events_first_mover: "First-to-Report Leaderboard:",
+        events_kpi_unit: "shared events",
+        events_window_unit: "days",
+        events_first_mover: "Who reported first:",
         events_outlets_unit: "outlets",
         events_reports_unit: "reports",
         events_first_lbl: "1st:",
-        events_divergence: "Framing Divergence",
+        events_divergence: "Different angles",
         events_none_found: "No matching multi-outlet events found.",
         events_span_days: "d span",
         events_first_broken: "First reported by",
         events_btn_synth: "Event Summary",
-        events_compare_h: "Side-by-Side Outlet Framing Comparison",
+        events_compare_h: "How each outlet covered it",
         th_outlet: "Outlet",
         th_date_days: "Date (+Days)",
         th_framing: "Framing",
         th_tone: "Tone",
         th_headline: "Headline",
-        events_timeline_h: "Chronological Coverage Timeline",
+        events_timeline_h: "Stories in order of publication",
         events_sum_loading: "Preparing cross-outlet comparison summary…",
         nlp_pro_title: "Language Analysis (Topics, Names, Vocabulary & Phrases)",
         th_topic_fa: "Topic (Afghan Persian)",
@@ -2544,6 +2492,14 @@
         starter_open_archive: "Open multi-filter Archive & CSV/JSONL export",
       },
       fa: {
+        privacy_link: "داده‌ها و حریم خصوصی شما",
+        about_p: "با آنارام می‌خواهیم خبرهای فارسی افغانستان همیشه در دسترس باشد و هر کس بتواند از آن‌ها بپرسد و پاسخ را با خبر اصلی بسنجد. اگر پیشنهادی دارید یا می‌خواهید با ما همکاری کنید، به ما بنویسید.",
+        about_lead: "آنارام را Gandom AI ساخته است. ما در زمینه دیجیتال‌سازی، هوش مصنوعی و ارتباطات کار می‌کنیم.",
+        about_title: "درباره ما",
+        path_network_copy: "شبکه سه‌بعدی افراد، گروه‌ها، کشورها و ولایت‌ها را بچرخانید و پیوندشان را ببینید.",
+        path_network: "چه کسی در کنار چه کسی",
+        path_charts_copy: "ببینید نام‌ها و موضوعات از ۲۰۱۴ تا امروز چگونه پررنگ و کم‌رنگ شده‌اند.",
+        path_charts: "خبرها در نمودار",
         brand_name: "آنارام",
         page_title: "آنارام · پژوهش رسانه‌های فارسی افغانستان",
         account_title: "حساب کاربری آنارام",
@@ -2572,19 +2528,21 @@
         atlas_empty: "برای این ولایت با فیلترهای کنونی خبری در آرشیف پیدا نشد.",
         archive_coverage: "نمای کلی پوشش خبری",
         archive_matches: "خبرهای یافت‌شده",
-        events_heading: "مقایسه پوشش یک رویداد در رسانه‌ها",
-        events_intro: "ببینید رسانه‌ها چگونه یک رویداد واحد را پوشش داده‌اند. آنارام خبرهای هم‌موضوع در یک دوره ۵ روزه را کنار هم می‌گذارد تا عنوان‌ها و تاریخ نشر را مقایسه کنید.",
+        events_heading: "یک رویداد، چند روایت",
+        events_intro: "ببینید هر رسانه یک رویداد را چگونه و چه وقت گزارش داده است. خبرهای هم‌موضوع در یک دوره پنج‌روزه کنار هم آمده‌اند.",
         events_list_title: "فهرست رویدادها",
         events_empty: "رویدادی را انتخاب کنید تا عنوان‌ها، زاویه پوشش، لحن و تاریخ نشر رسانه‌ها را مقایسه کنید.",
-        nlp_heading: "بررسی موضوعات، نام‌ها و واژگان خبرها",
-        nlp_intro: "موضوعات اصلی، نام‌هایی که کنار هم می‌آیند و واژه‌های پرتکرار یا تغییریافته را در آرشیف ببینید.",
-        model_heading: "روش کار و محدودیت‌های آرشیف",
-        model_intro: "ببینید آرشیف چه خبرهایی را در بر می‌گیرد، نمودارها چگونه حساب می‌شوند و دقت آنارام چگونه سنجیده می‌شود.",
-        model_scope_title: "دامنه آرشیف و شیوه پاسخ‌گویی",
+        nlp_heading: "موضوعات، نام‌ها و واژه‌ها",
+        nlp_intro: "ببینید خبرها درباره چیست، کدام نام‌ها کنار هم می‌آیند و زبان خبر چگونه تغییر کرده است.",
+        model_heading: "آنارام چگونه کار می‌کند؟",
+        model_intro: "ببینید در آرشیف چه هست، پاسخ‌ها چگونه نوشته می‌شود و دقت آن‌ها چگونه سنجیده می‌شود.",
+        model_scope_title: "آرشیف و شیوه پاسخ‌گویی",
         atlas_tab: "نقشه ۳۴ ولایت",
         archive_tab: "جست‌وجو در آرشیف و زاویه پوشش",
         events_tab: "مقایسه رویدادها",
         nlp_tab: "موضوعات، نام‌ها و واژگان",
+        charts_tab: "نمودارها",
+        network_tab: "شبکه سه‌بعدی نام‌ها",
         dict_tab: "فهرست‌های واژه",
         cohort_tab: "مقایسه دو دوره یا رسانه",
         alerts_tab: "هشدار افزایش خبر",
@@ -2593,61 +2551,63 @@
         policy_tab: "سیاست‌گذار",
         researcher_tab: "پژوهشگر",
         workspace_title: "میز کار پژوهش",
-        methods_answer_copy: "پاسخ تنها بر پایه خبرهای موجود در آرشیف نوشته می‌شود.",
-        methods_answer: "پاسخ و لینک منابع",
-        methods_count_copy: "شمار خبرها و درصد پوشش به‌صورت دقیق و خودکار از آرشیف حساب می‌شود، نه به شکل حدسی.",
-        methods_count: "شمارش دقیق و روندها",
-        methods_route_copy: "آنارام بر اساس پرسش شما، جست‌وجو یا شمارش مناسب را انتخاب می‌کند.",
-        methods_route: "تشخیص نوع پرسش",
-        methods_title: "آنارام چگونه پاسخ می‌دهد؟",
-        path_events_copy: "ببینید رسانه‌های مختلف چگونه یک رویداد واحد را در روزهای نزدیک به هم پوشش داده‌اند.",
-        path_events: "مقایسه پوشش یک رویداد",
-        path_atlas_copy: "یک ولایت را انتخاب کنید تا روند پوشش، موضوعات اصلی و خبرهای آرشیف آن را ببینید.",
-        path_intro: "بسته به نیاز کاری خود، یکی از بخش‌های زیر را انتخاب کنید.",
-        workflow_cite_copy: "خبر منبع را باز کنید و ارجاع آماده آن را در قالب APA یا BibTeX کاپی کنید.",
-        workflow_cite: "بررسی خبر اصلی",
-        workflow_compare_copy: "نمودارها را ببینید و تغییر سهم پوشش را در رسانه‌ها و سال‌های مختلف مقایسه کنید.",
-        workflow_compare: "بررسی نمودارها و شواهد",
-        workflow_ask_copy: "پرسش خود را بنویسید، شکل پاسخ را انتخاب کنید و در صورت نیاز آن را به یک ولایت یا رسانه محدود کنید.",
-        workflow_ask: "پرسش خود را بپرسید",
-        workflow_intro: "با یک پرسش شروع کنید یا خودتان در آرشیف جست‌وجو کنید. آنارام خبرهایی را که پاسخ از آن‌ها گرفته شده، نشان می‌دهد.",
-        workflow_title: "از پرسش تا خبر منبع",
+        path_events_copy: "عنوان‌های رسانه‌ها درباره یک رویداد را کنار هم ببینید.",
+        path_events: "یک رویداد، چند روایت",
+        path_atlas_copy: "ببینید درباره هر یک از ۳۴ ولایت، سال به سال چه نوشته شده است.",
+        path_intro: "از یک ولایت، یک نام یا یک عنوان آغاز کنید. هر بخش، خبرها را از زاویه‌ای دیگر نشان می‌دهد.",
         archive_strip_title: "آرشیف در یک نگاه",
-        preview_try: "آزمودن این پرسش",
-        pipeline_cite: "نمایش لینک منبع",
-        pipeline_compare: "مقایسه پوشش خبری",
-        pipeline_search: "یافتن خبرهای مرتبط",
-        preview_question: "پوشش خبری آموزش دختران پس از سال ۲۰۲۱ چگونه تغییر کرد؟",
-        preview_label: "نمونه کار آنارام",
+        tasks_title: "کارهای کوتاه، کمک بزرگ",
+        tasks_intro: "یک متن کوتاه بخوانید و یک گزینه را انتخاب کنید. کمتر از یک دقیقه وقت می‌گیرد و به ما نشان می‌دهد آنارام در چه چیزی باید بهتر شود.",
+        task_support: "آیا خبر، جمله آنارام را تایید می‌کند؟",
+        task_support_copy: "یک جمله آنارام را با خبر منبع آن مقایسه کنید.",
+        task_relevant: "آیا این خبر به پرسش پاسخ می‌دهد؟",
+        task_relevant_copy: "یک پرسش و خبری را که آنارام برای آن یافته است بخوانید.",
+        task_event_pair: "آیا هر دو خبر درباره یک رویداد است؟",
+        task_event_pair_copy: "مکان، تاریخ و جزئیات دو خبر را مقایسه کنید.",
+        task_quote_speaker: "آیا این سخن از همین شخص است؟",
+        task_quote_speaker_copy: "سخن را در متن خبر بخوانید و ببینید گوینده آن کیست.",
+        tasks_start: "شروع",
+        tasks_hard: "پرسشی دارید که آنارام شاید در آن اشتباه کند؟",
+        tasks_hard_link: "یک پرسش دشوار بنویسید",
+        support_title: "از ما حمایت کنید",
+        support_intro: "آنارام با همراهی شما بهتر می‌شود. از این سه راه می‌توانید کمک کنید.",
+        support_ask_h: "بپرسید و نظر خود را بنویسید",
+        support_ask_p: "سپاسگزار می‌شویم اگر از آنارام پرسش کنید و بگویید هر پاسخ درست بود یا نه. لطفاً این را هم بنویسید که کدام بخش را بیشتر پسندیدید و کدام بخش باید بهتر شود.",
+        support_ask_btn: "پرسیدن از آنارام",
+        support_comment_btn: "نوشتن نظر",
+        support_tasks_h: "چند کار کوتاه انجام دهید",
+        support_tasks_p: "بررسی کار آنارام و پرسیدن از آن، راهی واقعی برای حمایت از ماست و آنارام را هوشمندتر و دقیق‌تر می‌سازد. تنها خواهش ما اندکی از وقت شماست.",
+        support_tasks_btn: "رفتن به کارهای کوتاه",
+        support_fund_h: "کمک کنید آنارام آنلاین و رایگان بماند",
+        support_fund_p: "اگر این پروژه را واقعاً می‌پسندید و می‌خواهید آنلاین و رایگان بماند، در تامین هزینه‌ها به کمک نیاز داریم. گردآوری خبرهای بیشتر برای کامل‌تر شدن آرشیف، آموزش و بهبود هوش مصنوعی آنارام و مهم‌تر از همه، هزینه سرور، بودجه‌ای می‌خواهد که اکنون از توان مالی ما بیرون است. اگر می‌توانید حمایت کنید یا در یافتن حمایت به ما کمک کنید، لطفاً به ما بنویسید.",
+        support_copy: "کاپی آدرس",
+        support_copied: "آدرس کاپی شد",
         landing_how: "آنارام چگونه کار می‌کند؟",
         nav_home: "صفحه اصلی",
         skip_main: "رفتن به متن اصلی",
         landing_eyebrow: "جست‌وجو و پژوهش در آرشیف رسانه‌های افغانستان",
         landing_title: "از آرشیف بپرسید.",
         landing_title_em: "خبر منبع را ببینید.",
-        landing_lede: "در بیش از ۱۰۰ هزار خبر فارسی افغانستان جست‌وجو و پژوهش کنید. به فارسی افغانستان یا انگلیسی بپرسید، تغییر پوشش رسانه‌ها را ببینید و خبر اصلی هر پاسخ را بررسی کنید.",
-        landing_ask: "رفتن به بخش پرسش",
-        landing_atlas: "دیدن نقشه ۳۴ ولایت",
+        landing_lede: "بیش از ۱۱۰ هزار خبر فارسی افغانستان، از ۲۰۱۴ تا امروز. به فارسی یا انگلیسی بپرسید و پاسخ را با خبر اصلی آن بسنجید.",
+        landing_atlas: "نقشه ولایت‌ها",
         metric_articles: "خبرهای آرشیف",
         metric_provinces: "ولایت در نقشه",
         metric_years: "دوره آرشیف",
-        archive_scope: "این آرشیف نمونه‌ای گردآوری‌شده است؛ بیشتر آن از اطلاعات روز و ۸صبح است و همه خبرهای منتشرشده را در بر نمی‌گیرد. جداسازی خبرهای بین‌المللی هنوز به‌گونه مستقل بررسی نشده است.",
-        path_title: "بخش‌های آنارام",
+        archive_scope: "بیشتر این خبرها از اطلاعات روز و ۸صبح است.",
+        path_title: "میز پژوهش رسانه‌های افغانستان",
         path_search: "جست‌وجو در آرشیف",
-        path_search_copy: "بر پایه واژه، تاریخ، ولایت یا رسانه جست‌وجو کنید. هر خبر را باز کنید تا خلاصه، لینک منبع و ارجاع آن را ببینید.",
-        path_workspace: "میز کار پژوهش",
-        path_workspace_copy: "فهرست واژه‌های دلخواه بسازید، دو دوره یا رسانه را مقایسه کنید و افزایش ناگهانی خبرها را دنبال کنید.",
-        landing_method_note: "آنارام پاسخ‌ها را تنها از روی خبرهای موجود در آرشیف می‌نویسد و شمار خبرها و درصدها را به‌صورت خودکار و دقیق حساب می‌کند. روش کار و محدودیت‌های آرشیف را اینجا بخوانید.",
-        landing_method: "خواندن روش کار و محدودیت‌ها",
+        path_search_copy: "خبر را با واژه، تاریخ، ولایت یا رسانه پیدا کنید و منبع آن را باز کنید.",
+        path_workspace: "میز کار شما",
+        path_workspace_copy: "واژه‌های خود را دنبال کنید و دو دوره یا دو رسانه را با هم مقایسه کنید.",
         starter_help: "نقش کاری خود را انتخاب کنید. با کلیک روی هر نمونه، پرسش فوراً فرستاده می‌شود.",
         guide_atlas: "دوره یا موضوع را انتخاب کنید، یا واژه‌ای بنویسید و «نمایش روی نقشه» را بزنید.",
         guide_archive: "واژه‌ای بنویسید یا فیلترها را انتخاب کنید و «جست‌وجو در آرشیف» را بزنید. روی هر خبر کلیک کنید تا متن، لینک منبع و ارجاع آن باز شود.",
         guide_events: "با واژه، دوره یا رسانه فیلتر کنید. روی یک رویداد کلیک کنید تا عنوان‌ها و تاریخ نشر رسانه‌های مختلف را کنار هم ببینید.",
         guide_language: "یکی از بخش‌های زیر را انتخاب کنید تا موضوعات اصلی، پیوند نام‌ها، تفاوت واژگان یا واژه‌های پرتغییر را ببینید.",
-        guide_model: "پیش از نقل هر عدد در گزارش خود، دامنه آرشیف و شیوه محاسبه نمودار را بخوانید. در پایین نیز نتیجه آزمایش‌های دقت آنارام آمده است.",
+        guide_model: "پیش از نقل یک عدد، ببینید آرشیف چه خبرهایی را در بر دارد و آن عدد چگونه شمرده شده است.",
         guide_account: "برای دیدن حساب، پژوهش‌های ثبت‌شده و کلیدهای API وارد شوید یا حساب تازه بسازید.",
         guide_reader: "برای اطمینان از متن کامل، لینک خبر اصلی را باز کنید. ارجاع آماده را می‌توانید در قالب APA یا BibTeX کاپی کنید.",
-        guide_workspace: "در این بخش می‌توانید فهرست واژه‌های مرتبط بسازید، دو گروه از خبرها را مقایسه کنید و افزایش ناگهانی پوشش را پیگیری کنید.",
+        guide_workspace: "فهرست واژه‌های خود را بسازید، دو گروه خبر را مقایسه کنید و افزایش ناگهانی پوشش را دنبال کنید.",
         tagline: "آرشیف پژوهشی رسانه‌های فارسی افغانستان · ۲۰۱۴ تا ۲۰۲۶",
         nav_ask: "پرسش",
         sources_title: "خبرهای منبع",
@@ -2656,10 +2616,10 @@
         nav_workspace: "میز کار",
         nav_about: "روش کار",
         ask_hero_title: "از آرشیف بپرسید",
-        ask_hero_sub: "پرسش خود را به فارسی افغانستان یا انگلیسی بنویسید و شکل پاسخ را انتخاب کنید. در صورت نیاز، آن را به یک ولایت یا رسانه محدود کنید و سپس خبرهای منبع را ببینید.",
+        ask_hero_sub: "همان‌گونه که از یک همکار می‌پرسید، به فارسی یا انگلیسی بپرسید. خبرهای منبع همراه پاسخ می‌آید.",
         ask_btn: "پرسیدن از آنارام",
         map_heading: "نقشه پوشش خبری ۳۴ ولایت افغانستان",
-        map_sub: "یک ولایت را روی نقشه یا از فهرست انتخاب کنید تا روند پوشش، رسانه‌ها و خبرهای آن را ببینید.",
+        map_sub: "یک ولایت را انتخاب کنید تا ببینید پوشش آن چگونه تغییر کرده است و خبرهای آن را بخوانید.",
         apply: "نمایش روی نقشه",
         legend_low: "خبر کمتر",
         legend_high: "خبر بیشتر",
@@ -2671,7 +2631,7 @@
         outlet_share: "سهم هر رسانه",
         primary_reports: "خبرهای آرشیف این ولایت (برای خواندن و دریافت لینک کلیک کنید)",
         archive_heading: "جست‌وجو در آرشیف خبرها",
-        archive_sub: "در میان بیش از ۱۰۳ هزار خبر، بر پایه رسانه، ولایت، موضوع، نام‌ها، زاویه پوشش و لحن جست‌وجو کنید.",
+        archive_sub: "در بیش از ۱۱۰ هزار خبر، با واژه، رسانه، ولایت، موضوع یا نام جست‌وجو کنید.",
         search_btn: "جست‌وجو در آرشیف",
         nav_main_aria: "منوی اصلی",
         nav_account: "حساب کاربری",
@@ -2736,15 +2696,15 @@
         opt_to_2019: "تا ۲۰۱۹",
         btn_save_query: "ثبت این جست‌وجو",
         btn_period_summary: "خلاصه این دوره",
-        btn_jsonl_pro: "بارگیری JSONL (پژوهشی)",
+        btn_jsonl_pro: "بارگیری JSONL",
         kpi_matching_articles: "خبرهای یافت‌شده",
         kpi_pre_aug2021: "۲۰۱۴ تا اسد ۱۴۰۰",
         kpi_post_aug2021: "اسد ۱۴۰۰ تا ۲۰۲۶",
         kpi_annual_shift: "تغییر سالانه",
         arc_chart_trajectory: "روند پوشش خبری (۲۰۱۴ تا ۲۰۲۶)",
         arc_chart_outlets: "سهم رسانه‌ها از این خبرها",
-        framing_heading: "زاویه پوشش و لحن رسانه‌ها در دو دوره",
-        framing_sub: "مقایسه زاویه پوشش (امنیت، حقوق بشر، اقتصاد، دیپلماسی و امور بشردوستانه) و لحن خبرها در آرشیف (عمدتاً اطلاعات روز و ۸صبح) میان دو دوره ۲۰۱۴ تا ۲۰۲۱ و ۲۰۲۱ تا ۲۰۲۶.",
+        framing_heading: "رسانه‌ها خبر را از چه زاویه‌ای می‌نویسند؟",
+        framing_sub: "زاویه و لحن خبرها را پیش و پس از اسد ۱۴۰۰ مقایسه کنید.",
         chart_framing_outlet_t: "سهم هر زاویه پوشش در رسانه‌ها (درصد)",
         chart_tone_outlet_t: "سهم هر لحن خبری در رسانه‌ها (درصد)",
         chart_framing_era_t: "تغییر زاویه پوشش پیش و پس از اسد ۱۴۰۰ (درصد)",
@@ -2763,26 +2723,26 @@
         nlp_sub_keyness: "واژه‌های پرتغییر و هم‌نشین",
         nlp_top_topics_h: "پرتکرارترین موضوعات آرشیف",
         nlp_topic_shift_h: "تغییر سهم موضوعات پس از اسد ۱۴۰۰ (درصد)",
-        nlp_topic_shift_sub: "عدد مثبت یعنی افزایش پس از اسد ۱۴۰۰ · عدد منفی یعنی کاهش نسبت به ۲۰۱۴ تا ۲۰۲۱",
+        nlp_topic_shift_sub: "عدد مثبت یعنی پوشش بیشتر پس از اسد ۱۴۰۰ و عدد منفی یعنی پوشش کمتر.",
         nlp_topic_evol_h: "روند موضوعات اصلی در گذر زمان (۲۰۱۴ تا ۲۰۲۶)",
         nlp_topic_cat_h: "فهرست کامل موضوعات، واژه‌های کلیدی و تغییر سهم",
         nlp_ner_graph_h: "نقشه پیوند نام‌ها، نهادها و مکان‌ها",
-        nlp_ner_graph_sub: "روی هر نام کلیک کنید تا ببینید بیشتر همراه با چه کسانی یا نهادهایی در خبرها آمده است.",
+        nlp_ner_graph_sub: "روی یک نام کلیک کنید تا ببینید در خبرها کنار چه نام‌هایی آمده است.",
         badge_person: "شخص",
         badge_org: "نهاد یا گروه",
         badge_loc: "مکان",
-        nlp_ner_ego_h: "بررسی پیوند یک نام (با چه کسانی همراه آمده است؟)",
+        nlp_ner_ego_h: "یک نام در کنار چه کسانی آمده است؟",
         ner_q_placeholder: "نام شخص یا نهاد (مثلاً اشرف غنی، سازمان ملل)…",
         btn_inspect: "بررسی پیوندها",
         nlp_ner_risers_h: "نام‌ها و نهادهایی که پس از اسد ۱۴۰۰ بیشتر مطرح شدند",
         nlp_ner_fallers_h: "نام‌ها و نهادهایی که پس از اسد ۱۴۰۰ کمتر مطرح شدند",
         nlp_lex_outlet_h: "سهم واژگان فارسی افغانستان در هر رسانه (درصد)",
-        nlp_lex_sub: "مقایسه ۸۸ جفت واژه فارسی افغانستان و فارسی ایران، به همراه ۳۵ واژه اداری پشتو در آرشیف خبرها.",
+        nlp_lex_sub: "تفاوت فارسی افغانستان و فارسی ایران را در ۸۸ جفت واژه ببینید، همراه با ۳۵ واژه اداری پشتو.",
         nlp_lex_yearly_h: "تغییر سالانه واژگان و وام‌واژه‌های پشتو (۲۰۱۴ تا ۲۰۲۶)",
         nlp_lex_pairs_h: "مقایسه جفت‌واژه‌های فارسی افغانستان و فارسی ایران در آرشیف",
         nlp_lex_pashto_h: "واژه‌های پشتو و اداری در رسانه‌های فارسی افغانستان",
         nlp_keyness_h: "واژه‌هایی که پس از اسد ۱۴۰۰ بیشتر یا کمتر به کار رفتند",
-        nlp_keyness_sub: "مقایسه بسامد واژه‌ها در ۱۰۳٬۳۵۴ خبر میان دوره ۲۰۱۴ تا ۲۰۲۱ و ۲۰۲۱ تا ۲۰۲۶.",
+        nlp_keyness_sub: "واژه‌هایی که خبرهای پیش و پس از اسد ۱۴۰۰ را از هم جدا می‌کند.",
         nlp_keyness_outlets_h: "واژه‌های متمایز هر رسانه",
         nlp_colloc_h: "ترکیب‌های دوواژه‌ای پرتکرار در آرشیف (۲۰۱۴ تا ۲۰۲۶)",
         dict_card_h: "ساختن و بررسی فهرست واژه‌های دلخواه",
@@ -2824,34 +2784,19 @@
         persona_tabs_aria: "پرسش‌های نمونه بر پایه نقش کاری",
         btn_pdf_brief: "بارگیری PDF",
         btn_word_brief: "بارگیری Word",
-        model_norm_h: "چرا نمودارها درصد سهم را نشان می‌دهند، نه شمار خام؟",
-        model_norm_p: "این آرشیف ۱۰۳٬۳۵۴ خبر داخلی به فارسی افغانستان (۲۰۱۴ تا ۲۰۲۶) را در بر دارد که بخش اصلی آن از اطلاعات روز و ۸صبح است و دیگر رسانه‌ها سهم کوچکی دارند. این مجموعه یک نمونه گردآوری‌شده است، نه همه خبرهای منتشرشده؛ شمار خبرها در روزهای مختلف یکسان نیست. جداسازی خبرهای بین‌المللی هنوز به‌گونه مستقل بررسی نشده است. از همین رو، نمودارها سهم درصدی هر موضوع را در همان سال یا رسانه نشان می‌دهند.",
-        model_arch_h: "آنارام چگونه پاسخ می‌نویسد و چرا عدد از خود نمی‌سازد؟",
+        model_norm_h: "چرا نمودارها درصد را نشان می‌دهند؟",
+        model_norm_p: "این آرشیف بیش از ۱۱۰ هزار خبر داخلی به فارسی افغانستان (۲۰۱۴ تا ۲۰۲۶) را در بر دارد که بخش اصلی آن از اطلاعات روز و ۸صبح است و دیگر رسانه‌ها سهم کوچکی دارند. این مجموعه یک نمونه گردآوری‌شده است، نه همه خبرهای منتشرشده؛ شمار خبرها در روزهای مختلف یکسان نیست. جداسازی خبرهای بین‌المللی هنوز به‌گونه مستقل بررسی نشده است. از همین رو، نمودارها سهم درصدی هر موضوع را در همان سال یا رسانه نشان می‌دهند.",
+        model_arch_h: "عددهای هر پاسخ از کجا می‌آید؟",
         model_arch_p: "در آنارام دو کار از هم جدا شده است: (۱) شمارش خبرها و محاسبه درصدها به‌صورت دقیق و خودکار روی آرشیف انجام می‌شود؛ (۲) متن پاسخ به فارسی افغانستان تنها از روی خبرهای یافت‌شده و همان عددهای محاسبه‌شده نوشته می‌شود. هدف این است که آنارام عددی از خود نسازد و هر ادعا لینک خبر منبع داشته باشد.",
-        eval_100_h: "آزمایش ۱۰۰ پرسش (تشخیص پرسش، استناد و فارسی افغانستان)",
-        eval_100_sub: "نتیجه آخرین آزمایش خودکار روی ۱۰۰ پرسش نمونه به فارسی افغانستان و انگلیسی.",
-        antihalluc_h: "پیشینه آزمایش‌های دقت و داوری خبرنگاران",
-        antihalluc_sub: "مقایسه نسخه‌های آنارام در یافتن خبر درست، پرهیز از پاسخ ساختگی، رعایت تاریخ درست، سرعت پاسخ‌گویی و نتیجه داوری خبرنگاران.",
-        btn_export_reviews: "بارگیری داوری‌ها (JSONL)",
-        training_runs_h: "پیشینه آموزش زبانی آنارام",
-        training_runs_sub: "برگرفته از گزارش‌های واقعی آموزش فارسی افغانستان.",
-        yearly_dist_h: "پراکندگی خبرهای آرشیف در ۱۳ سال (۲۰۱۴ تا ۲۰۲۶)",
-        yearly_dist_sub: "نمونه گردآوری‌شده، عمدتاً از اطلاعات روز و ۸صبح، همراه با لینک منبع",
+        eval_100_h: "آزمون ۱۰۰ پرسش",
+        eval_100_sub: "نتیجه تازه‌ترین آزمون خودکار به فارسی و انگلیسی.",
+        antihalluc_h: "دقت آنارام در هر نسخه",
+        antihalluc_sub: "هر نسخه چند بار خبر درست را یافته، تاریخ درست را رعایت کرده و در نبود خبر، از پاسخ دادن خودداری کرده است.",
+        training_runs_h: "آموزش زبانی آنارام",
+        training_runs_sub: "پیشرفت ثبت‌شده هنگام آموزش فارسی افغانستان.",
+        yearly_dist_h: "خبرها به تفکیک سال، ۲۰۱۴ تا ۲۰۲۶",
+        yearly_dist_sub: "بیشتر از اطلاعات روز و ۸صبح، همراه با لینک منبع",
         indexed_passages_lbl: "بخش نمایه‌شده",
-        support_h: "همراهی برای حفظ حافظه رسانه‌ای فارسی افغانستان",
-        support_sub: "آرشیف رسانه‌های مستقل افغانستان در معرض پاک شدن و از دست رفتن است. کمک‌های مردمی و همکاری نهادهای پژوهشی کمک می‌کند آنارام زنده و دسترس‌پذیر بماند.",
-        tier1_badge: "دسترسی همگانی",
-        tier1_h: "آرشیف عمومی",
-        tier1_p: "دسترسی رایگان به نقشه ۳۴ ولایت، جست‌وجو در آرشیف و لینک منابع ماندگار برای دانشجویان، خبرنگاران و شهروندان.",
-        tier1_price: "رایگان",
-        tier2_badge: "برای خبرنگاران و پژوهشگران",
-        tier2_h: "نسخه پژوهشی و تحریریه",
-        tier2_p: "ابزارهای پیشرفته پژوهش شامل مقایسه رویدادها، فهرست واژه‌های دلخواه، مقایسه دو دوره یا رسانه، هشدار افزایش خبر و خروجی PDF و Word.",
-        btn_github: "دیدن کد در گیت‌هاب",
-        tier3_badge: "حامی حفظ آرشیف",
-        tier3_h: "حمایت از سرور و آرشیف",
-        tier3_p: "کمک به هزینه ماهانه سرور و نگهداری آرشیف رسانه‌های فارسی افغانستان که در معرض ناپدید شدن قرار دارند.",
-        btn_support_anaram: "حمایت از آنارام",
         btn_close: "بستن",
         acct_options_aria: "گزینه‌های حساب کاربری",
         btn_sign_in: "ورود به حساب",
@@ -2863,8 +2808,6 @@
         auth_email_placeholder: "آدرس ایمیل",
         auth_pass_aria: "رمز عبور",
         auth_pass_placeholder: "رمز عبور (دست‌کم ۶ نویسه)",
-        btn_activate_pro: "فعال‌سازی نسخه آزمایشی پژوهشی",
-        btn_switch_free: "بازگشت به نسخه رایگان",
         btn_sign_out: "خروج از حساب",
         api_keys_h: "کلیدهای دسترسی API (X-API-Key)",
         api_key_placeholder: "نام کلید (مثلاً برنامه پژوهش)",
@@ -2882,15 +2825,11 @@
         pro_gate_title_prefix: "باز کردن بخش",
         pro_gate_default_msg: "در حساب رایگان به نقشه ۳۴ ولایت، جست‌وجو در آرشیف و ۳ پرسش روزانه دسترسی دارید. برای ابزارهای پیشرفته پژوهش وارد حساب خود شوید.",
         pro_gate_cta: "ورود یا فعال‌سازی نسخه پژوهشی",
-        acct_pill_pro_prefix: "پژوهشی",
         err_auth_failed: "ورود انجام نشد. لطفاً ایمیل یا رمز عبور را بررسی کنید.",
         acct_daily_asks: "پرسش روزانه",
         acct_unlimited: "نامحدود",
         acct_csv_cap: "سقف خروجی CSV",
         acct_rows_unit: "سطر",
-        acct_pro_reports: "گزارش‌های پیشرفته و PDF",
-        acct_unlocked: "فعال",
-        acct_pro_required: "نیازمند نسخه پژوهشی",
         api_revoked: "لغوشده",
         api_active: "فعال",
         api_revoke_btn: "لغو کلید",
@@ -2933,10 +2872,10 @@
         quota_reached: "سقف ۳ پرسش روزانه پر شد",
         quota_unlock_title: "پرسش نامحدود",
         map_all_topics: "همه موضوعات",
-        eval_sub_tpl: "آزمایش خودکار روی {n} پرسش به فارسی افغانستان و انگلیسی.",
-        eval_kpi_routing: "تشخیص درست ابزار",
-        eval_kpi_args: "دقت پارامترها",
-        eval_kpi_exec: "اجرای موفق",
+        eval_sub_tpl: "تازه‌ترین آزمون خودکار با {n} پرسش فارسی و انگلیسی انجام شده است.",
+        eval_kpi_routing: "انتخاب درست شیوه جست‌وجو",
+        eval_kpi_args: "فهم درست جزئیات پرسش",
+        eval_kpi_exec: "پاسخ بدون خطا",
         eval_kpi_dialect: "درستی فارسی افغانستان",
         eval_no_data: "هنوز گزارش آزمایش خودکار ثبت نشده است.",
         training_no_data: "هنوز گزارش آموزش ثبت نشده است.",
@@ -3087,7 +3026,6 @@
     function renderProGateHtml(featureTitle, detailMsg) {
       return `
         <div class="pro-gate-banner">
-          <span class="badge badge-rose">${tr('tier2_h')}</span>
           <h3 style="margin:10px 0 6px; font-family:'Cormorant Garamond','Vazirmatn',serif; font-size:26px;">${tr('pro_gate_title_prefix')} ${featureTitle}</h3>
           <p style="font-size:13.5px; color:var(--midnight-muted); max-width:560px; margin:0 auto 14px;">
             ${detailMsg || tr('pro_gate_default_msg')}
@@ -3109,7 +3047,7 @@
       const pill = document.getElementById('account-btn');
       if (currentAccount.is_pro) {
         pill.classList.add('pro');
-        pill.innerHTML = `${ico('product-account', 'product-icon')}<span>${tr('acct_pill_pro_prefix')} · ${currentAccount.display_name}</span>`;
+        pill.innerHTML = `${ico('product-account', 'product-icon')}<span>${tr('nav_account')}${currentAccount.display_name === 'Free Visitor' ? '' : ` · ${currentAccount.display_name}`}</span>`;
       } else {
         pill.classList.remove('pro');
         const rem = currentAccount.asks_remaining_today ?? 3;
@@ -3161,18 +3099,6 @@
       resetLazyWorkspaces();
     }
 
-    async function toggleDemoPlan(plan) {
-      const res = await apiFetch('/api/auth/upgrade-demo', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan }),
-      });
-      if (res.ok) {
-        await refreshAccountState();
-        resetLazyWorkspaces();
-      }
-    }
-
     function resetLazyWorkspaces() {
       window._eventsInit = false;
       window._nlpInit = false;
@@ -3190,27 +3116,20 @@
     async function renderAccountModalBody() {
       if (!currentAccount) return;
       const lim = currentAccount.limits || {};
-      const planText = currentLang === 'fa'
-        ? (currentAccount.is_pro ? tr('tier2_h') : tr('tier1_price'))
-        : currentAccount.plan_label;
       document.getElementById('acct-status-box').innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <div>
-            <strong>${currentAccount.display_name}</strong> <span style="font-size:12px; color:var(--midnight-muted);">(${currentAccount.email})</span>
+            ${currentAccount.authenticated ? `<strong>${currentAccount.display_name}</strong> <span style="font-size:12px; color:var(--midnight-muted);">(${currentAccount.email})</span>` : ''}
             <div style="font-size:12px; color:var(--midnight-muted); margin-top:3px;">
               ${tr('acct_daily_asks')}: <strong>${currentAccount.daily_ask_limit === null ? tr('acct_unlimited') : `${fmtNum(currentAccount.asks_used_today)} / ${fmtNum(currentAccount.daily_ask_limit)}`}</strong> ·
-              ${tr('acct_csv_cap')}: <strong>${fmtNum(lim.max_export_rows || 500)} ${tr('acct_rows_unit')}</strong> ·
-              ${tr('acct_pro_reports')}: <strong>${currentAccount.is_pro ? tr('acct_unlocked') : tr('acct_pro_required')}</strong>
+              ${tr('acct_csv_cap')}: <strong>${fmtNum(lim.max_export_rows || 500)} ${tr('acct_rows_unit')}</strong>
             </div>
           </div>
-          <span class="badge ${currentAccount.is_pro ? 'badge-sage' : 'badge-rose'}">${planText}</span>
         </div>
       `;
       document.getElementById('acct-auth-forms').style.display = currentAccount.authenticated ? 'none' : 'block';
       document.getElementById('acct-logged-in').style.display = currentAccount.authenticated ? 'block' : 'none';
       if (currentAccount.authenticated) {
-        document.getElementById('demo-pro-btn').style.display = (!currentAccount.is_pro && currentAccount.demo_upgrade_allowed) ? 'inline-flex' : 'none';
-        document.getElementById('demo-free-btn').style.display = (currentAccount.is_pro && currentAccount.demo_upgrade_allowed) ? 'inline-flex' : 'none';
         loadApiKeysList();
       }
     }
@@ -3251,6 +3170,25 @@
       loadApiKeysList();
     }
 
+    let evalReport = null;
+    function drawEvalReport() { // again after each change of language
+      // Render 100-question evaluation benchmark on About the Model page
+      const ev = evalReport;
+      const evKpis = document.getElementById('eval-kpis');
+      if (ev && evKpis) {
+        document.getElementById('eval-sub').textContent =
+          tr('eval_sub_tpl').replace('{n}', fmtNum(ev.total_questions));
+        evKpis.innerHTML = `
+          <div class="dkpi"><div class="v">${fmtNum(ev.tool_routing_accuracy_pct)}%</div><div class="l" data-i18n="eval_kpi_routing">${tr('eval_kpi_routing')}</div></div>
+          <div class="dkpi"><div class="v">${fmtNum(ev.argument_accuracy_pct)}%</div><div class="l" data-i18n="eval_kpi_args">${tr('eval_kpi_args')}</div></div>
+          <div class="dkpi"><div class="v">${fmtNum(ev.end_to_end_exec_pass_pct)}%</div><div class="l" data-i18n="eval_kpi_exec">${tr('eval_kpi_exec')}</div></div>
+          <div class="dkpi"><div class="v">${fmtNum(ev.afghan_persian_dialect_purity_pct)}%</div><div class="l" data-i18n="eval_kpi_dialect">${tr('eval_kpi_dialect')}</div></div>
+        `;
+      } else if (evKpis) {
+        evKpis.innerHTML = `<div style="font-size:13px; color:var(--midnight-muted);" data-i18n="eval_no_data">${tr('eval_no_data')}</div>`;
+      }
+    }
+
     function applyLanguage(lang) {
       currentLang = lang;
       updateProvinceNames();
@@ -3258,6 +3196,7 @@
       updateQuota();
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+      if (evalReport) drawEvalReport();
       const langLbl = document.getElementById('lang-btn-label');
       if (langLbl) langLbl.textContent = lang === 'fa' ? 'English' : 'فارسی افغانستان';
       document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -3284,7 +3223,7 @@
     });
 
     let currentExploreSub = 'atlas';
-    const EXPLORE_SUBS = new Set(['atlas', 'archive', 'events', 'nlp']);
+    const EXPLORE_SUBS = new Set(['atlas', 'charts', 'network', 'archive', 'events', 'nlp']);
 
     function toggleMethodBox(id) {
       const el = document.getElementById(id);
@@ -3351,6 +3290,7 @@
         window._nlpInit = true;
         loadNlpObservatory();
       }
+      window.explorePlus?.open(sub);
     }
 
     function openInExploreWithFilters(filters) {
@@ -3892,7 +3832,7 @@
         editor: [
           { kicker: 'Outlet Comparison', q: "How did TOLOnews and Etilaatroz cover girls' education before and after 2021?" },
           { kicker: 'Framing & Tone Check', q: 'Compare framing between Etilaatroz and BBC Persian' },
-          { kicker: 'Cross-Outlet Events', q: 'Which cross-outlet events had the widest coverage?' },
+          { kicker: 'Shared events', q: 'Which cross-outlet events had the widest coverage?' },
         ],
         policy: [
           { kicker: 'Provincial Impact', q: 'Which provinces got more coverage of drought?' },
@@ -4152,6 +4092,9 @@
         }
         await refreshAccountState();
         renderAskMiniReport(data);
+        const answerBox = document.getElementById('ask-answer');
+        answerBox.style.scrollMarginTop = `${document.querySelector('header').offsetHeight + 16}px`;
+        answerBox.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
       } finally {
         stopResearchLoader();
         document.getElementById('ask-loader').style.display = 'none';
@@ -4240,12 +4183,11 @@
       input.focus();
     }
 
-    document.getElementById('preview-try-btn').addEventListener('click', () => {
-      openAskWithQuestion(I18N[currentLang].preview_question);
-    });
     document.getElementById('landing-question-form').addEventListener('submit', event => {
       event.preventDefault();
-      openAskWithQuestion(document.getElementById('landing-question-input').value.trim());
+      const question = document.getElementById('landing-question-input').value.trim();
+      openAskWithQuestion(question);
+      if (question) runAsk();
     });
 
     // Bootstrap app
@@ -4297,21 +4239,7 @@
 
       await refreshAccountState();
 
-      // Render 100-question evaluation benchmark on About the Model page
-      const ev = ov.eval_report;
-      const evKpis = document.getElementById('eval-kpis');
-      if (ev && evKpis) {
-        document.getElementById('eval-sub').textContent =
-          tr('eval_sub_tpl').replace('{n}', fmtNum(ev.total_questions));
-        evKpis.innerHTML = `
-          <div class="dkpi"><div class="v">${fmtNum(ev.tool_routing_accuracy_pct)}%</div><div class="l" data-i18n="eval_kpi_routing">${tr('eval_kpi_routing')}</div></div>
-          <div class="dkpi"><div class="v">${fmtNum(ev.argument_accuracy_pct)}%</div><div class="l" data-i18n="eval_kpi_args">${tr('eval_kpi_args')}</div></div>
-          <div class="dkpi"><div class="v">${fmtNum(ev.end_to_end_exec_pass_pct)}%</div><div class="l" data-i18n="eval_kpi_exec">${tr('eval_kpi_exec')}</div></div>
-          <div class="dkpi"><div class="v">${fmtNum(ev.afghan_persian_dialect_purity_pct)}%</div><div class="l" data-i18n="eval_kpi_dialect">${tr('eval_kpi_dialect')}</div></div>
-        `;
-      } else if (evKpis) {
-        evKpis.innerHTML = `<div style="font-size:13px; color:var(--midnight-muted);" data-i18n="eval_no_data">${tr('eval_no_data')}</div>`;
-      }
+      evalReport = ov.eval_report; drawEvalReport();
 
       // Support opening a shared Pro analysis link (?shared=<id>)
       const urlParams = new URLSearchParams(window.location.search);
@@ -4351,7 +4279,7 @@
     document.getElementById('map-apply-btn').addEventListener('click', refreshMapData);
     document.getElementById('map-era').addEventListener('change', refreshMapData);
     document.getElementById('map-keyword').addEventListener('keydown', e => { if (e.key === 'Enter') refreshMapData(); });
-    document.getElementById('arc-search-btn').addEventListener('click', runArchiveSearch);
+    document.getElementById('arc-search-btn').addEventListener('click', () => runArchiveSearch());
     document.getElementById('arc-q').addEventListener('keydown', e => { if (e.key === 'Enter') runArchiveSearch(); });
     document.getElementById('ask-btn').addEventListener('click', runAsk);
     document.getElementById('ask-input').addEventListener('keydown', e => { if (e.key === 'Enter') runAsk(); });
@@ -4927,6 +4855,7 @@
         const res = await fetch('/api/reviews');
         if (!res.ok) return;
         const d = await res.json();
+        document.getElementById('accuracy-card').hidden = !(d.eval_history || []).length;
         const histWrap = document.getElementById('antihalluc-history-wrap');
         if (histWrap) {
           const hist = d.eval_history || [];
@@ -4979,6 +4908,8 @@
     init();
     loadExpertReviewsDashboard();
   </script>
+  <script src="/static/explore-plus.js"></script>
+  <script src="/static/home.js"></script>
   <script src="/static/tester.js"></script>
 </body>
 </html>

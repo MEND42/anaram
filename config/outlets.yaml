@@ -1,4 +1,4 @@
-# Anaram — Afghan Dari Media Outlets Configuration (2014–Present)
+# Anaram — Afghan Persian Media Outlets Configuration (2014–Present)
 # Each outlet includes historical + modern domains, optional :80 ports, and {year}
 # CDX prefix templates so Wayback mining captures year-accurate articles from 2014 to today.
 
@@ -30,7 +30,7 @@ outlets:
       - "\\.(jpg|jpeg|png|gif|svg|css|js|pdf|xml|ico|woff2?)(\\?.*)?$"
 
   tolonews_dari:
-    name: "TOLOnews Dari (طلوع‌نیوز)"
+    name: "TOLOnews Afghan Persian (طلوع‌نیوز)"
     language: "fa-AF"
     start_year: 2014
     cdx_prefixes:
@@ -42,7 +42,7 @@ outlets:
       - "\\.(jpg|jpeg|png|gif|svg|css|js|pdf|xml|ico|woff2?)(\\?.*)?$"
 
   pajhwok_dari:
-    name: "Pajhwok Afghan News Dari (پژواک)"
+    name: "Pajhwok Afghan News Afghan Persian (پژواک)"
     language: "fa-AF"
     start_year: 2014
     cdx_prefixes:
@@ -69,7 +69,7 @@ outlets:
       - "\\.(jpg|jpeg|png|gif|svg|css|js|pdf|xml|ico|woff2?)(\\?.*)?$"
 
   azadi_radio:
-    name: "Radio Azadi Dari (رادیو آزادی)"
+    name: "Radio Azadi Afghan Persian (رادیو آزادی)"
     language: "fa-AF"
     start_year: 2014
     cdx_prefixes:

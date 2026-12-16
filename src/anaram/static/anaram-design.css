@@ -1,0 +1,481 @@
+/* ==========================================================================
+   آنارام (Anaram) — Editorial Intelligence UI System, Iconography & Motion
+   Palette: Vanilla Cream (#FFF7E6) · Blush Petal (#F7C8D3) · Rosewood (#B46A72)
+            Sage Leaf (#A8B58A) · Misty Sky (#A9B7C6) · Midnight Lagoon (#2D3A47)
+   ========================================================================== */
+
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-med: 280ms;
+  --dur-slow: 520ms;
+}
+
+/* Subtle animated ambient editorial backdrop */
+body {
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -15% -10% auto -10%;
+  height: 62vh;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 46% 52% at 14% 18%, rgba(247, 200, 211, 0.36), transparent 68%),
+    radial-gradient(ellipse 42% 48% at 86% 14%, rgba(168, 181, 138, 0.25), transparent 66%),
+    radial-gradient(ellipse 38% 40% at 52% 0%, rgba(169, 183, 198, 0.20), transparent 65%);
+  animation: anaramAmbientDrift 22s ease-in-out infinite alternate;
+}
+
+@keyframes anaramAmbientDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(1.5%, 1.2%, 0) scale(1.03); }
+  100% { transform: translate3d(-1.2%, 0.6%, 0) scale(1.01); }
+}
+
+/* ==================== BESPOKE INLINE SVG ICON SYSTEM ==================== */
+.ico {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: -0.18em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur-fast) var(--ease-spring), opacity var(--dur-fast) ease;
+}
+
+.ico-sm { width: 13.5px; height: 13.5px; stroke-width: 1.9; }
+.ico-lg { width: 18px; height: 18px; stroke-width: 1.75; }
+
+/* Contextual icon micro-motions on button/tab hover */
+.btn:hover .ico-arrow,
+.followup-chip:hover .ico-arrow { transform: translateX(3px); }
+html[dir="rtl"] .btn:hover .ico-arrow,
+html[dir="rtl"] .followup-chip:hover .ico-arrow { transform: translateX(-3px); }
+
+.btn:hover .ico-dl { transform: translateY(2px); }
+.btn:hover .ico-spark { transform: rotate(18deg) scale(1.1); }
+.btn:hover .ico-search { transform: scale(1.1) rotate(-6deg); }
+.nav-btn:hover .ico,
+.subtab-btn:hover .ico,
+.persona-tab:hover .ico { transform: translateY(-1px) scale(1.06); }
+
+/* ==================== TOPBAR & BRAND MOTION ==================== */
+.topbar {
+  background: rgba(255, 247, 230, 0.84) !important;
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  transition: box-shadow var(--dur-med) ease, background var(--dur-med) ease;
+}
+
+.topbar.scrolled {
+  background: rgba(255, 251, 242, 0.94) !important;
+  box-shadow: 0 8px 28px rgba(45, 58, 71, 0.08);
+}
+
+.brand-logo {
+  transition: transform 0.45s var(--ease-spring), filter 0.35s ease;
+}
+.brand:hover .brand-logo {
+  transform: rotate(15deg) scale(1.06);
+  filter: drop-shadow(0 6px 14px rgba(180, 106, 114, 0.28));
+}
+
+/* Nav pills with icons & smooth pill elevation */
+.nav-pills {
+  position: relative;
+  background: rgba(255, 251, 242, 0.92) !important;
+  box-shadow: inset 0 1px 2px rgba(45, 58, 71, 0.05);
+}
+
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  position: relative;
+  z-index: 1;
+  transition: color var(--dur-fast) ease, background var(--dur-fast) ease, transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-med) ease !important;
+}
+
+.nav-btn:active { transform: scale(0.96); }
+.nav-btn.active {
+  background: linear-gradient(135deg, #2D3A47 0%, #3A4B5C 100%) !important;
+  box-shadow: 0 6px 18px rgba(45, 58, 71, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+.account-pill,
+.lang-toggle {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 7px;
+  transition: transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) ease, border-color var(--dur-fast) ease, background var(--dur-fast) ease !important;
+}
+.account-pill:hover,
+.lang-toggle:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(45, 58, 71, 0.09);
+}
+.account-pill:active,
+.lang-toggle:active { transform: scale(0.97); }
+
+/* ==================== UPGRADED EDITORIAL BUTTON SYSTEM ==================== */
+.btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  transition: transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-med) var(--ease-out-expo), background var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease !important;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.975) !important;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #B46A72 0%, #995058 100%) !important;
+  color: var(--vanilla-cream) !important;
+  border: 1px solid rgba(141, 73, 81, 0.35) !important;
+  box-shadow: 0 6px 18px rgba(180, 106, 114, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 247, 230, 0.22) 50%, transparent 80%);
+  transform: translateX(-120%);
+  transition: transform 0.65s var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 26px rgba(180, 106, 114, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+}
+
+.btn-primary:hover:not(:disabled)::after {
+  transform: translateX(120%);
+}
+
+.btn-dark {
+  background: linear-gradient(135deg, #2D3A47 0%, #3A4B5C 100%) !important;
+  box-shadow: 0 6px 18px rgba(45, 58, 71, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+.btn-dark:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 24px rgba(45, 58, 71, 0.26) !important;
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.86) !important;
+  border: 1px solid rgba(45, 58, 71, 0.15) !important;
+  box-shadow: 0 2px 6px rgba(45, 58, 71, 0.03);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: var(--blush-soft) !important;
+  border-color: rgba(180, 106, 114, 0.55) !important;
+  color: var(--rosewood-deep) !important;
+  box-shadow: 0 6px 16px rgba(180, 106, 114, 0.12);
+}
+
+/* ==================== ASK HERO & SEARCH DOCK ==================== */
+.ask-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px !important;
+  background:
+    radial-gradient(circle at 92% 12%, rgba(247, 200, 211, 0.32), transparent 36%),
+    radial-gradient(circle at 8% 88%, rgba(168, 181, 138, 0.20), transparent 40%),
+    linear-gradient(160deg, rgba(255, 252, 246, 0.98) 0%, rgba(255, 247, 230, 0.92) 100%) !important;
+  border: 1px solid rgba(180, 106, 114, 0.18) !important;
+  box-shadow: 0 18px 48px rgba(45, 58, 71, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+  animation: anaramFadeUp 0.5s var(--ease-out-expo) both;
+}
+
+/* Subtle Afghan octagonal watermark behind Ask Hero */
+.ask-hero::before {
+  content: "";
+  position: absolute;
+  top: -70px;
+  right: -70px;
+  width: 240px;
+  height: 240px;
+  background: url('/static/anaram-logo.png') center / contain no-repeat;
+  opacity: 0.045;
+  pointer-events: none;
+  animation: anaramSlowSpin 90s linear infinite;
+}
+
+@keyframes anaramSlowSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.ask-hero-title {
+  letter-spacing: -0.015em;
+  background: linear-gradient(135deg, #2D3A47 25%, #8D4951 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.ask-box-wrap {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border: 1.5px solid rgba(45, 58, 71, 0.16) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 10px 30px rgba(45, 58, 71, 0.07), inset 0 1px 0 #fff !important;
+  transition: border-color var(--dur-med) ease, box-shadow var(--dur-med) var(--ease-out-expo), transform var(--dur-med) var(--ease-spring) !important;
+}
+
+.ask-box-wrap:focus-within {
+  border-color: var(--rosewood) !important;
+  box-shadow: 0 14px 38px rgba(180, 106, 114, 0.16), 0 0 0 4px rgba(247, 200, 211, 0.45) !important;
+  transform: translateY(-1px);
+}
+
+/* Persona tabs & starter cards */
+.persona-tab,
+.subtab-btn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 7px;
+  transition: transform var(--dur-fast) var(--ease-spring), background var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur-med) ease !important;
+}
+
+.persona-tab:hover,
+.subtab-btn:hover {
+  transform: translateY(-1px);
+}
+
+.persona-tab.active,
+.subtab-btn.active {
+  box-shadow: 0 6px 16px rgba(45, 58, 71, 0.18);
+}
+
+.starter-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--dur-med) var(--ease-spring), box-shadow var(--dur-med) var(--ease-out-expo), border-color var(--dur-fast) ease, background var(--dur-fast) ease !important;
+  animation: anaramStaggerIn 0.36s var(--ease-out-expo) both;
+  animation-delay: calc(var(--stagger, 0) * 55ms);
+}
+
+.starter-card::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--rosewood), var(--sage-leaf));
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease;
+}
+
+.starter-card:hover {
+  transform: translateY(-3px) !important;
+  border-color: rgba(180, 106, 114, 0.45) !important;
+  box-shadow: 0 12px 26px rgba(45, 58, 71, 0.10) !important;
+}
+
+.starter-card:hover::before { opacity: 1; }
+
+/* ==================== ANIMATED RESEARCH LOADER ==================== */
+.anaram-loader-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(180, 106, 114, 0.32);
+  box-shadow: 0 10px 26px rgba(180, 106, 114, 0.14);
+  animation: anaramFadeUp 0.25s var(--ease-out-expo) both;
+}
+
+.anaram-orb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(180, 106, 114, 0.22);
+  border-top-color: var(--rosewood);
+  border-right-color: var(--sage-deep);
+  animation: anaramSpin 0.85s linear infinite;
+}
+
+@keyframes anaramSpin {
+  to { transform: rotate(360deg); }
+}
+
+.anaram-loader-dots::after {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  text-align: left;
+  animation: anaramDots 1.2s steps(4, end) infinite;
+}
+
+@keyframes anaramDots {
+  0% { content: ""; }
+  25% { content: "."; }
+  50% { content: ".."; }
+  75% { content: "..."; }
+}
+
+/* ==================== WORKSPACE, CARDS & CITATIONS MOTION ==================== */
+.workspace.active {
+  animation: anaramWorkspaceIn 0.34s var(--ease-out-expo) both !important;
+}
+
+@keyframes anaramWorkspaceIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes anaramFadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes anaramStaggerIn {
+  from { opacity: 0; transform: translateY(9px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+#ask-result.report-reveal {
+  animation: anaramFadeUp 0.42s var(--ease-out-expo) both;
+}
+
+.badge {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.badge-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sage-deep);
+  box-shadow: 0 0 0 0 rgba(74, 92, 53, 0.55);
+  animation: anaramPulseDot 2s ease-out infinite;
+}
+
+@keyframes anaramPulseDot {
+  0% { box-shadow: 0 0 0 0 rgba(74, 92, 53, 0.55); }
+  70% { box-shadow: 0 0 0 7px rgba(74, 92, 53, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(74, 92, 53, 0); }
+}
+
+.article-card {
+  transition: transform var(--dur-med) var(--ease-spring), box-shadow var(--dur-med) var(--ease-out-expo), border-color var(--dur-fast) ease !important;
+  animation: anaramStaggerIn 0.35s var(--ease-out-expo) both;
+  animation-delay: calc(var(--stagger, 0) * 45ms);
+}
+
+.article-card:hover {
+  transform: translateY(-2.5px) !important;
+  border-color: rgba(180, 106, 114, 0.5) !important;
+  box-shadow: 0 12px 24px rgba(45, 58, 71, 0.09) !important;
+}
+
+.followup-chip {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  transition: transform var(--dur-fast) var(--ease-spring), background var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease !important;
+}
+
+.followup-chip:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 14px rgba(180, 106, 114, 0.14);
+}
+
+.dkpi {
+  transition: transform var(--dur-med) var(--ease-spring), border-color var(--dur-fast) ease, box-shadow var(--dur-med) ease;
+}
+
+.dkpi:hover {
+  transform: translateY(-2px);
+  border-color: rgba(180, 106, 114, 0.42);
+  box-shadow: 0 8px 18px rgba(45, 58, 71, 0.06);
+}
+
+/* Interactive 34-Province Map Polish */
+.province-path {
+  transition: fill 0.25s ease, stroke 0.2s ease, stroke-width 0.2s ease, filter 0.25s ease;
+}
+.province-path:hover {
+  filter: drop-shadow(0 4px 10px rgba(180, 106, 114, 0.35));
+}
+.province-path.selected {
+  filter: drop-shadow(0 4px 12px rgba(45, 58, 71, 0.28));
+}
+
+/* Expert Review Bar Polish */
+#expert-review-bar {
+  background: linear-gradient(135deg, rgba(255, 251, 242, 0.96), rgba(252, 232, 238, 0.45)) !important;
+  border: 1px solid rgba(180, 106, 114, 0.22) !important;
+  box-shadow: 0 8px 22px rgba(45, 58, 71, 0.05);
+}
+
+/* Floating Editorial Toast Notification */
+.anaram-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 200;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 18px;
+  border-radius: 14px;
+  background: var(--midnight);
+  color: var(--vanilla-cream);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 16px 36px rgba(45, 58, 71, 0.26);
+  opacity: 0;
+  transform: translateY(14px) scale(0.96);
+  pointer-events: none;
+  transition: opacity 0.26s var(--ease-out-expo), transform 0.32s var(--ease-spring);
+}
+
+.anaram-toast.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Method popover smooth slide */
+.method-popover.open {
+  display: block;
+  animation: anaramFadeUp 0.22s var(--ease-out-expo) both;
+}
+
+/* Accessibility: respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

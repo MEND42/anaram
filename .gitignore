@@ -11,6 +11,8 @@ build/
 
 # Local archival data & raw publisher text (sync full archives to private Drive)
 data/
+models/
+*.gguf
 *.duckdb
 *.duckdb.wal
 *.parquet
@@ -23,3 +25,10 @@ data/
 # Env & OS
 .env
 .DS_Store
+tools/
+
+# Private: the GitHub repository is public
+docs/commercialization_plan.md
+docs/redteam/
+evalset/
+deploy/mac-studio/dns_before_move.txt

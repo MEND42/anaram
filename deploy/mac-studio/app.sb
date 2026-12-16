@@ -1,0 +1,14 @@
+;; macOS sandbox for the web app. Even if someone finds a hole in the app, it cannot read the owner's files,
+;; write outside data/, start other programs, or connect anywhere except this Mac.
+(version 1)
+(allow default)
+(deny file-read* (subpath "/Users") (subpath "/Volumes"))
+(allow file-read-metadata (subpath "/Users"))
+(allow file-read* (subpath (param "ROOT")))
+(deny file-read* (subpath (string-append (param "ROOT") "/.git")))
+(deny file-write*)
+(allow file-write* (subpath (string-append (param "ROOT") "/data")) (subpath "/private/var/folders") (subpath "/dev"))
+(deny network-outbound)
+(allow network-outbound (remote ip "localhost:8082") (remote ip "localhost:8083") (remote ip "localhost:8084"))
+(deny process-exec)
+(allow process-exec (subpath (string-append (param "ROOT") "/.venv")) (subpath "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework"))

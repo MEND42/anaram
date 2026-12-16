@@ -100,10 +100,12 @@ async function task(kind,first){
     const send=async b=>{for(const x of row.children)x.disabled=true;try{await api('/api/label-tasks/'+t.id,b);await refresh();await task(kind,false);scrollTo(0,0)}catch(x){ans.append(el('p',x.message,'msg err'));for(const y of row.children)y.disabled=false}};
     d.options.forEach(o=>{const b=el('button',o.label,'btn ghost big');b.onclick=()=>send({label:o.value});row.append(b)});
     const sk=el('button','نمی‌دانم، کار بعدی','back');sk.style.margin='0';sk.onclick=()=>send({skip:true});row.append(sk);ans.append(row);
-    main.replaceChildren(...[back,how,kind==='event_pair'?null:top,bodyEl,ans].filter(Boolean));
+    main.replaceChildren(...[back,how,kind==='event_pair'?null:top,bodyEl,ans].filter(Boolean));if(first)scrollTo(0,0);
   }catch(x){main.replaceChildren(el('p',x.message,'msg err'))}
 }
-refresh().then(home).catch(e=>main.replaceChildren(el('p',e.message)));
+const want=new URLSearchParams(location.search);
+history.scrollRestoration='manual';
+refresh().then(()=>{if(want.get('kind') in me.kinds)return task(want.get('kind'),true);home();if(want.has('write'))document.getElementById('bq').focus()}).catch(e=>main.replaceChildren(el('p',e.message)));
 </script>
 </body>
 </html>
