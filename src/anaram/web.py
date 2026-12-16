@@ -25,6 +25,8 @@ from anaram.alerts import (
 )
 from anaram.analytics import (
     get_corpus_profile,
+    OUTLET_LABELS,
+    PROVINCE_LOOKUP,
     ANARAM_PALETTE,
     compute_corpus_overview,
     compute_keyword_timeline,
@@ -100,7 +102,7 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=1500)
-    mode: str = Field("research", max_length=20)  # research | verify | brief
+    mode: str = Field("research", pattern="^(research|brief)$")
     outlet: Optional[str] = Field(None, max_length=40)
     year: Optional[int] = Field(None, ge=1900, le=2100)
     province: Optional[str] = Field(None, max_length=40)
@@ -136,8 +138,8 @@ class CustomDictionaryRequest(BaseModel):
     name: str
     terms: List[str]
     description: str = ""
-    start_year: int = 2014
-    end_year: int = 2026
+    start_year: int = Field(2014, ge=1900, le=2100)
+    end_year: int = Field(2026, ge=1900, le=2100)
     outlet: Optional[str] = None
     save: bool = False
 
@@ -755,7 +757,10 @@ def create_app(data_dir: Path = DEFAULT_DATA_DIR) -> FastAPI:
         req: CohortCompareRequest,
         _: Principal = Depends(require_pro("Custom Cohort Comparison")),
     ) -> Dict[str, Any]:
-        return compare_custom_cohorts(req.cohort_a, req.cohort_b, data_dir=data_dir)
+        try:
+            return compare_custom_cohorts(req.cohort_a, req.cohort_b, data_dir=data_dir)
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail="Check the cohort dates and filters.") from exc
 
     # ==================== PRO SPIKE ALERTS & SCHEDULED REPORTS ====================
 
@@ -941,6 +946,10 @@ def create_app(data_dir: Path = DEFAULT_DATA_DIR) -> FastAPI:
         request: Request,
         principal: Principal = Depends(get_principal),
     ) -> Dict[str, Any]:
+        if req.province and req.province.strip().lower() not in PROVINCE_LOOKUP:
+            raise HTTPException(status_code=422, detail="Unknown province")
+        if req.outlet and req.outlet not in OUTLET_LABELS:
+            raise HTTPException(status_code=422, detail="Unknown outlet")
         tester = identify(request, data_dir)
         if tester is not None and answers_today(tester["id"], data_dir) >= TESTER_DAILY_CAP:
             raise HTTPException(status_code=429, detail="امروز به سقف پرسش‌ها رسیده‌اید. فردا ادامه دهید.")
@@ -977,6 +986,7 @@ def create_app(data_dir: Path = DEFAULT_DATA_DIR) -> FastAPI:
                 "search_query": req.question.strip(),
                 "outlet_filter": req.outlet or None,
                 "year_filter": req.year,
+                "province_filter": req.province,
                 "top_k": req.top_k,
                 "retrieval_attempts": 0,
                 "analytics_result": None,
@@ -1007,22 +1017,17 @@ def create_app(data_dir: Path = DEFAULT_DATA_DIR) -> FastAPI:
                 "article_id": c.get("article_id"),
                 "outlet": c.get("outlet"),
                 "date_gregorian": c.get("published_date_gregorian"),
+                "dense_backend": c.get("dense_backend", "none"),
+                "rerank_backend": c.get("rerank_backend", "none"),
                 "dense_score": round(float(c.get("dense_score") or 0.0), 4),
                 "bm25_score": round(float(c.get("bm25_score") or 0.0), 4),
                 "rerank_score": c.get("rerank_score"),
             }
             for c in (result.get("retrieved_chunks") or [])[:5]
         ]
-        meta_p = data_dir / "rag" / "index_meta.json"
-        index_ver = "unknown"
-        if meta_p.exists():
-            try:
-                m_obj = json.loads(meta_p.read_text(encoding="utf-8"))
-                v2 = data_dir / "rag_v2" / "index_meta.json"
-                dense = json.loads(v2.read_text(encoding="utf-8"))["model_name"] if v2.exists() else m_obj.get("model_name", "minilm")
-                index_ver = f"{dense}+bm25+bge-reranker-v2-m3"
-            except Exception:
-                pass
+        index_ver = ",".join(sorted({
+            f"{c['dense_backend']}+fts+rerank:{c['rerank_backend']}" for c in retrieved_trace
+        })) or "no_retrieved_passages"
         resp = {
             "question": req.question,
             "mode": req.mode,

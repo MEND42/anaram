@@ -98,6 +98,7 @@ class AnaramState(TypedDict):
     search_query: str
     outlet_filter: Optional[str]
     year_filter: Optional[int]
+    province_filter: Optional[str]
     top_k: int
     retrieval_attempts: int
     analytics_result: Optional[Dict[str, Any]]
@@ -257,16 +258,17 @@ def _dialect_critic_map() -> Dict[str, str]:
     Only forms whose Afghan counterpart dominates real Afghan newspaper usage are flagged; words such as
     «دانشگاه» or «دادگاه» (used by the outlets themselves) no longer trigger warnings.
     """
+    fallback = {k: v for k, v in IRANIAN_TO_AFGHAN_DARI_MAP.items() if k not in {"دانشگاه", "دانشجو", "دادگاه"}}
     p = DEFAULT_DATA_DIR / "analysis" / "lexicon_evidence" / "proposed_critic_markers.json"
     try:
         mtime = p.stat().st_mtime
     except OSError:
-        return IRANIAN_TO_AFGHAN_DARI_MAP
+        return fallback
     if _CRITIC_MAP_CACHE["mtime"] != mtime:
         try:
-            _CRITIC_MAP_CACHE["map"] = json.loads(p.read_text(encoding="utf-8")).get("flag_iranian_forms") or IRANIAN_TO_AFGHAN_DARI_MAP
+            _CRITIC_MAP_CACHE["map"] = json.loads(p.read_text(encoding="utf-8")).get("flag_iranian_forms") or fallback
         except Exception:
-            _CRITIC_MAP_CACHE["map"] = IRANIAN_TO_AFGHAN_DARI_MAP
+            _CRITIC_MAP_CACHE["map"] = fallback
         _CRITIC_MAP_CACHE["mtime"] = mtime
     return _CRITIC_MAP_CACHE["map"]
 
@@ -395,6 +397,8 @@ def _call_openai_compatible_llm(
             cleaned = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL)
             cleaned = re.sub(r"</?(?:think|tool_call|tool_response)>", "", cleaned).strip()
             # Guard against degenerate single-word repetition from compact quantized models
+            if re.fullmatch(r"\W*PRIVATE\W*", cleaned):
+                return "PRIVATE"
             if not cleaned or len(cleaned) < 12:
                 return None
             tokens = cleaned.split()
@@ -856,7 +860,31 @@ def build_anaram_graph(data_dir: Path = DEFAULT_DATA_DIR, retriever: Optional[Hy
 
         for spec in planned:
             tname = spec["tool"]
-            targs = spec.get("arguments") or {}
+            targs = dict(spec.get("arguments") or {})
+            year, place, outlet = (state.get(k) for k in ("year_filter", "province_filter", "outlet_filter"))
+            supports_scope = tname in ("count_period", "timeline") or (
+                tname == "top" and (targs.get("what") == "entities" or
+                                    (targs.get("what") == "provinces" and not place)))
+            if supports_scope:
+                if place:
+                    targs["province"] = place
+                if outlet:
+                    targs["outlet"] = outlet
+                if year and tname == "count_period":
+                    if not (targs.get("date_prefix") or "").startswith(str(year)):
+                        targs.update(date_prefix=str(year), start_date=None, end_date=None,
+                                     period_label_en=str(year), period_label_fa=str(year))
+                elif year:
+                    targs.update(start_year=year, end_year=year)
+            elif tname == "compare" and targs.get("by") == "era" and not (year or place):
+                if outlet:
+                    targs["outlet"] = outlet
+            elif year or place or outlet:
+                return {
+                    "analytics_result": {"abstained": True, "reason": "unsupported_filters",
+                                         "combined_summary": "این تحلیل با فیلترهای انتخابی در دسترس نیست."},
+                    "charts": [], "methodology_note": "", "trace": trace + ["unsupported_filters"],
+                }
             res = execute_agent_tool(tool_name=tname, arguments=targs, data_dir=data_dir)
             if res.get("abstained"):
                 abstained_tool = True
@@ -925,13 +953,19 @@ def build_anaram_graph(data_dir: Path = DEFAULT_DATA_DIR, retriever: Optional[Hy
         temporal = extract_temporal_filter(state["question"])
         broad = is_broad_question(state["question"])
         eff_outlet = state.get("outlet_filter") or extract_outlet_filter(state["question"])
-        prov_match = extract_province_filter(state["question"])
+        prov_match = extract_province_filter(state.get("province_filter") or state["question"])
         eff_prov_fa = prov_match[1] if prov_match else None
         eff_year = state.get("year_filter") or temporal.get("year")
         date_prefix = temporal.get("date_prefix") if temporal.get("month") else None
         start_date = temporal.get("start_date") if not date_prefix else None
         end_date = temporal.get("end_date") if not date_prefix else None
 
+        if state.get("year_filter"):
+            start_date, end_date = f"{eff_year}-01-01", f"{eff_year}-12-31"
+            if temporal.get("month") and str(temporal.get("start_date", ""))[:4] == str(eff_year):
+                start_date = max(start_date, temporal["start_date"])
+                end_date = min(end_date, temporal["end_date"])
+            date_prefix = None
         # Check exact archive coverage whenever a date window or explicit province is constrained
         has_hard_scope = any(x is not None for x in (date_prefix, start_date, end_date, eff_year, eff_prov_fa))
         scope_count: Optional[int] = None
@@ -951,6 +985,8 @@ def build_anaram_graph(data_dir: Path = DEFAULT_DATA_DIR, retriever: Optional[Hy
 
         def around(have: List[Any]) -> List[Dict[str, Any]]:
             """Stories from the days next to an exact day, going further out only until there is enough to show."""
+            if state.get("year_filter"):
+                return []
             day, found = dt.date.fromisoformat(temporal["start_date"]), []
             for span in (1, 3, 7):
                 found = _retriever.top_stories(outlet=eff_outlet, province_fa=eff_prov_fa, start_date=(day - dt.timedelta(days=span)).isoformat(), end_date=(day + dt.timedelta(days=span)).isoformat(),
@@ -983,7 +1019,7 @@ def build_anaram_graph(data_dir: Path = DEFAULT_DATA_DIR, retriever: Optional[Hy
         if broad:
             # "What happened in Kandahar in 2019?" -> exactly that place and period
             results = _retriever.top_stories(
-                outlet=eff_outlet, province_fa=eff_prov_fa, start_date=temporal.get("start_date"), end_date=temporal.get("end_date"), limit=10,
+                outlet=eff_outlet, province_fa=eff_prov_fa, start_date=start_date or temporal.get("start_date"), end_date=end_date or temporal.get("end_date"), limit=10,
             ) if (temporal.get("start_date") or eff_prov_fa) and hasattr(_retriever, "top_stories") else _retriever.search(
                 query=query, top_k=max(8, state.get("top_k", 5)), outlet=eff_outlet, year=eff_year if not (date_prefix or start_date) else None,
                 date_prefix=date_prefix, start_date=start_date, end_date=end_date, province_fa=eff_prov_fa, rerank_query=query,
@@ -994,11 +1030,11 @@ def build_anaram_graph(data_dir: Path = DEFAULT_DATA_DIR, retriever: Optional[Hy
             if rq.isascii():  # the ranker knows "freedom of expression", but not that poppy is «کوکنار»
                 rq = f"{rq} ({query})"
             for a, b in change_periods(temporal, state.get("year_filter")):
-                part = _retriever.search(query=query, top_k=3, outlet=eff_outlet, start_date=a, end_date=b, rerank_query=rq)
+                part = _retriever.search(query=query, top_k=3, outlet=eff_outlet, province_fa=eff_prov_fa, start_date=a, end_date=b, rerank_query=rq)
                 found += [c for c in part if c.rerank_score is None or c.rerank_score >= -2.0][:2]
             results = sorted({c.article_id: c for c in found}.values(), key=lambda c: c.published_date_gregorian)
             if len(results) < 3:  # too little for a development: answer like any other question
-                results = _retriever.search(query=query, top_k=state.get("top_k", 5), outlet=eff_outlet, start_date=start_date, end_date=end_date, rerank_query=state["question"])
+                results = _retriever.search(query=query, top_k=state.get("top_k", 5), outlet=eff_outlet, province_fa=eff_prov_fa, start_date=start_date, end_date=end_date, rerank_query=state["question"])
                 return {"nearby_chunks": [], "retrieved_chunks": [r.to_dict() for r in results], "retrieval_attempts": state.get("retrieval_attempts", 0) + 1, "scope_article_count": scope_count,
                         "trace": list(state.get("trace", [])) + [f"hybrid_rag_retrieve(k={len(results)},few_stories_over_time)"]}
             return {"nearby_chunks": [], "retrieved_chunks": [r.to_dict() for r in results], "retrieval_attempts": state.get("retrieval_attempts", 0) + 1, "scope_article_count": scope_count,
@@ -1006,12 +1042,12 @@ def build_anaram_graph(data_dir: Path = DEFAULT_DATA_DIR, retriever: Optional[Hy
         else:
             # A specific fact is often reported after its period ("cases in 2017" appears in March 2018), so the window gets a margin.
             s_d, e_d = temporal.get("start_date"), temporal.get("end_date")
-            if state.get("year_filter") and not s_d:
-                s_d, e_d = f"{eff_year}-01-01", f"{eff_year}-12-31"
-            if e_d:
+            if state.get("year_filter"):
+                s_d, e_d = start_date, end_date
+            elif e_d and not state.get("analytics_result"):
                 margin = 21 if (temporal.get("month") or temporal.get("narrow")) else 183
                 e_d = (dt.date.fromisoformat(e_d if not e_d.endswith("02-29") else e_d[:-2] + "28") + dt.timedelta(days=margin)).isoformat()
-            results = _retriever.search(query=query, top_k=state.get("top_k", 5), outlet=eff_outlet, start_date=s_d, end_date=e_d, rerank_query=state["question"])
+            results = _retriever.search(query=query, top_k=state.get("top_k", 5), outlet=eff_outlet, province_fa=eff_prov_fa, start_date=s_d, end_date=e_d, rerank_query=state["question"])
         trace = list(state.get("trace", []))
         top_rr = results[0].rerank_score if results else None
         scope_tag = f"date={date_prefix or start_date or eff_year or 'all'},prov={eff_prov_fa or 'all'},broad={broad},rr={top_rr}"
@@ -1039,8 +1075,9 @@ def build_anaram_graph(data_dir: Path = DEFAULT_DATA_DIR, retriever: Optional[Hy
             trace.append(f"digest(stories={len(chunks)})")
             return {"relevant_chunks": chunks, "trace": trace}
         if any(c.get("rerank_score") is not None for c in chunks):
-            floor = RERANK_FLOOR[getattr(_retriever, "last_rerank_backend", "cpu")]
-            relevant = [c for c in chunks if float(c["rerank_score"]) >= floor]
+            floor = RERANK_FLOOR.get(chunks[0].get("rerank_backend"), RERANK_FLOOR["cpu"])
+            relevant = [c for c in chunks if c.get("rerank_score") is not None and
+                        float(c["rerank_score"]) >= RERANK_FLOOR.get(c.get("rerank_backend"), floor)]
             trace.append(f"rerank_gate(kept={len(relevant)},top={chunks[0]['rerank_score']:.2f},floor={floor:.2f})")
             return {"relevant_chunks": relevant, "trace": trace}
         relevant = grade_retrieved_chunks(query=translate_query_to_afghan_persian(state["question"]), chunks=chunks) or chunks[:3]
@@ -1056,14 +1093,12 @@ def build_anaram_graph(data_dir: Path = DEFAULT_DATA_DIR, retriever: Optional[Hy
 
         def _build_cits(chunk_list: List[Dict[str, Any]]) -> List[Dict[str, str]]:
             out_cits: List[Dict[str, str]] = []
-            seen_u = set()
             for c in chunk_list:
-                u = c.get("wayback_url") or c.get("article_id")
-                if u in seen_u:
-                    continue
-                seen_u.add(u)
                 out_cits.append(
                     {
+                        "article_id": c.get("article_id"),
+                        "chunk_id": c.get("chunk_id"),
+                        "passage": (c.get("chunk_text") or "")[:460],
                         "outlet": c["outlet"],
                         "date_gregorian": c["published_date_gregorian"],
                         "date_shamsi": c["published_date_shamsi"],
@@ -1085,13 +1120,14 @@ def build_anaram_graph(data_dir: Path = DEFAULT_DATA_DIR, retriever: Optional[Hy
 
             # If the tool itself determined 0 archive coverage, NEVER call the LLM!
             if analytics.get("abstained"):
-                trace.append("abstain:zero_period_coverage")
+                reason = analytics.get("reason", "zero_period_coverage")
+                trace.append(f"abstain:{reason}")
                 return {
                     "answer": fallback_answer,
                     "llm_used": False,
                     "llm_model": "abstention-gate",
                     "abstained": True,
-                    "abstain_reason": "zero_period_coverage",
+                    "abstain_reason": reason,
                     "grounding_report": {"checked": True, "grounded": True, "abstained": True},
                     "citations": [],
                     "trace": trace,
@@ -1124,7 +1160,8 @@ def build_anaram_graph(data_dir: Path = DEFAULT_DATA_DIR, retriever: Optional[Hy
 
         # 2. Hard Zero-Coverage Gate (0 archived articles in the requested month/year/province -> NEVER call LLM!)
         temporal = extract_temporal_filter(state["question"])
-        prov_match = extract_province_filter(state["question"])
+        prov_match = extract_province_filter(state.get("province_filter") or state["question"])
+        province_fa = prov_match[1] if prov_match else None
         scope_cnt = state.get("scope_article_count")
         period_label = temporal.get("period_label_fa") or temporal.get("period_label_en") or ""
         is_shamsi = bool(re.search(r"(?<!\d)1[34]\d\d(?!\d)", normalize_digits(state["question"])))
@@ -1134,7 +1171,7 @@ def build_anaram_graph(data_dir: Path = DEFAULT_DATA_DIR, retriever: Optional[Hy
             docs = [{**c, "outlet_label": OUTLET_LABELS.get(c["outlet"], (c["outlet"],) * 2)[1]} for c in items]
             raw = _call_openai_compatible_llm(PROMPT_DIGEST, f"اسناد:\n{format_sources(docs)}\n\nپرسش: مهم‌ترین رویدادهای این خبرها چیست؟")
             ok = check_answer(raw, items, state["question"])[0] if raw and "NOT_IN_SOURCES" not in raw else None
-            lines = [re.sub(r"^\W+", "", x) for x in ok.split("\n")] if ok else [f"{c['title_norm']} [{i}]" for i, c in enumerate(items[:5], 1)]
+            lines = [re.sub(r"^\W+", "", x) for x in ok.split("\n")] if ok else [f"{c['title_norm'].replace('[', '(').replace(']', ')')} [{i}]" for i, c in enumerate(items[:5], 1)]
             if dated:
                 def tag(x: str) -> str:
                     m = re.search(r"\[([\d۰-۹]+)\]", x)
@@ -1210,11 +1247,11 @@ def build_anaram_graph(data_dir: Path = DEFAULT_DATA_DIR, retriever: Optional[Hy
             if temporal.get("now"):  # an old story says nothing about "currently"
                 related = [c for c in retrieved_all if (c.get("rerank_score") or -99) >= -3.0 and str(c["published_date_gregorian"]) >= temporal["start_date"]][:3]
             intro = "پاسخ مستقیم این پرسش در آرشیف پیدا نشد. این خبرها به آن نزدیک‌اند:"
-            if not related and temporal.get("start_date") and not temporal.get("day") and not temporal.get("now"):  # perhaps it was reported at another time
-                wider = _retriever.search(query=translate_query_to_afghan_persian(state["question"]), top_k=5, outlet=state.get("outlet_filter") or extract_outlet_filter(state["question"]), rerank_query=state["question"])
+            if not related and not state.get("year_filter") and temporal.get("start_date") and not temporal.get("day") and not temporal.get("now"):  # perhaps it was reported at another time
+                wider = _retriever.search(query=translate_query_to_afghan_persian(state["question"]), top_k=5, outlet=state.get("outlet_filter") or extract_outlet_filter(state["question"]), province_fa=province_fa, rerank_query=state["question"])
                 related = [c.to_dict() for c in wider if (c.rerank_score if c.rerank_score is not None else -99) >= 0.0][:3]
-            if not related and temporal.get("day") and hasattr(_retriever, "top_stories"):  # the day is right, the topic was not found: show the day
-                related = [c.to_dict() for c in _retriever.top_stories(outlet=state.get("outlet_filter") or extract_outlet_filter(state["question"]), start_date=temporal["start_date"], end_date=temporal["end_date"], limit=4)]
+            if not related and not state.get("year_filter") and temporal.get("day") and hasattr(_retriever, "top_stories"):  # the day is right, the topic was not found: show the day
+                related = [c.to_dict() for c in _retriever.top_stories(outlet=state.get("outlet_filter") or extract_outlet_filter(state["question"]), province_fa=province_fa, start_date=temporal["start_date"], end_date=temporal["end_date"], limit=4)]
                 intro = f"پاسخ مستقیم این پرسش در آرشیف پیدا نشد. خبرهای مهم {_fa_day(temporal['start_date'], is_shamsi)} این‌ها است:"
             closest = _build_cits(related)
             listed = "\n".join(f"* {c['title_norm']} ({str(c['published_date_gregorian'])[:4]}) [{i}]" for i, c in enumerate(related, 1))
@@ -1257,29 +1294,41 @@ def build_anaram_graph(data_dir: Path = DEFAULT_DATA_DIR, retriever: Optional[Hy
             ] if short_q else []),
             "methodology_note": state.get("methodology_note") or ("در " + corpus_short(lang="fa") + " جستجو شد. هر جمله با خبری که به آن اشاره دارد مقایسه شده است." if state["lang"] == "fa" else f"Searched {corpus_short()}. Every sentence was checked against the article it cites."),
         }
-        if raw and "NOT_IN_SOURCES" in raw:
+        # Retry an explicit year mismatch as well as a reported lack of evidence.
+        wrong_year = False
+        if raw and temporal.get("year") and re.search(r"\bhow (?:many|much)\b|چند|چه تعداد|چه مقدار", state["question"], re.I):
+            years = set(re.findall(r"\b(?:19|20)\d{2}\b", normalize_digits(raw)))
+            wrong_year = bool(years and str(temporal["year"]) not in years)
+        if raw and ("NOT_IN_SOURCES" in raw or wrong_year):
             # A fact about 2023 may be reported in 2025: look once more without the year window (never for a named month)
             if temporal.get("start_date") and not (broad or neutral or change or temporal.get("month") or temporal.get("narrow")) and not state.get("year_filter"):
                 wider = _retriever.search(query=translate_query_to_afghan_persian(state["question"]), top_k=5, outlet=state.get("outlet_filter") or extract_outlet_filter(state["question"]),
-                                          start_date=temporal["start_date"], end_date="2100-01-01", rerank_query=state["question"])
-                wider = [c.to_dict() for c in wider if c.rerank_score is not None and c.rerank_score >= RERANK_FLOOR[getattr(_retriever, "last_rerank_backend", "cpu")]]
+                                          province_fa=province_fa, start_date=temporal["start_date"], end_date="2100-01-01", rerank_query=state["question"])
+                wider = [c.to_dict() for c in wider if c.rerank_score is not None and c.rerank_score >= RERANK_FLOOR.get(getattr(c, "rerank_backend", None), RERANK_FLOOR["cpu"])]
                 if wider and {c["article_id"] for c in wider} - {c["article_id"] for c in use}:
                     trace.append(f"second_look(no_year_window,top={wider[0]['rerank_score']:.2f})")
                     use = wider
+                    common["retrieved_chunks"] = wider
+                    trace.append("second_look_sources=" + ",".join(c["article_id"] for c in wider))
                     shown = [{**c, "outlet_label": OUTLET_LABELS.get(c["outlet"], (c["outlet"],) * 2)[1]} for c in use]
                     common["citations"] = _build_cits(use)
                     raw = _call_openai_compatible_llm(system, f"اسناد:\n{format_sources(shown)}\n\nپرسش: {state['question']}")
-            if not raw or "NOT_IN_SOURCES" in raw:
+            if raw and "NOT_IN_SOURCES" in raw:
                 return _abstain("model_not_in_sources")
         if raw and re.fullmatch(r"\W*PRIVATE\W*", raw):
             trace.append("guardrail(model)")
             return {**common, "answer": GUARD_PRIVATE_FA, "llm_used": True, "llm_model": active_model, "abstained": True, "abstain_reason": "private", "intent": "guardrail", "citations": [], "trace": trace}
-        checked, g_rep = check_answer(raw, use, state["question"]) if raw else (None, {"checked": False})
+        if not raw:
+            return {"abstained": True, "abstain_reason": "generation_unavailable", "llm_used": False,
+                    "llm_model": active_model, "trace": trace + ["abstain:generation_unavailable"],
+                    "answer": "پاسخ‌گویی فعلاً در دسترس نیست. دوباره تلاش کنید.",
+                    "methodology_note": "", "citations": [], "grounding_report": {"checked": False}}
+        checked, g_rep = check_answer(raw, use, state["question"])
         trace.append(f"generate_grounded_answer(kept={g_rep.get('sentences_kept')},dropped={g_rep.get('sentences_dropped')})")
-        if raw and not checked and broad and not neutral:  # the stories are right, only the wording failed: show the newspapers' headlines
+        if not checked and broad and not neutral:  # the stories are right, only the wording failed: show the newspapers' headlines
             lines = [f"* {c['title_norm']} [{i}]" for i, c in enumerate(use[:6], 1)]
             return {**common, "answer": "\n".join(lines), "citations": _build_cits(use[:6]), "llm_used": False, "llm_model": "verified-extractive", "abstained": False, "grounding_report": g_rep, "trace": trace + ["headlines_only"]}
-        if raw and not checked:
+        if not checked:
             return {**_abstain("answer_failed_check"), "grounding_report": g_rep}
         if checked:  # list only the articles the answer cites, numbered in order of appearance
             order: List[int] = []
@@ -1289,7 +1338,13 @@ def build_anaram_graph(data_dir: Path = DEFAULT_DATA_DIR, retriever: Optional[Hy
                     order.append(i)
             checked = re.sub(r"\[([\d۰-۹]{1,2})\]", lambda m: f"[{order.index(int(m.group(1))) + 1}]", checked)
             common["citations"] = _build_cits([use[i - 1] for i in order])
-        answer = checked or _extractive_dari_synthesis(state["question"], use[:4])
+            if temporal.get("end_date") and not state.get("year_filter"):
+                later = sorted({c["date_gregorian"] for c in common["citations"]
+                                if c.get("date_gregorian") and c["date_gregorian"] > temporal["end_date"]})
+                if later:
+                    label = "تاریخ نشر گزارش‌های بعدی" if state["lang"] == "fa" else "Later reporting published on"
+                    common["methodology_note"] += f" {label} {', '.join(later)}."
+        answer = checked
         return {
             **common,
             "answer": f"{NEUTRAL_HEADER_FA}\n{answer}" if neutral else answer,

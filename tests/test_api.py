@@ -91,6 +91,8 @@ def test_api_ask_langgraph_analytics_and_hybrid_rag(tmp_path: Path, monkeypatch)
     assert d1["dialect_passed"] is True
 
     # Hybrid RAG route -> uses disk-backed FAISS + FTS5
+    monkeypatch.setattr("anaram.graph._call_openai_compatible_llm",
+                        lambda *a, **kw: "بازار کابل و ولایت هرات شاهد نوسان نرخ افغانی در برابر دالر بود [1].")
     r2 = client.post("/api/ask", json={"question": "وضعیت بازار و تجارت در هرات چگونه بوده است؟"})
     assert r2.status_code == 200
     d2 = r2.json()

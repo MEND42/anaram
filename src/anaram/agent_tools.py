@@ -33,7 +33,7 @@ from anaram.nlp_common import nlp_dir
 from anaram.nlp_events import load_events_summary
 from anaram.nlp_framing import load_framing_summary
 from anaram.nlp_keyness import load_keyness_summary
-from anaram.nlp_ner import CANONICAL_ORGS, CANONICAL_PERSONS, load_ner_summary, query_entity_cooccurrence
+from anaram.nlp_ner import CANONICAL_ORGS, CANONICAL_PERSONS
 from anaram.nlp_topics import load_learned_topics
 from anaram.normalize import normalize_dari
 from anaram.en_fa import LEXICON
@@ -709,7 +709,7 @@ def _run_compare_tool(args: Dict[str, Any], data_dir: Path) -> Dict[str, Any]:
         ca, cb = args["cohort_a"], args["cohort_b"]
     elif by == "outlet":
         oa = _resolve_outlet_key(args.get("a")) or "etilaatroz"
-        ob = _resolve_outlet_key(args.get("b")) or "bbc_dari"
+        ob = _resolve_outlet_key(args.get("b")) or "hashte_subh"
         ca = {"label": OUTLET_LABELS[oa][0], "outlet": oa, "keyword": term, "start_year": sy, "end_year": ey}
         cb = {"label": OUTLET_LABELS[ob][0], "outlet": ob, "keyword": term, "start_year": sy, "end_year": ey}
     elif by == "province":
@@ -719,8 +719,8 @@ def _run_compare_tool(args: Dict[str, Any], data_dir: Path) -> Dict[str, Any]:
         cb = {"label": pb, "province": pb, "keyword": term, "start_year": sy, "end_year": ey}
     else:
         oa = _resolve_outlet_key(args.get("outlet"))
-        ca = {"label": "2014–2021 (Republic Era)", "start_year": 2014, "end_year": 2021, "outlet": oa, "keyword": term}
-        cb = {"label": "2021–2026 (Post-Aug 2021)", "start_year": 2022, "end_year": 2026, "outlet": oa, "keyword": term}
+        ca = {"label": "2014-01-01 – 2021-08-14", "end_date": "2021-08-14", "outlet": oa, "keyword": term}
+        cb = {"label": "2021-08-15 – 2026-12-31", "start_date": "2021-08-15", "outlet": oa, "keyword": term}
 
     cmp = compare_custom_cohorts(ca, cb, data_dir=data_dir)
     a, b = cmp["cohort_a"], cmp["cohort_b"]
@@ -728,7 +728,7 @@ def _run_compare_tool(args: Dict[str, Any], data_dir: Path) -> Dict[str, Any]:
 
     # Also compute normalized share (%) of each cohort when comparing outlets with a term!
     extra_share_line = ""
-    if by == "outlet" and term:
+    if by == "outlet" and term and sy == 2014 and ey == 2026:
         oa, ob = ca.get("outlet"), cb.get("outlet")
         con = duckdb.connect()
         cte = _dedup_articles_sql(data_dir)
@@ -765,24 +765,32 @@ def _run_compare_tool(args: Dict[str, Any], data_dir: Path) -> Dict[str, Any]:
 
     for ch in charts:
         if "methodology" not in ch:
-            ch["unit"] = "% of cohort articles"
+            ch["unit"] = "% of labeled cohort articles"
             ch["normalized"] = True
             ch["methodology"] = make_chart_methodology(
                 tool=f"compare(by={by})",
-                formula="100 × (cohort articles in editorial category) / (total articles in cohort)",
+                formula="100 × (cohort articles in editorial category) / (labeled articles in cohort)",
                 scope=f"{a['label']} (n={a['articles']:,}) vs. {b['label']} (n={b['articles']:,})",
                 total_sample=a["articles"] + b["articles"],
             )
+
+    def framing_line(group):
+        total = group["framing_labeled"]
+        note = f"\n• {group['label']} — {total} مقاله با برچسب، {group['framing_unlabeled']} بدون برچسب"
+        if not total:
+            return note
+        pct = group["framing_pct"]
+        return note + f"؛ در میان مقالات با برچسب، امنیت {pct['security']}٪، حقوق بشر و زنان {pct['rights']}٪، اقتصاد {pct['economy']}٪"
 
     a_kws = "، ".join(k["term"] for k in a["distinctive_keywords"][:5])
     b_kws = "، ".join(k["term"] for k in b["distinctive_keywords"][:5])
     summary = (
         f"مقایسه تطبیقی «{a['label']}» ({a['articles']:,} مقاله) در برابر «{b['label']}» ({b['articles']:,} مقاله):"
         + extra_share_line
-        + f"\n• چارچوب {a['label']}: امنیت {a['framing_pct']['security']}٪، حقوق بشر و زنان {a['framing_pct']['rights']}٪، اقتصاد {a['framing_pct']['economy']}٪"
-        + (f" | کلیدواژه‌های متمایز: {a_kws}" if a_kws else "")
-        + f"\n• چارچوب {b['label']}: امنیت {b['framing_pct']['security']}٪، حقوق بشر و زنان {b['framing_pct']['rights']}٪، اقتصاد {b['framing_pct']['economy']}٪"
-        + (f" | کلیدواژه‌های متمایز: {b_kws}" if b_kws else "")
+        + framing_line(a)
+        + (f" | واژه‌های متمایز تیترها: {a_kws}" if a_kws else "")
+        + framing_line(b)
+        + (f" | واژه‌های متمایز تیترها: {b_kws}" if b_kws else "")
     )
     follow_ups = [
         {"label": "Compare with BBC Persian", "query": f"Compare {a['label']} and BBC Persian" + (f" on {term}" if term else "")},
@@ -861,85 +869,51 @@ def _run_top_tool(args: Dict[str, Any], data_dir: Path) -> Dict[str, Any]:
         }
 
     if what == "entities":
+        path = nlp_dir(data_dir) / "entity_mentions.parquet"
+        kind = args.get("entity_type")
+        filters = ["d.year BETWEEN ? AND ?"]
+        params = [str(path), sy, ey]
+        if outlet:
+            filters.append("d.outlet = ?")
+            params.append(outlet)
+        if args.get("province"):
+            filters.append("regexp_matches(d.title_norm || ' ' || d.body_norm, ?)")
+            params.append(PROVINCE_LOOKUP[args["province"].lower()][2])
         if entity:
-            ego = query_entity_cooccurrence(entity=entity, data_dir=data_dir, limit=limit)
-            nbrs = ego.get("neighbors", [])
-            lines = [f"نهادها و شخصیت‌هایی که بیشترین هم‌رخدادی را با «{ego['entity']}» داشته‌اند (۲۰۱۴–۲۰۲۶):"]
-            for i, n in enumerate(nbrs[:limit], 1):
-                lines.append(
-                    f"{i}. {n['entity']} ({n['entity_type']}): {n['total']:,} هم‌رخدادی (پیش از ۲۰۲۱: {n['pre_2021']:,} | پس از ۲۰۲۱: {n['post_2021']:,} | تغییر نرخ نرمال‌شده: {n['shift_pct']:+.1f}٪)"
-                )
-            chart = {
-                "type": "bar",
-                "unit": "Co-occurring articles (pre vs post-2021)",
-                "normalized": False,
-                "title": f"Who Is Mentioned Most With «{ego['entity']}» (2014–21 vs. 2021–26)",
-                "labels": [n["entity"] for n in nbrs[:8]],
-                "datasets": [
-                    {"label": "2014–2021", "data": [n["pre_2021"] for n in nbrs[:8]], "backgroundColor": "#2D3A47"},
-                    {"label": "2021–2026", "data": [n["post_2021"] for n in nbrs[:8]], "backgroundColor": "#B46A72"},
-                ],
-                "methodology": make_chart_methodology(
-                    tool="top(what=entities)",
-                    formula=f"Pairwise document co-occurrence counts across {corpus_total(data_dir):,} articles; shift_pct compares post-2021 rate vs pre-2021 rate",
-                    scope=f"Entity={ego['entity']}",
-                    total_sample=22408,
-                ),
-            }
-            return {
-                "tool": "top",
-                "arguments": {"what": "entities", "entity": ego["entity"]},
-                "summary_fa": "\n".join(lines),
-                "charts": [chart],
-                "follow_ups": [
-                    {"label": f"Timeline of {ego['entity']}", "query": f"Timeline of {ego['entity']}"},
-                    {"label": f"Explain peak for {ego['entity']}", "query": f"Explain why coverage of {ego['entity']} spiked"},
-                    {"label": "Compare outlets on this", "query": f"Compare Etilaatroz and BBC Persian on {ego['entity']}"},
-                ],
-                "explore_filters": {"entity": ego["entity"]},
-                "search_hint": ego["entity"],
-            }
-        ner = load_ner_summary(data_dir=data_dir)
-        if ner:
-            risers = ner.get("era_risers", [])[:limit]
-            fallers = ner.get("era_fallers", [])[:limit]
-            lines = [
-                f"برترین شخصیت‌ها و نهادهای آرشیف آنارام ({ner['total_mentions']:,} اشاره، {ner['unique_entities']} نهاد):",
-                "بیشترین افزایش سهم پس از اگست ۲۰۲۱: " + "، ".join(f"{r['entity']} (+{r['era_shift_pp']}pp)" for r in risers[:6]),
-                "بیشترین کاهش سهم پس از اگست ۲۰۲۱: " + "، ".join(f"{f['entity']} ({f['era_shift_pp']}pp)" for f in fallers[:6]),
-            ]
-            chart = {
-                "type": "bar",
-                "unit": "Percentage-point share shift (post vs pre-2021)",
-                "normalized": True,
-                "title": "Actors With Biggest Share Shift Post-Aug 2021 (pp)",
-                "labels": [r["entity"] for r in risers[:6]] + [f["entity"] for f in fallers[:4]],
-                "datasets": [
-                    {
-                        "label": "Era Share Shift (pp)",
-                        "data": [r["era_shift_pp"] for r in risers[:6]] + [f["era_shift_pp"] for f in fallers[:4]],
-                        "backgroundColor": ["#B46A72"] * min(6, len(risers)) + ["#2D3A47"] * min(4, len(fallers)),
-                    }
-                ],
-                "methodology": make_chart_methodology(
-                    tool="top(what=entities)",
-                    formula="(post-2021 share %) − (pre-2021 share %) across all archived articles",
-                    scope="PERSON & ORG entities, 2014–2026",
-                    total_sample=ner["total_articles"],
-                ),
-            }
-            return {
-                "tool": "top",
-                "arguments": {"what": "entities"},
-                "summary_fa": "\n".join(lines),
-                "charts": [chart],
-                "follow_ups": [
-                    {"label": "Who is mentioned with طالبان?", "query": "Who is mentioned with طالبان and how has that changed since 2021?"},
-                    {"label": "Who is mentioned with سازمان ملل متحد?", "query": "Who is mentioned with سازمان ملل متحد?"},
-                ],
-                "explore_filters": {},
-                "search_hint": risers[0]["entity"] if risers else "افغانستان",
-            }
+            filters.append("d.article_id IN (SELECT article_id FROM mentions WHERE entity = ?)")
+            params.append(entity)
+        rows = []
+        if path.exists():
+            with duckdb.connect() as con:
+                rows = con.execute(f"""
+                    WITH mentions AS (SELECT * FROM read_parquet(?)),
+                    archive AS ({_dedup_articles_sql(data_dir)})
+                    SELECT m.entity, m.entity_type, count(DISTINCT m.article_id) AS articles
+                    FROM mentions m JOIN archive d USING(article_id)
+                    WHERE {' AND '.join(filters)} AND m.entity_type IN ('PERSON','ORG')
+                    AND (m.entity_type <> 'PERSON' OR m.entity IN (SELECT unnest(?)))
+                    AND (? IS NULL OR m.entity_type = ?) AND (? IS NULL OR m.entity <> ?)
+                    GROUP BY 1,2 ORDER BY articles DESC, 1,2 LIMIT ?
+                """, params + [[name for name, _, _ in CANONICAL_PERSONS], kind, kind, entity, entity, limit]).fetchall()
+        group = {"PERSON": "اشخاص", "ORG": "نهادها"}.get(kind, "اشخاص و نهادها")
+        scope = f"{sy}–{ey}" + (f" · {outlet}" if outlet else "")
+        if args.get("province"):
+            scope += f" · {args['province']}"
+        if entity:
+            scope += f" · همراه با {entity}"
+        lines = [f"{group} به ترتیب شمار مقالات نمایه‌شده ({scope})"]
+        if kind != "ORG":
+            lines.append("رتبه‌بندی اشخاص تنها شامل نام‌های فهرست مشخص آنارام است.")
+        lines += [f"{i}. {name} — {n:,} مقاله" for i, (name, _, n) in enumerate(rows, 1)]
+        if not rows:
+            lines.append("در این محدوده دادهٔ نمایه‌شده پیدا نشد.")
+        chart = {"type": "bar", "title": lines[0], "unit": "Distinct indexed articles",
+                 "labels": [r[0] for r in rows],
+                 "datasets": [{"label": "Articles", "data": [r[2] for r in rows]}]}
+        return {"tool": "top", "arguments": args, "summary_fa": "\n".join(lines),
+                "charts": [chart] if rows else [], "abstained": not rows,
+                "search_hint": entity or (rows[0][0] if rows else ""), "follow_ups": [],
+                "explore_filters": {"entity": entity, "outlet": outlet}}
 
     if what == "terms":
         kd = load_keyness_summary(data_dir=data_dir)
@@ -1464,7 +1438,8 @@ def plan_agent_tools(
     provs = [en for en, _ in find_provinces(q)]
     prov = provs[0] if len(provs) == 1 else None
     outlet = outlet_filter or (outlets[0] if len(outlets) == 1 else None)
-    entities = [fa for fa, en, pat in CANONICAL_PERSONS + CANONICAL_ORGS if en.lower() in low or re.search(pat, q)]
+    entities = [fa for fa, en, pat in CANONICAL_PERSONS + CANONICAL_ORGS if re.search(rf"(?<!\w){re.escape(en)}(?!\w)", q, 0 if en.isupper() else re.I)
+                or re.search(rf"(?<![ء-ی])(?:{pat})(?![ء-ی])", q)]
     temporal = extract_temporal_filter(q)
     sy = year_filter or temporal.get("start_year") or 2014
     ey = year_filter or temporal.get("end_year") or 2026
@@ -1490,6 +1465,8 @@ def plan_agent_tools(
             args = {"by": "province", "a": provs[0], "b": provs[1], "term": subject}
         else:
             args = {"by": "era", "term": subject, "outlet": outlet}
+        if args["by"] != "era":
+            args.update(start_year=sy, end_year=ey)
         planned = [("compare", args)]
         if _cue(both, r"sentiment", r"\btone\b", r"framing", r"لحن", r"چارچوب"):
             planned.append(("get_sentiment_and_framing", {"outlet": outlet_filter}))
@@ -1498,7 +1475,11 @@ def plan_agent_tools(
     # people and organisations
     if _cue(both, r"most (mentioned|quoted|frequent|covered) (people|persons?|figures?|politicians?|organi[sz]ations?|names?|actors?)", r"who (is|are|was|were) (the )?(most )?(mentioned|quoted)", r"\b(mentioned|quoted) (together )?with\b", r"\bco-?occur",
             r"(پرتکرارترین|بیشترین|پرخبرترین).{0,25}(شخصیت|افراد|چهره|نهادها)", r"با چه کسانی", r"\b(which|top) (entities|organi[sz]ations|people)\b", r"نهادهای مرتبط با"):
-        return [("top", {"what": "entities", "entity": entities[0] if entities else None, "limit": 10})]
+        kind = ("PERSON" if _cue(both, r"\b(people|persons?|politicians?|figures?|senators?)\b|شخصیت|افراد")
+                else "ORG" if _cue(both, r"organi[sz]ation|نهاد|سازمان‌ها") else None)
+        return [("top", {"what": "entities", "entity": entities[0] if entities else None,
+                         "entity_type": kind, "start_year": sy, "end_year": ey, "outlet": outlet,
+                         "province": prov, "limit": 10})]
 
     # provinces ranking
     if _cue(both, r"\b(which|what|top|most covered) provinces?\b.{0,50}(cover|news|report|mention|most)", r"\b(top|most covered|most reported) (\d+ )?provinces?\b", r"\b(top|most) (covered|reported|mentioned) provinces?\b", r"کدام ولایت.{0,60}(بیشتر|بیشترین|پوشش|پرخبر|خبر)", r"پرخبرترین ولایت", r"ولایت‌های (پرخبر|برتر)"):

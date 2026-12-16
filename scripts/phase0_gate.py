@@ -142,6 +142,10 @@ def main() -> None:
         o = ask(graph, x["question"])
         j = judge(x, o)
         rows.append({**x, **j, "latency_s": o["latency_s"], "llm_used": o.get("llm_used"), "answer": o.get("answer"), "trace": o.get("trace"),
+                     "final_citations": [{k: c.get(k) for k in ("article_id", "chunk_id", "date_gregorian")}
+                                         for c in o.get("citations") or []],
+                     "backends": sorted({(c.get("dense_backend", "none"), c.get("rerank_backend", "none"))
+                                         for c in o.get("retrieved_chunks") or []}),
                      "top_rerank": max([c.get("rerank_score") for c in (o.get("retrieved_chunks") or []) if c.get("rerank_score") is not None], default=None),
                      "dropped": (o.get("grounding_report") or {}).get("dropped"), "lang": o.get("lang"), "english": (o.get("grounding_report") or {}).get("english"), "retrieved": [{"article_id": c["article_id"], "title": c["title_norm"], "rr": c.get("rerank_score")} for c in (o.get("retrieved_chunks") or [])]})
     RUNS.mkdir(parents=True, exist_ok=True)

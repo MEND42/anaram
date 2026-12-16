@@ -43,7 +43,7 @@ ALL_TEN_ANALYSES = [
     "gender_sources",
 ]
 
-REAL_DATA_DIR = Path("/Users/gandom/.gemini/antigravity/scratch/anaram/data")
+REAL_DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 
 
 def _assert_meta_contract(meta_path: Path, expected_n: int | None = None) -> Dict[str, Any]:
@@ -485,7 +485,8 @@ def test_a10_gender_sources_synthetic(tmp_path: Path) -> None:
     not (REAL_DATA_DIR / "analysis" / "events_casualties" / "meta.json").exists(),
     reason="Real 103K archive analysis outputs not yet generated",
 )
-def test_real_archive_a1_a10_smoke_and_api() -> None:
+def test_real_archive_a1_a10_smoke_and_api(tmp_path: Path) -> None:
+    import shutil
     from fastapi.testclient import TestClient
     from anaram.web import create_app
 
@@ -500,7 +501,9 @@ def test_real_archive_a1_a10_smoke_and_api() -> None:
             df_check = pd.read_parquet(pq_file)
             assert len(df_check) > 0, f"Empty parquet artifact: {pq_file}"
 
-    app = create_app(data_dir=REAL_DATA_DIR)
+    # App startup also runs usage retention. Never open production account or tester databases here.
+    shutil.copytree(REAL_DATA_DIR / "analysis", tmp_path / "analysis")
+    app = create_app(data_dir=tmp_path)
     client = TestClient(app)
     r_list = client.get("/api/analysis")
     assert r_list.status_code == 200

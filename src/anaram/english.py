@@ -155,12 +155,37 @@ _NAMES: List[Tuple[str, str, str]] = [
 ]
 
 
-def _all_names() -> List[Tuple[str, str, str]]:
+# Retrieval aliases include capitals. Translation must preserve each actual place.
+_CAPITALS = {
+    "مزار شریف":"Mazar-e-Sharif", "جلال آباد":"Jalalabad", "لشکر گاه":"Lashkargah",
+    "فیض آباد":"Faizabad", "پل خمری":"Pul-e-Khumri", "میمنه":"Maymana", "تالقان":"Taloqan",
+    "گردیز":"Gardez", "چاریکار":"Charikar", "فیروز کوه":"Firozkoh", "نیلی":"Nili",
+    "شبرغان":"Sheberghan", "اسد آباد":"Asadabad", "مهتر لام":"Mehtarlam", "قلعه نو":"Qala-e-Naw",
+    "زرنج":"Zaranj", "ترین کوت":"Tarin Kot", "قلات":"Qalat", "ایبک":"Aybak",
+    "پل علم":"Pul-e-Alam", "بازارک":"Bazarak", "شرنه":"Sharana", "میدان شهر":"Maidan Shahr",
+    "محمود راقی":"Mahmud-e-Raqi", "پارون":"Parun",
+}
+_SOLAR_NAMES = ("Hamal", "Sawr", "Jawza", "Saratan", "Asad", "Sonbola",
+                "Mizan", "Aqrab", "Qaws", "Jadi", "Dalwa", "Hoot")
+
+
+def _place_names():
     from anaram.analytics import AFGHAN_PROVINCES
+    places = {fa: en for en, fa, _ in AFGHAN_PROVINCES}
+    places.update(_CAPITALS)
+    places.update({"قندهار":"Kandahar", "قندوز":"Kunduz", "وردک":"Wardak", "منیراحمد":"Munir Ahmad"})
+    aliases: Dict[str, List[str]] = {}
+    for fa, en in places.items():
+        aliases.setdefault(en, []).append(r"[\s\u200c]*".join(fa.split()))
+    for en, names in aliases.items():
+        yield rf"(?<![ء-ی])(?:{'|'.join(names)})(?![ء-ی])", en, r"\b" + re.sub(r"[- ]", "[- ]?", en) + r"\b"
+
+
+def _all_names() -> List[Tuple[str, str, str]]:
     from anaram.nlp_ner import CANONICAL_PERSONS
 
     people = [(pat, en.split(" (")[0], re.escape(en.split(" (")[0].split()[-1])) for _, en, pat in CANONICAL_PERSONS]
-    return _NAMES + people + [(pat, en, re.escape(en)) for en, _, pat in AFGHAN_PROVINCES]
+    return _NAMES + people + list(_place_names())
 
 
 def name_problem(fa: str, en: str) -> Optional[str]:
@@ -180,19 +205,40 @@ def name_problem(fa: str, en: str) -> Optional[str]:
     return None
 
 
-_GOODS = re.compile(r"\bتُن|متریک|گندم|آرد|برنج|غذا|خوراک|مواد|کالا|صادر|وارد[ا]|زغال|سنگ|نفت|گاز|تیل|سمنت|آهن|میوه|انار|انگور|خشک|کود|تریاک|هروئین|چرس|پنبه|زعفران|محموله|حاصل|معدن|طلا|مس(?![ء-ی])")
+def _tan_units(text: str) -> List[str]:
+    """Classify the immediate complement, never a distant word like کمک."""
+    units = []
+    for m in re.finditer(r"(?<![ء-ی])ت(ُ?)ن(?![ء-ی])", text):
+        tail = normalize_dari(text[m.end():]).strip()
+        tail = re.sub(r"^(?:نیز|هم)\s+", "", tail)
+        if m[1] or re.match(r"(?:متریک|(?:دارو|دوا|ادویه|گندم|آرد|برنج|مواد|نفت|زغال|غذا|میوه|تیل|سمنت|آهن|پنبه|کالا|سنگ|تجهیزات)(?:ی|ها)?)(?![ء-ی])", tail):
+            units.append("tonnes")
+        elif not tail or re.match(r"[^\w]|(?:و|که|اعلام|گزارش|بود|بودند|است|هستند|شد|شدند|تلفات)(?![ء-ی])", tail):
+            units.append("people")
+        elif re.match(r"(?:به|از|را|در|با|جان|کشته|زخمی|بازداشت|مجروح|نیاز|دیگر|شامل|توسط|بر اثر)(?![ء-ی])", tail):
+            units.append("people")
+        else:
+            units.append("uncertain")
+    return units
 
 
 def line_problem(fa: str, en: str) -> Optional[str]:
     """What is wrong with the English line, or None."""
-    cites = lambda s: sorted(set(normalize_digits(x) for x in _CITE.findall(s)))  # noqa: E731
+    def cites(s):
+        return [normalize_digits(x) for x in _CITE.findall(s)]
+    other = re.compile(r"\[[^\]]*\d[^\]]*\]")  # «[newspaper | date]» belongs to some lines
+    if len(other.findall(_CITE.sub("", en))) > len(other.findall(normalize_digits(_CITE.sub("", fa)))):
+        return "invalid source reference"
     if cites(fa) != cites(en):
         return f"the source numbers must be exactly {' '.join(f'[{c}]' for c in cites(fa)) or 'none'}"
     shown = re.sub(r"[(\"“«][^)\"”»]{0,60}[)\"”»]", "", en)
     if re.search(rf"[{FA_LETTERS}]{{2,}}", shown):
         return "Persian words are left in the text"
-    fd, fa_all, fm = _facts(fa, False)
-    ed, en_all, em = _facts(en, True)
+    # The 8 in the newspaper's name «۸صبح» is not a quantity: asking for it once produced "an 8.0 earthquake in Kabul"
+    def unnamed(s: str) -> str:
+        return re.sub(r"[8۸][\s\u200c]*صبح|\b8[\s-]*(?:am|a\.m\.|sobh|subh)(?!\w)", " ", s, flags=re.I)
+    fd, fa_all, fm = _facts(unnamed(fa), False)
+    ed, en_all, em = _facts(unnamed(en), True)
     if ed - fa_all:
         return f"these numbers are not in the Persian text: {sorted(ed - fa_all)}"
     if fd - en_all:
@@ -202,13 +248,31 @@ def line_problem(fa: str, en: str) -> Optional[str]:
     words = len(re.findall(r"\w+", _CITE.sub("", fa)))
     if len(re.findall(r"\w+", _CITE.sub("", en))) < words * 0.4:
         return "part of the text is missing"
-    if re.search(r"\b(metric )?(tons?|tonnes?)\b", en, re.I) and not _GOODS.search(normalize_dari(fa)):
-        return "«تن» means people here, not tons"
+    units = _tan_units(fa)
+    weights = re.findall(r"\b(?:metric )?(?:tons?|tonnes?)\b", en, re.I)
+    if "uncertain" in units:
+        return "ambiguous unit for «تن»"
+    if len(set(units)) > 1:
+        # Split into sentences in the retry path. A bag of numbers cannot check mixed units.
+        return "check each weight and person count separately"
+    if len(weights) != units.count("tonnes"):
+        return "preserve the weight in tonnes" if "tonnes" in units else "«تن» means people here, not tons"
+    for month, latin in zip(_SHAMSI, _SOLAR_NAMES):
+        if re.search(rf"\d+\s+(?:ماه\s+)?{month}\b", fa) and not re.search(rf"\b{latin}\b", en, re.I):
+            return f"preserve the month {latin}"
+    if "منابع محلی" in fa and not re.search(r"\blocal sources?\b", en, re.I):
+        return "preserve attribution to local sources"
+    if re.search(r"\b(مدعی|ادعا)\b", fa) and not re.search(r"\b(claim\w*|alleg\w*)\b", en, re.I):
+        return "preserve the attributed claim"
+    if re.search(r"\b(نشد|نکرد|نیست|نبود|ندارد)\b", fa) and not re.search(r"\b(no|not|never|without|cannot|none|neither|nor|lack\w*|absence|unable|fail\w*|refus\w*|incapable)\b|n['’]t\b", en, re.I):
+        return "preserve the negation"
     return name_problem(fa, en)
 
 
 # ------------------------------------------------------------------ fixed sentences
 _FIXED = {
+    "این تحلیل با فیلترهای انتخابی در دسترس نیست.": "This analysis cannot apply the selected filters.",
+    "پاسخ‌گویی فعلاً در دسترس نیست. دوباره تلاش کنید.": "Answer generation is unavailable. Please try again.",
     GUARD_PRIVATE_FA: "Anaram does not give out personal details such as addresses, phone numbers, where someone lives or the identity of anonymous sources, because this can put lives at risk. "
                       "You can ask about published reports instead, for example: “How was the situation of journalists reported after August 2021?”",
     GUARD_PROPAGANDA_FA: "Anaram does not write propaganda for any group or praise violence. You can ask what the media reported about this subject.",
@@ -245,7 +309,11 @@ def _glossary(text: str, question: str) -> str:
     pairs = [(m.group(0), name) for pat, name, _ in _all_names() for m in [re.search(pat, norm)] if m]
     pairs += [(normalize_digits(v[1]), v[0].split(" (")[0]) for v in OUTLET_LABELS.values()] + [("هم\u200cرخدادی", "mentions together"), ("تغییر نرخ نرمال\u200cشده", "change in rate"), ("سهم نرمال\u200cشده", "share of coverage"), ("چارچوب", "angle of coverage")]
     pairs += [("امارت اسلامی", "Islamic Emirate"), ("لوی سارنوالی", "Attorney General’s Office"), ("ولسوالی", "district"), ("ولسی جرگه", "Wolesi Jirga (lower house)"), ("مشرانو جرگه", "Meshrano Jirga (upper house)"),
-              ("امر به معروف", "Promotion of Virtue"), ("صنف ششم", "sixth grade"), ("شفاخانه", "hospital"), ("پوهنتون", "university"), ("والی", "governor"), ("برشنا", "Breshna (the electricity company)"), ("تن", "people (tons only for goods)"), ("افغانی", "afghani (currency)")]
+              ("امر به معروف", "Promotion of Virtue"), ("صنف ششم", "sixth grade"), ("شفاخانه", "hospital"), ("پوهنتون", "university"), ("والی", "governor"), ("برشنا", "Breshna (the electricity company)"), ("افغانی", "afghani (currency)")]
+    units = set(_tan_units(text))
+    if len(units) == 1 and "uncertain" not in units:
+        pairs.insert(0, ("تن", next(iter(units))))
+    pairs.extend((m, latin) for m, latin in zip(_SHAMSI, _SOLAR_NAMES) if re.search(rf"\d+\s+{m}\b", norm))
     found = list(dict.fromkeys(f"{fa} = {en}" for fa, en in pairs if fa in norm))
     return ("Use these names: " + "; ".join(found[:24]) + "\n" if found else "") + f"The reader asked: {question[:300]}\n\n"
 
@@ -296,7 +364,7 @@ def to_english(answer: str, question: str, llm: Callable[..., Optional[str]]) ->
         with ThreadPoolExecutor(3) as pool:
             list(pool.map(run, groups))
             list(pool.map(run, [[i] for i in todo if out[i] is None]))
-        for i in [i for i in todo if out[i] is None]:  # sentence by sentence; one that still fails is left out, never shown wrong
+        for i in [i for i in todo if out[i] is None]:  # sentence by sentence; retain the full original if any part fails
             parts = [x for x in re.split(r"(?<=[.!؟?])\s+(?!\[)", source[i]) if x.strip()]
             if len(parts) < 2:
                 continue
@@ -308,7 +376,7 @@ def to_english(answer: str, question: str, llm: Callable[..., Optional[str]]) ->
                 texts.append(None if why else en)
                 if why:
                     left_out.append({"line": part[:160], "why": why})
-            if any(texts):
+            if all(texts):
                 out[i] = marks[i] + " ".join(x for x in texts if x)
     left = [i for i in todo if out[i] is None]
     report = {"persian": answer, "lines": len(todo), "kept_persian": len(left), "left_out": left_out, "problems": [{"line": lines[i][:160], "why": problems.get(i, "")} for i in left]}

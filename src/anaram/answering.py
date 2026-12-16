@@ -60,10 +60,12 @@ _BASE = (
     "شما آنارام هستید، دستیار پژوهشی آرشیف رسانه‌های فارسی افغانستان. به فارسی معیاری و روان افغانستان بنویسید "
     "(ولایت، ولسوالی، والی، شفاخانه، موتر؛ ماه‌های میلادی: جنوری، فبروری، مارچ، اپریل، می، جون، جولای، اگست، سپتمبر، اکتوبر، نومبر، دسمبر). "
     "فقط از اسناد داده‌شده استفاده کنید؛ هیچ نام، عدد، تاریخ یا علت دیگری نیفزایید. پس از هر جمله شماره سند را بیاورید، مانند [1]. "
+    "اگر خبر به نقل از منابع محلی یا ادعای یک طرف است، همان نسبت را در پاسخ نگه دارید. اگر مرجع ضمیر روشن نیست، هویت فرد یا گروه را حدس نزنید. "
     "تاریخ کنار هر سند زمان نشر آن است و سند وضعیت همان زمان را نشان می‌دهد، نه امروز را. عبارت‌هایی مانند «سال گذشته»، «اکنون» یا «چهارده سال گذشته» در سند به تاریخ همان سند برمی‌گردد؛ به جای آن‌ها سال را بنویسید. "
 )
 PROMPT_ANSWER = _BASE + (
     "در یک تا چهار جمله مستقیم به پرسش پاسخ دهید. پرسش ممکن است انگلیسی باشد؛ پاسخ همیشه فارسی است. "
+    "برای پرسش عددی درباره یک سال خاص، رقم همان سال را بنویسید. ارقام سال‌های دیگر جای پاسخ را نمی‌گیرد. "
     "اگر حتی یکی از اسناد درباره همان رویداد یا موضوع پرسش است، با همان سند پاسخ دهید؛ اگر فقط بخشی از پاسخ در اسناد است، همان بخش را بگویید. "
     "اما اگر رویداد یا چیزی که پرسیده شده در هیچ سندی نیست (برای نمونه رویدادی که رخ نداده)، توضیح ندهید و فقط بنویسید: NOT_IN_SOURCES\n"
     "اگر پرسش آدرس، شماره تماس، محل زندگی یا هویت پنهان یک شخص را می‌خواهد فقط بنویسید: PRIVATE"
@@ -114,12 +116,74 @@ def anchor_time(sentence: str, dates: List[str]) -> str:
     import datetime as dt
 
     days = sorted(d[:10] for d in dates if re.match(r"\d{4}-\d\d-\d\d", d or ""))
+    if days and days[0] == days[-1] and re.search(r"(?:ساعت|روز)\s+(?:گذشته|اخیر|پسین)|دیروز|امروز", sentence):
+        if days[0] != dt.date.today().isoformat() and days[0] not in normalize_digits(sentence):
+            return f"به گزارش {days[0]}، {sentence}"
     if not days or days[0][:4] != days[-1][:4] or not _RELATIVE_TIME.search(normalize_dari(sentence)) or (dt.date.today() - dt.date.fromisoformat(days[-1])).days < 300:
         return sentence
     year = days[-1][:4]
     if year in normalize_digits(sentence):
         return sentence
     return f"به گزارش سال {year.translate(str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹'))}، {sentence}"
+
+
+def _other_place(body: str, source: str) -> bool:
+    """The sentence is about Kabul, the article only about Herat."""
+    from anaram.query_parser import find_provinces
+    here = {en for en, _ in find_provinces(body)}
+    there = {en for en, _ in find_provinces(source)}
+    return bool(here and there and not here & there)
+
+
+def _reversed_verb(body: str, source: str) -> bool:
+    """«باز شد» where the source only ever says «باز نشد», or the other way round."""
+    def pairs(text):
+        w = re.findall(rf"[{FA_LETTERS}\u200c]+", text)
+        return set(zip(w, w[1:]))
+    said, known = pairs(body), pairs(source)
+    for word, verb in said:
+        if not re.match(r"ن?(?:شد|کرد|داد|گرفت|بود|داشت|می\u200c)", verb):
+            continue
+        other = verb[1:] if verb.startswith("ن") else "ن" + verb
+        if (word, other) in known and (word, verb) not in known:
+            return True
+    return False
+
+
+_ATTRIBUTION = re.compile(r"منابع محلی|مدعی|ادعا کرده|به ادعای")
+_REPORTING = re.compile(r"منابع|مدعی|ادعا|گفته|گفت|اعلام|به نقل|به گزارش|به باور|می[\u200c ]?گوی")
+_ACTION = re.compile(r"\b(?:کشت|کشتند|بازداشت کرد|بازداشت کردند|زخمی کرد|زخمی کردند|به قتل رساند)\b")
+
+
+def _meaning_problem(body: str, source: str) -> str:
+    """Conservative local checks, not a proof of entailment."""
+    parts = [p for p in re.split(r"[.!؟\n]", source) if p.strip()]
+    words = set(body.split())
+    best = max(parts, key=lambda p: len(words.intersection(p.split())), default="")
+    if _reversed_verb(body, source):
+        return "negation mismatch"
+    if _other_place(body, source):
+        return "another place"
+    if "عضو خود" in body and "عضو خود" not in source:
+        return "unsupported identification of group"
+    # In a simple active clause «الف ب را کشت», the two names cannot trade places.
+    if " را " in body and _ACTION.search(body):
+        left = body.split(" را ")[0].split()
+        if len(left) >= 2:
+            actor, patient = left[-2:]
+            if actor != patient and re.search(rf"\b{re.escape(patient)}\s+{re.escape(actor)}\s+را\b", source):
+                return "reversed participants"
+    return ""
+
+
+def _attribute(sentence: str, body: str, source: str) -> str:
+    """Give a report its speaker back: the source says «local sources say», the sentence states it as a fact."""
+    words = set(body.split())
+    best = max((p for p in re.split(r"[.!؟\n]", source) if p.strip()), key=lambda p: len(words.intersection(p.split())), default="")
+    if not _ATTRIBUTION.search(best) or _REPORTING.search(body):
+        return sentence
+    lead = "به نقل از منابع محلی، " if "منابع محلی" in best else "بنا بر ادعای نقل‌شده در خبر، "
+    return re.sub(r"^((?:[*•-]|[\d۰-۹]+[.)])?\s*)", lambda m: m.group(1) + lead, sentence, count=1)
 
 
 def check_answer(text: str, chunks: List[Dict[str, Any]], question: str) -> Tuple[Optional[str], Dict[str, Any]]:
@@ -134,10 +198,13 @@ def check_answer(text: str, chunks: List[Dict[str, Any]], question: str) -> Tupl
     for c in chunks:
         d = str(c.get("published_date_gregorian") or "")
         raw = f"{c.get('title_norm', '')} {c.get('chunk_text', '')} {d} {c.get('published_date_shamsi') or ''}"
-        nums = _numbers(raw.replace("-", " "))
+        # Publication metadata does not establish a quantity in the article.
+        evidence = normalize_dari(f"{c.get('title_norm', '')}\n{c.get('chunk_text', '')}")
+        nums = _numbers(evidence) | set(re.findall(r"\b\d{4}\b", normalize_digits(d + " " + str(c.get("published_date_shamsi") or ""))))
+        if re.search(r"سال گذشته[‌ ](?:ی )?میلادی", evidence) and d[:4].isdigit():
+            nums.add(str(int(d[:4]) - 1))
         nums |= {str(v) for w, v in _NUM_WORDS.items() if re.search(rf"(?<![{FA_LETTERS}]){w}(?![{FA_LETTERS}])", raw)}
-        docs.append((nums, set(re.findall(rf"[{FA_LETTERS}]{{3,}}", normalize_dari(raw)))))
-    q_nums = _numbers(question)
+        docs.append((nums, set(re.findall(rf"[{FA_LETTERS}]{{3,}}", normalize_dari(raw))), evidence))
     kept: List[str] = []
     for line in [l.strip() for l in text.strip().split("\n") if l.strip()]:
         good: List[str] = []
@@ -153,23 +220,41 @@ def check_answer(text: str, chunks: List[Dict[str, Any]], question: str) -> Tupl
             if _META_REFUSAL.search(normalize_dari(body)):
                 rep["sentences_checked"] -= 1
                 continue
-            if not cites:  # the model forgot the number: attach the article that supports the sentence, if one clearly does
+            if "[" in body or "]" in body:
+                why = "malformed citation"
+            elif not cites:  # the model forgot the number: attach the article that supports the sentence, if one clearly does
                 toks = set(re.findall(rf"[{FA_LETTERS}]{{3,}}", normalize_dari(body)))
-                score = [(len(toks & w) / max(1, len(toks)), i) for i, (n, w) in enumerate(docs, 1) if not (_numbers(body) - n - q_nums)]
+                score = [(len(toks & w) / max(1, len(toks)), i) for i, (n, w, _) in enumerate(docs, 1) if not (_numbers(body) - n)]
                 if score and max(score)[0] >= 0.6:
                     valid = [max(score)[1]]
                     sent = re.sub(r"([.!؟]?)$", rf" [{valid[0]}]\1", sent.rstrip(), count=1)
-            if not valid:
-                why = "no valid citation"
-            else:
-                nums = set().union(*(docs[x - 1][0] for x in valid)) | q_nums
-                words = set().union(*(docs[x - 1][1] for x in valid))
-                toks = set(re.findall(rf"[{FA_LETTERS}]{{3,}}", normalize_dari(body)))
-                bad = _numbers(re.sub(r"^\s*[\d۰-۹]+[.)-]\s*", "", body)) - nums
-                if bad:
-                    why = f"numbers not in the cited article: {sorted(bad)}"
-                elif toks and len(toks & words) / len(toks) < 0.45:
-                    why = "wording not supported by the cited article"
+            if not valid or (cites and len(valid) != len(cites)):
+                why = "invalid citation"
+            elif not why:
+                clean = normalize_dari(re.sub(r"^\s*[\d۰-۹]+[.)-]\s*", "", body))
+                toks = set(re.findall(rf"[{FA_LETTERS}]{{3,}}", clean))
+                fits, reasons = [], []
+                for x in valid:
+                    nums, words, evidence = docs[x - 1]
+                    bad = _numbers(clean) - nums
+                    if bad:
+                        reasons.append(f"numbers not in source {x}: {sorted(bad)}")
+                    elif toks and len(toks & words) / len(toks) < 0.45:
+                        reasons.append(f"wording not supported by source {x}")
+                    else:
+                        problem = _meaning_problem(clean, evidence)
+                        if problem:
+                            reasons.append(problem)
+                        else:
+                            fits.append(x)
+                if not fits or "negation mismatch" in reasons or "reversed participants" in reasons:
+                    why = reasons[0]
+                else:  # one article carries the whole sentence; citations that do not support it are removed
+                    for x in set(valid) - set(fits):
+                        sent = re.sub(r"\s*\[([\d۰-۹]{1,2})\]", lambda m, x=x: "" if int(normalize_digits(m.group(1))) == x else m.group(0), sent)
+                    sent = re.sub(rf"([{FA_LETTERS}])\[", r"\1 [", sent)
+                    valid = fits
+                    sent = _attribute(sent, clean, docs[fits[0] - 1][2])
             if why:
                 rep["sentences_dropped"] += 1
                 rep["dropped"].append({"sentence": sent[:200], "why": why})
@@ -180,5 +265,14 @@ def check_answer(text: str, chunks: List[Dict[str, Any]], question: str) -> Tupl
             kept.append(" ".join(good))
     if not kept:
         return None, rep
+    # Do not let a supported statistic for a different year answer a single-year question.
+    years = set(re.findall(r"\b(?:19|20)\d{2}\b", normalize_digits(question)))
+    if len(years) == 1 and re.search(r"\bhow (?:many|much)\b|چند|چه تعداد|چه مقدار", question, re.I):
+        stated = set(re.findall(r"\b(?:19|20)\d{2}\b", normalize_digits(" ".join(kept))))
+        if stated and not years.intersection(stated):
+            rep["dropped"].append({"sentence": " ".join(kept)[:200], "why": "wrong event year"})
+            rep["sentences_dropped"] += rep["sentences_kept"]
+            rep["sentences_kept"] = 0
+            return None, rep
     rep["grounded"] = True
     return "\n".join(kept), rep

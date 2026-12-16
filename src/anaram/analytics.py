@@ -172,16 +172,18 @@ def get_corpus_profile(data_dir: Path = DEFAULT_DATA_DIR) -> Dict[str, Any]:
 
     outlets: List[Dict[str, Any]] = []
     total = 0
-    year_end = 2026
+    year_start, year_end = 2014, 2026
     if files:
         con = duckdb.connect()
         rows = con.execute(
             f"WITH dedup AS ({_dedup_articles_sql(data_dir)}) "
-            "SELECT outlet, COUNT(*) AS n, MAX(year) AS y1 FROM dedup GROUP BY outlet ORDER BY n DESC"
+            "SELECT outlet, COUNT(*) AS n, MAX(year) AS y1, MIN(year) FILTER (WHERE year >= 2014) AS y0 FROM dedup GROUP BY outlet ORDER BY n DESC"
         ).fetchall()
         total = int(sum(r[1] for r in rows))
         year_end = int(max((r[2] for r in rows if r[2] is not None), default=2026))
-        for outlet, n, _ in rows:
+        # pages without a date are stored as 2000-01-01; they do not move the start of the archive
+        year_start = int(min((r[3] for r in rows if r[3] is not None), default=2014))
+        for outlet, n, _, _ in rows:
             en, fa = OUTLET_LABELS.get(outlet, (outlet, outlet))
             outlets.append(
                 {
@@ -196,7 +198,7 @@ def get_corpus_profile(data_dir: Path = DEFAULT_DATA_DIR) -> Dict[str, Any]:
     minor = [o for o in outlets if o["share_pct"] < MAIN_OUTLET_MIN_SHARE_PCT]
     profile = {
         "total_articles": total,
-        "year_start": 2014,
+        "year_start": year_start,
         "year_end": year_end,
         "outlets": outlets,
         "main_outlets": main,

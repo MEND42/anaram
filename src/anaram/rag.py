@@ -166,6 +166,8 @@ class RetrievedChunk:
     dense_score: float
     bm25_score: float
     rerank_score: Optional[float] = None
+    dense_backend: str = "none"
+    rerank_backend: str = "none"
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -512,7 +514,14 @@ class HybridDariRetriever:
         if not self.faiss_path.exists() or not self.db_path.exists():
             build_disk_indexes_from_existing(data_dir=data_dir)
 
+        with sqlite3.connect(f"file:{self.db_path}?mode=ro", uri=True) as db:
+            n_chunks, n_articles = db.execute("SELECT COUNT(*), COUNT(DISTINCT article_id) FROM chunks").fetchone()
+        if n_chunks != self.num_chunks:
+            raise ValueError("Search metadata and chunk database disagree. Rebuild the index.")
         self.index = faiss.read_index(str(self.faiss_path))
+        self.legacy_complete = self.index.ntotal == n_chunks
+        if not self.legacy_complete:
+            logger.warning("MiniLM fallback disabled: %s vectors for %s chunks", self.index.ntotal, n_chunks)
         if hasattr(self.index, "hnsw"):
             self.index.hnsw.efSearch = 64
         self._embedder = embedder  # MiniLM is loaded only if the bge-m3 index or its server is missing
@@ -521,6 +530,12 @@ class HybridDariRetriever:
         if embedder is None and (v2_dir / "index_meta.json").exists() and (v2_dir / "vectors.faiss").exists():
             self.v2 = faiss.read_index(str(v2_dir / "vectors.faiss"))
             self.v2_rows = np.load(v2_dir / "row_ids.npy")
+            if self.v2.ntotal != n_articles or self.v2_rows.shape != (n_articles,) or (
+                n_articles and (self.v2_rows.min() < 0 or self.v2_rows.max() >= n_chunks
+                                or len(np.unique(self.v2_rows)) != n_articles)
+            ):
+                logger.warning("BGE index and article database disagree. Disabling BGE.")
+                self.v2 = None
         # Default ON for real indexes, OFF for tiny synthetic unit-test dummy embedders
         self.use_reranker = (embedder is None) if use_reranker is None else bool(use_reranker)
 
@@ -746,6 +761,7 @@ class HybridDariRetriever:
         end_year: Optional[int] = None,
         province_fa: Optional[str] = None,
         raw_question: Optional[str] = None,
+        diagnostics: Optional[Dict[str, str]] = None,
     ) -> List[Tuple[int, float]]:
         if self.num_chunks == 0:
             return []
@@ -759,6 +775,11 @@ class HybridDariRetriever:
         else:
             fetch_k = min(self.num_chunks, limit)
         v2_vec = gpu_embed(raw_question or query) if self.v2 is not None else None
+        if diagnostics is not None:
+            diagnostics["dense"] = "bge_m3" if v2_vec is not None else (
+                "minilm_fallback" if self.legacy_complete else "lexical_only_stale_minilm")
+        if v2_vec is None and not self.legacy_complete:
+            return []
         if v2_vec is not None:  # article-level bge-m3: understands the question in either language, no translation needed
             scores, pos = self.v2.search(v2_vec, min(self.v2.ntotal, max(fetch_k, 4000 if has_filter else 1)))
             ids = self.v2_rows[pos]
@@ -825,6 +846,7 @@ class HybridDariRetriever:
         candidate_k = max(top_k * 10, 80)
         con = self._connect_db()
         try:
+            diagnostics: Dict[str, str] = {}
             dense_hits = self._search_dense(
                 con,
                 query,
@@ -837,7 +859,7 @@ class HybridDariRetriever:
                 start_year=start_year,
                 end_year=end_year,
                 province_fa=province_fa,
-                raw_question=rerank_query,
+                raw_question=rerank_query, diagnostics=diagnostics,
             )
             fts_hits = self._search_fts(
                 con,
@@ -912,6 +934,8 @@ class HybridDariRetriever:
                         dense_score=float(dense_score_map.get(rid, 0.0)),
                         bm25_score=float(bm25_score_map.get(rid, 0.0)),
                         rerank_score=None,
+                        dense_backend=diagnostics["dense"],
+                        rerank_backend="unavailable" if self.use_reranker else "disabled",
                     )
                 )
                 if len(candidates) >= RERANK_POOL:
@@ -932,9 +956,9 @@ class HybridDariRetriever:
                             scores = [float(s) for s in rr.rerank(q_for_rr, docs)]
                         except Exception as exc:
                             logger.warning("Reranker scoring failed (%s); keeping RRF order.", exc)
-                if scores is not None:
-                    self.last_rerank_backend = backend
+                if scores is not None and len(scores) == len(candidates) and all(math.isfinite(x) for x in scores):
                     for ch, sc in zip(candidates, scores):
+                        ch.rerank_backend = backend
                         ch.rerank_score = round(sc, 4)
                     candidates.sort(key=lambda ch: ch.rerank_score, reverse=True)
 

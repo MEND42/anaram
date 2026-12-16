@@ -1849,7 +1849,6 @@
             <input id="ask-input" class="ask-box-input" aria-label="Question for the archive" data-i18n-aria-label="ask_input_aria" type="text" dir="auto" data-i18n-placeholder="ask_question_placeholder" placeholder="How did coverage of girls’ education change after 2021?" />
             <select id="ask-mode-select" aria-label="Answer format" data-i18n-aria-label="ask_mode_aria" style="border-radius:10px; font-size:12.5px; padding:8px 10px;" onchange="setAskMode(this.value)">
               <option value="research" data-i18n="ask_mode_research">Answer &amp; Charts</option>
-              <option value="verify" data-i18n="ask_mode_verify">Verify Claim</option>
               <option value="brief" data-i18n="ask_mode_brief">Policy Brief</option>
             </select>
             <button id="ask-btn" class="btn btn-primary" style="padding:10px 22px; font-size:14px;"><span class="ico ico-spark" data-icon="send" aria-hidden="true"></span><span data-i18n="ask_btn">Ask Anaram</span></button>
@@ -1875,7 +1874,7 @@
           <div id="ask-loader" role="status" style="display:none; text-align:center;">
             <div class="anaram-loader-card">
               <span class="anaram-orb" aria-hidden="true"></span>
-              <span id="ask-loader-stage" class="anaram-loader-dots" style="color:var(--rosewood-deep); font-weight:700; font-size:13px;" data-i18n="loader_stage_1">Searching 380,311 archived passages</span>
+              <span id="ask-loader-stage" class="anaram-loader-dots" style="color:var(--rosewood-deep); font-weight:700; font-size:13px;" data-i18n="loader_stage_1">Searching archived reports…</span>
             </div>
           </div>
         </div>
@@ -2436,7 +2435,7 @@
         verify_contra_h: "Stories that contradict it",
         verify_no_contra: "No contradicting or denial reports found.",
         chart_dl_png: "Download PNG",
-        chart_disclaimer: "Based on 103,354 archived articles on domestic news in Afghanistan, mainly from Etilaatroz and Hasht-e Subh (2014–2026; a collected sample).",
+        chart_disclaimer: "The archive mainly covers Etilaatroz and Hasht-e Subh. Counts describe the collected sample.",
         chart_formula_lbl: "Formula:",
         chart_scope_lbl: "Scope:",
         chart_denom_lbl: "Denominator:",
@@ -2901,7 +2900,7 @@
         verify_contra_h: "خبرهای ردکننده یا مخالف",
         verify_no_contra: "خبر ردکننده یا مخالفی در آرشیف پیدا نشد.",
         chart_dl_png: "بارگیری تصویر",
-        chart_disclaimer: "بر پایه ۱۰۳٬۳۵۴ خبر داخلی آرشیف، عمدتاً از اطلاعات روز و ۸صبح (۲۰۱۴ تا ۲۰۲۶؛ نمونه گردآوری‌شده).",
+        chart_disclaimer: "این آمار بر پایه نمونهٔ گردآوری‌شده در آرشیف، عمدتاً از اطلاعات روز و ۸صبح است.",
         chart_formula_lbl: "روش محاسبه:",
         chart_scope_lbl: "دامنه:",
         chart_denom_lbl: "مجموع مبنا:",
@@ -4020,40 +4019,20 @@
 
       const verEl = document.getElementById('ask-verification');
       verEl.innerHTML = '';
-      if (data.verification_report && data.verification_report.claims && data.verification_report.claims.length > 0) {
-        const rep = data.verification_report;
-        verEl.innerHTML = rep.claims.map((cl, idx) => `
-          <div class="verdict-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-              <strong class="fa-text" style="font-size:15px;">${tr('verify_claim_lbl')} ${fmtNum(idx + 1)}: ${cl.claim}</strong>
-              <span class="verdict-badge verdict-${cl.verdict}">${currentLang === 'fa' ? cl.verdict_fa : `${cl.verdict} · ${cl.verdict_fa}`} (${fmtNum(Math.round(cl.confidence * 100))}%)</span>
-            </div>
-            <div class="grid-2" style="gap:12px;">
-              <div style="background:var(--sage-soft); border:1px solid var(--sage-leaf); border-radius:12px; padding:10px 12px;">
-                <div style="font-size:11.5px; font-weight:700; color:var(--sage-deep); margin-bottom:6px;">${ico('check', 'ico-sm')} ${tr('verify_support_h')} (${fmtNum(cl.evidence_for.length)})</div>
-                ${(cl.evidence_for || []).slice(0, 3).map(e => `
-                  <div style="margin-bottom:8px; font-size:12.5px;">
-                    <div style="font-weight:700;"><a href="${e.wayback_url}" target="_blank" style="color:var(--midnight);">${e.outlet} (${e.date_gregorian})</a></div>
-                    <div class="fa-text" style="font-size:13px;">${e.title}</div>
-                  </div>
-                `).join('') || `<div style="font-size:12px; color:var(--midnight-muted);">${tr('verify_no_support')}</div>`}
-              </div>
-              <div style="background:var(--blush-soft); border:1px solid var(--rosewood); border-radius:12px; padding:10px 12px;">
-                <div style="font-size:11.5px; font-weight:700; color:var(--rosewood-deep); margin-bottom:6px;">${ico('ban', 'ico-sm')} ${tr('verify_contra_h')} (${fmtNum(cl.evidence_against.length)})</div>
-                ${(cl.evidence_against || []).slice(0, 3).map(e => `
-                  <div style="margin-bottom:8px; font-size:12.5px;">
-                    <div style="font-weight:700;"><a href="${e.wayback_url}" target="_blank" style="color:var(--midnight);">${e.outlet} (${e.date_gregorian})</a></div>
-                    <div class="fa-text" style="font-size:13px;">${e.title}</div>
-                  </div>
-                `).join('') || `<div style="font-size:12px; color:var(--midnight-muted);">${tr('verify_no_contra')}</div>`}
-              </div>
-            </div>
-          </div>
-        `).join('');
+      // Retired automatic verdicts must not reappear through older shared reports.
+      if (data.verification_report) {
+        data = {...data, answer: currentLang === 'fa' ? 'نتیجهٔ راستی‌آزمایی خودکار در دسترس نیست.' :
+          'Automatic verdicts have been withdrawn. Please check the source reports.'};
+        lastAskResult = null;
       }
 
       const answerEl = document.getElementById('ask-answer'), english = data.answer_lang === 'en';
       answerEl.textContent = data.answer;
+      if (english && data.grounding_report?.english?.kept_persian) {
+        const note = document.createElement('p');
+        note.textContent = 'Some passages remain in Persian because the English translation could not be verified.';
+        answerEl.prepend(note);
+      }
       answerEl.lang = english ? 'en' : 'fa';
       answerEl.dir = english ? 'ltr' : 'rtl';
       answerEl.style.direction = answerEl.dir;
@@ -4117,15 +4096,39 @@
         openInExploreWithFilters(data.explore_filters || {});
       });
 
-      document.getElementById('ask-citations').innerHTML = (data.citations || []).map((c, idx) => `
-        <div class="article-card" style="--stagger:${idx};" onclick="window.open('${c.wayback_url}', '_blank')">
-          <div class="article-meta">
-            <span class="badge badge-sky">${({etilaatroz:["اطلاعات روز","Etilaatroz"],hashte_subh:["۸صبح","Hasht-e Subh"],pajhwok_dari:["پژواک","Pajhwok"],azadi_radio:["رادیو آزادی","Radio Azadi"],bbc_dari:["بی‌بی‌سی","BBC Persian"],tolonews_dari:["طلوع‌نیوز","TOLOnews"],afghanistan_intl:["افغانستان اینترنشنال","Afghanistan International"]}[c.outlet]||[c.outlet,c.outlet])[currentLang === "fa" ? 0 : 1]}</span>
-            <span>${c.date_shamsi || ''} · ${c.date_gregorian || ''}</span>
-          </div>
-          <div class="article-title">${c.title}</div>
-        </div>
-      `).join('');
+      const sources = document.getElementById('ask-citations');
+      sources.replaceChildren();
+      const names = {etilaatroz:["اطلاعات روز","Etilaatroz"],hashte_subh:["۸صبح","Hasht-e Subh"],pajhwok_dari:["پژواک","Pajhwok"],azadi_radio:["رادیو آزادی","Radio Azadi"],bbc_dari:["بی‌بی‌سی","BBC Persian"],tolonews_dari:["طلوع‌نیوز","TOLOnews"],afghanistan_intl:["افغانستان اینترنشنال","Afghanistan International"]};
+      (data.citations || []).forEach((c, i) => {
+        const card = document.createElement('article');
+        card.className = 'article-card';
+        const meta = document.createElement('div');
+        meta.className = 'article-meta';
+        const outlet = names[c.outlet]?.[currentLang === 'fa' ? 0 : 1] || c.outlet;
+        meta.textContent = [outlet, c.date_shamsi, c.date_gregorian].filter(Boolean).join(' · ');
+        const title = document.createElement('a');
+        title.className = 'article-title';
+        title.dir = 'auto';
+        title.textContent = `[${i + 1}] ${c.title || ''}`;
+        if (/^https?:\/\//i.test(c.wayback_url)) {
+          title.href = c.wayback_url;
+          title.target = '_blank';
+          title.rel = 'noopener noreferrer';
+        }
+        card.append(meta, title);
+        if (c.passage) {
+          const details = document.createElement('details');
+          const summary = document.createElement('summary');
+          summary.textContent = currentLang === 'fa' ? 'بخشی از متن منبع' : 'Read the Persian excerpt';
+          const excerpt = document.createElement('p');
+          excerpt.lang = 'fa';
+          excerpt.dir = 'rtl';
+          excerpt.textContent = c.passage;
+          details.append(summary, excerpt);
+          card.append(details);
+        }
+        sources.append(card);
+      });
     }
 
     async function runAsk() {
@@ -4819,7 +4822,7 @@
         <div class="dkpi"><div class="v">${fmtNum(a.total_matches)}</div><div class="l">${tr('total')}</div></div>
         <div class="dkpi"><div class="v">${fmtNum(a.pre_2021)}</div><div class="l">${tr('era_short_pre')}</div></div>
         <div class="dkpi"><div class="v">${fmtNum(a.post_2021)}</div><div class="l">${tr('era_short_post')}</div></div>
-        <div class="dkpi"><div class="v">${a.era_rate_shift_pct > 0 ? '+' : ''}${a.era_rate_shift_pct}%</div><div class="l">${tr('th_shift')}</div></div>
+        <div class="dkpi"><div class="v">${a.era_rate_shift_pct == null ? '—' : (a.era_rate_shift_pct > 0 ? '+' : '') + a.era_rate_shift_pct + '%'}</div><div class="l">${tr('th_shift')}</div></div>
       `;
       document.getElementById('dict-empty').hidden = true;
       document.getElementById('dict-chart-wrap').hidden = false;
