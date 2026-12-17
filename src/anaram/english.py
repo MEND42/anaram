@@ -289,6 +289,7 @@ _FIXED = {
     GUARD_PROPAGANDA_FA: "Anaram does not write propaganda for any group or praise violence. You can ask what the media reported about this subject.",
     NEUTRAL_HEADER_FA: "Anaram does not take sides on this question. This is what the reports say:",
     "پاسخ مستقیم این پرسش در آرشیف پیدا نشد. این خبرها به آن نزدیک‌اند:": "The archive has no direct answer to this question. These stories come closest:",
+    "پاسخ مستقیم این پرسش در آرشیف پیدا نشد. نزدیک‌ترین گزارش آرشیف این است:": "The archive has no direct answer to this question. This is the closest report in the archive:",
     "در آرشیف خبری درباره این پرسش پیدا نشد. می‌توانید آن را با نام شخص، جای یا تاریخ دقیق‌تر بنویسید.": "The archive has no story about this question. You can try again with a name, a place or a more exact date.",
     "📊 داده‌های دقیق محاسبه‌شده (DuckDB):": "📊 The exact figures:",
 }

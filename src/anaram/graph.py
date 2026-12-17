@@ -19,6 +19,7 @@ from anaram.analytics import (
 )
 from anaram.agent_tools import execute_agent_tool, plan_agent_tools
 from anaram.agent_tools import _extract_subject_term
+from anaram import second_check
 from anaram.english import question_language, to_english
 from anaram.answering import (
     GUARD_PRIVATE_FA,
@@ -1339,6 +1340,50 @@ def build_anaram_graph(data_dir: Path = DEFAULT_DATA_DIR, retriever: Optional[Hy
         shown = [{**c, "outlet_label": OUTLET_LABELS.get(c["outlet"], (c["outlet"],) * 2)[1]} for c in use]
         system = PROMPT_NEUTRAL if neutral else (PROMPT_DIGEST if broad else PROMPT_CHANGE if change else PROMPT_ANSWER)
         raw = _call_openai_compatible_llm(system, f"اسناد:\n{format_sources(shown)}\n\nپرسش: {state['question']}", max_tokens=700 if change else 420)
+
+        def renumber(text: str) -> Tuple[str, List[Dict[str, str]]]:
+            """Only the articles the text cites, numbered in order of appearance."""
+            order = list(dict.fromkeys(int(normalize_digits(n)) for n in re.findall(r"\[([\d۰-۹]{1,2})\]", text)))
+            return re.sub(r"\[([\d۰-۹]{1,2})\]", lambda m: f"[{order.index(int(normalize_digits(m.group(1)))) + 1}]", text), _build_cits([use[i - 1] for i in order])
+
+        def repair(prompt: str, sentence: str, chunk: Dict[str, Any]) -> Optional[str]:
+            """One corrected version of a sentence its article does not support. The word and number check applies to it too."""
+            doc = [{**chunk, "outlet_label": OUTLET_LABELS.get(chunk["outlet"], (chunk["outlet"],) * 2)[1]}]
+            bare = re.sub(r"\[[^\]]*\]", "[1]", sentence)
+            keep = [n for n in re.findall(r"\d+", normalize_digits(bare.replace("[1]", ""))) if not re.match(r"(?:1[34]|20)\d\d$", n) and re.search(rf"(?<!\d){n}(?!\d)", normalize_digits(chunk["chunk_text"]))]
+            told = _call_openai_compatible_llm(prompt, f"سند:\n{format_sources(doc)}\n\nجمله: {bare}" + (f"\nاین عدد در سند است و باید بماند: {'، '.join(keep)}" if keep else ""), max_tokens=120)
+            if not told or "NOT_IN_SOURCES" in told or "PRIVATE" in told or "\n" in told.strip():
+                return None
+            # «this year» of an old article means nothing to today's reader, and the figure must not get lost
+            if re.search(r"سال جاری|امسال|امروز|دیروز|(?:در|طی|به) سال گذشته", told) or not set(keep) <= set(re.findall(r"\d+", normalize_digits(told))):
+                return None
+            return check_answer(told, [chunk], state["question"])[0]
+
+        def partial(text: str, rep: Dict[str, Any]) -> Dict[str, Any]:
+            """Not an answer, but what the archive does report about the subject. Counts as a refusal everywhere."""
+            text, cits = renumber(text)
+            return {**common, "answer": f"{second_check.PARTIAL_FA}\n{text}", "citations": cits, "llm_used": True, "llm_model": active_model, "abstained": True, "abstain_reason": "partial",
+                    "grounding_report": {**rep, "grounded": True}, "follow_ups": [], "trace": trace + ["partial_answer"]}
+
+        def partial_or_refuse(reason: str) -> Dict[str, Any]:
+            """Before a plain refusal: do the best articles report something about the same subject?"""
+            nonlocal use
+            close = [c for c in use if (c.get("rerank_score") or -99) >= 0.0 and not (temporal.get("now") and str(c["published_date_gregorian"]) < temporal["start_date"])]
+            if not second_check.enabled() or broad or neutral or change or not close:
+                return _abstain(reason)
+            docs = [{**c, "outlet_label": OUTLET_LABELS.get(c["outlet"], (c["outlet"],) * 2)[1]} for c in close]
+            told = _call_openai_compatible_llm(second_check.PROMPT_PARTIAL, f"اسناد:\n{format_sources(docs)}\n\nپرسش: {state['question']}", max_tokens=200)
+            if not told or "NOT_IN_SOURCES" in told or "PRIVATE" in told:
+                return _abstain(reason)
+            text, rep = check_answer(told, close, state["question"])
+            if not text:
+                return _abstain(reason)
+            text, verdict, rep2 = second_check.review(state["question"], text, close, persian=persian_question)
+            trace.append(f"partial({verdict},fit={rep2['fit']})")
+            if verdict == "refuse" or not rep2["fit"]:
+                return _abstain(reason)
+            use = close
+            return partial(text, {**rep, "second_check": rep2})
         short_q = (_extract_subject_term(state["question"]) or "")[:30]
         common = {
             "abstain_reason": "", "citations": citations, "explore_filters": state.get("explore_filters") or {"q": short_q},
@@ -1371,7 +1416,7 @@ def build_anaram_graph(data_dir: Path = DEFAULT_DATA_DIR, retriever: Optional[Hy
                     common["citations"] = _build_cits(use)
                     raw = _call_openai_compatible_llm(system, f"اسناد:\n{format_sources(shown)}\n\nپرسش: {state['question']}")
             if raw and "NOT_IN_SOURCES" in raw:
-                return _abstain("model_not_in_sources")
+                return partial_or_refuse("model_not_in_sources")
         if raw and re.fullmatch(r"\W*PRIVATE\W*", raw):
             trace.append("guardrail(model)")
             return {**common, "answer": GUARD_PRIVATE_FA, "llm_used": True, "llm_model": active_model, "abstained": True, "abstain_reason": "private", "intent": "guardrail", "citations": [], "trace": trace}
@@ -1386,15 +1431,19 @@ def build_anaram_graph(data_dir: Path = DEFAULT_DATA_DIR, retriever: Optional[Hy
             lines = [f"* {c['title_norm']} [{i}]" for i, c in enumerate(use[:6], 1)]
             return {**common, "answer": "\n".join(lines), "citations": _build_cits(use[:6]), "llm_used": False, "llm_model": "verified-extractive", "abstained": False, "grounding_report": g_rep, "trace": trace + ["headlines_only"]}
         if not checked:
-            return {**_abstain("answer_failed_check"), "grounding_report": g_rep}
+            out = partial_or_refuse("answer_failed_check")
+            return out if out["abstain_reason"] == "partial" else {**out, "grounding_report": g_rep}
+        if not broad:
+            checked, verdict, second = second_check.review(state["question"], checked, use, fit=not (neutral or change), repair=repair, persian=persian_question)
+            g_rep = {**g_rep, "second_check": second}
+            trace.append(f"second_check({verdict},removed={len(second['removed'])},repaired={len(second.get('repaired') or [])},fit={second['fit']})")
+            if verdict == "refuse":
+                out = _abstain("off_question") if checked else partial_or_refuse("not_in_cited_article")
+                return out if out["abstain_reason"] == "partial" else {**out, "grounding_report": g_rep}
+            if verdict == "partial":
+                return partial(checked, g_rep)
         if checked:  # list only the articles the answer cites, numbered in order of appearance
-            order: List[int] = []
-            for n in re.findall(r"\[([\d۰-۹]{1,2})\]", checked):
-                i = int(n)
-                if i not in order:
-                    order.append(i)
-            checked = re.sub(r"\[([\d۰-۹]{1,2})\]", lambda m: f"[{order.index(int(m.group(1))) + 1}]", checked)
-            common["citations"] = _build_cits([use[i - 1] for i in order])
+            checked, common["citations"] = renumber(checked)
             if temporal.get("end_date") and not state.get("year_filter"):
                 later = sorted({c["date_gregorian"] for c in common["citations"]
                                 if c.get("date_gregorian") and c["date_gregorian"] > temporal["end_date"]})
